@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Time Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 Nunito,system-ui,sans-serif;background:linear-gradient(#7fd0ff,#c9ecff 40%,#eefbe8 40%);min-height:100vh;color:#1d2433}
+main{max-width:860px;margin:0 auto;padding:36px 16px 60px}
+h1{font:800 clamp(34px,6vw,52px)/1.05 "Baloo 2",sans-serif;color:#0f3057;margin:0}
+p{font-weight:700;color:#21466e;margin:6px 0 26px}
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+a.book,div.book{display:grid;gap:4px;padding:20px;border-radius:22px;color:#fff;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.18);min-height:120px}
+.book b{font:800 30px "Baloo 2",sans-serif}.book span{font-weight:700;opacity:.95}
+div.book{background:#b8c4d0!important;box-shadow:0 6px 0 #9aa6b2}
+</style></head><body><main>
+<h1>English Time Games</h1><p>Choose your book.</p>
+<div class="books" id="b"></div>
+</main><script>
+const B=[[1,'#2a9d8f',0],[2,'#e76f51',0],[3,'#8f5bd6',0],[4,'#3a86ff',0],[5,'#f3722c',1],[6,'#e63973',0]];
+const q=location.search;
+document.getElementById('b').innerHTML=B.map(([n,c,on])=>on?`<a class="book" style="background:${c}" href="level${n}/${q}"><b>Level ${n}</b><span>Play the games →</span></a>`:`<div class="book"><b>Level ${n}</b><span>Coming soon</span></div>`).join('');
+</script></body></html>
