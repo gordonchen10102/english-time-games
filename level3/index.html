@@ -484,6 +484,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .cc-prod.on{outline:4px solid #ffd23f}.cc-prod.sold{opacity:.35}
 .cc-pay{display:flex;align-items:center;gap:10px;flex-basis:100%;justify-content:center;flex-wrap:wrap}.cc-bill{font-size:24px;font-weight:800;border-radius:14px;border:3px solid #70e000;background:#e9ffd6;padding:8px 16px;cursor:pointer}
 .cc-paid{font:800 26px "Baloo 2",sans-serif;min-width:70px;text-align:center}
+/* U8 Nature Painter */
+.np-easel{background:#8b5a2b;padding:12px;border-radius:18px;margin:10px auto;max-width:620px;box-shadow:0 8px 0 #5e3b1a}
+.np-canvas{position:relative;height:300px;border-radius:10px;overflow:hidden;background:linear-gradient(#bde0fe 0 55%,#b7e4c7 55%);border:6px solid #fff}
+.np-st{position:absolute;transform:translate(-50%,-50%);animation:npIn .35s ease-out;white-space:nowrap;line-height:1}
+.np-st.x{filter:drop-shadow(0 0 4px #9b5de5)}
+@keyframes npIn{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) scale(1)}}
+.np-tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:680px;margin:0 auto 10px}
+.np-sk{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:8px 6px;border-radius:14px;border:3px solid #e2e8f0;background:#fff;color:#1d2433;font:inherit;cursor:pointer}
+.np-sk span{font-size:30px}.np-sk small{font-size:14px;font-weight:700}
+.np-sk.x{border-color:#c8a8f0}.np-sk.x small{color:#7b2cbf}
+.np-sk.on{border-color:#70e000;background:#ecfccb;transform:translateY(-3px)}
+@media(max-width:500px){.np-canvas{height:220px}.np-sk{min-width:64px}.np-sk span{font-size:24px}}
 
 </style>
 </head>
@@ -1214,6 +1226,68 @@ function cabEnd(){ccStop();CC.phase='end';const qa=(CC.qOk||0),qn=(CC.qN||0),p=(
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 7</button></div></div></div>`;
  $('#nl').onclick=()=>cabStart(up?lv+1:lv);$('#bk').onclick=()=>{CC=null;location.hash='#unit-7'}}
 
+/* ---------- Unit 8 feature game: Nature Painter ---------- */
+// [word, picture, plural?, position x%, y%, size px, add-on]
+const NPI={grass:[12,84,40],sand:[82,86,40],snow:[50,12,30],wildlife:[70,58,44],trails:[38,80,38],trees:[18,52,56],mountains:[50,34,70],rivers:[58,72,44]};
+const NPX=[['flowers','🌼',1,30,70,36,1],['rocks','🪨',1,88,64,36,1],['a lake','🏞️',0,0,0,0,1]].filter(x=>x[3]);
+FEAT[8]={hash:'painter',key:'u8-painter',ic:'🎨',name:'Nature Painter',d:'Listen to the description and paint the picture — only what\'s there! Then describe it.',xt:'Add-on nature words',xs:()=>NPX.map(v=>[v[0],v[1]])};
+let NP=null;
+const npStop=()=>{if(NP){clearTimeout(NP.tm);NP.tm=null}};
+const npS=(it,has)=>has?(it[2]?`There are some ${it[0]}.`:`There's some ${it[0]}.`):(it[2]?`There aren't any ${it[0]}.`:`There isn't any ${it[0]}.`);
+function painterIntro(){const lv=ST['paint-level']||1,best=ST['paint-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-8" aria-label="Back to Unit 8" style="display:grid;place-items:center">←</a><b>Unit 8 · Nature</b></div>
+ <div class="uhead" style="--c:#70e000"><h2>🎨 Nature Painter</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">You're a painter! 🖌️<br>1️⃣ Listen: “<b>There are some</b> trees. <b>There's some</b> snow. <b>There aren't any</b> rivers.”<br>2️⃣ Tap the stickers to paint only what's there — not the things that <b>aren't</b>!<br>3️⃣ Describe your picture: “There <b>isn't any</b> sand.” · “There <b>are some</b> mountains.”</div>
+ <div class="tip">${lv<2?'Level 2: the description is spoken only — listen carefully!':'Level 3: longer descriptions, and you build the sentences!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['paint-addons']!==false}"><span class="sw2"></span><span>Add-on nature words <span class="xw">(flowers, rocks)</span><br><small class="note">Purple stickers are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start painting · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['paint-addons']=v;save()};
+ $('#go').onclick=()=>paintStart(lv);if($('#l1'))$('#l1').onclick=()=>paintStart(1)}
+function paintStart(level){npStop();const its=[...U[8].nat.map(n=>[n[0],n[1],n[2],...NPI[n[0]]]),...(ST['paint-addons']!==false?NPX:[])],np=level>=2?4:3;
+ const pics=[];for(let i=0;i<np;i++){const sel=shuffle(its).slice(0,level>=3?5:4),k=level>=3?3:2;pics.push({yes:sel.slice(0,k),no:sel.slice(k)})}
+ NP={level,its,pics,pi:0,coins:0,combo:0,first:0,total:0,phase:'paint'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="nq" aria-label="Quit">✕</button><span class="pill">🎨 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="np-easel"><div class="np-canvas" id="canvas"></div></div><div class="np-tray" id="tray"></div><div class="task" id="task"></div></div>`;
+ $('#nq').onclick=()=>{npStop();NP=null;location.hash='#painter';route()};nextPic()}
+function nphud(){$('#coins').textContent='🪙 '+NP.coins;$('#combo').textContent='🔥 '+NP.combo;$('#left').textContent=`🖼️ ${Math.min(NP.pi+1,NP.pics.length)}/${NP.pics.length}`}
+function drawCanvas(p){$('#canvas').innerHTML=p.on.map(it=>`<span class="np-st${it[6]?' x':''}" style="left:${it[3]}%;top:${it[4]}%;font-size:${it[5]}px">${it[0]==='snow'?'❄️ ❄️ ❄️':it[2]&&it[0]!=='mountains'&&it[0]!=='rivers'?it[1]+it[1]:it[1]}</span>`).join('')}
+function nextPic(){npStop();if(NP.pi>=NP.pics.length)return paintEnd();const p=NP.pics[NP.pi];p.on=[];p.tries=0;NP.phase='paint';nphud();drawCanvas(p);
+ const desc=[...p.yes.map(it=>[it,1]),...p.no.map(it=>[it,0])];const say=shuffle(desc).map(([it,h])=>npS(it,h)).join(' ');p.say=say;
+ $('#tray').innerHTML=NP.its.map((it,i)=>`<button class="np-sk${it[6]?' x':''}" data-i="${i}"><span>${it[1]}</span><small>${esc(it[0])}</small></button>`).join('');
+ $('#tray').querySelectorAll('.np-sk').forEach(b=>b.onclick=()=>{if(NP.phase!=='paint')return;const it=NP.its[+b.dataset.i];const k=p.on.indexOf(it);if(k>=0){p.on.splice(k,1);b.classList.remove('on')}else{p.on.push(it);b.classList.add('on');tnClick(700)}drawCanvas(p)});
+ $('#task').innerHTML=`<span class="item">🧑‍🎨</span><div class="txt">${NP.level<2?`“${esc(say)}”`:'Listen to the description!'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="done">I'm finished! 🖼️</button></div><div class="tip" id="tip">Tap a sticker again to take it off.</div>`;
+ $('#ts').onclick=()=>speak(say);speak(say);
+ $('#done').onclick=()=>{if(NP.phase!=='paint')return;const miss=p.yes.filter(it=>!p.on.includes(it)),extra=p.on.filter(it=>!p.yes.includes(it));
+  if(miss.length||extra.length){p.tries++;NP.combo=0;beep(false);if(window.GOJU)GOJU.miss(`“${say}” — painted ${p.on.map(i=>i[0]).join(', ')||'nothing'}`);
+   $('#tip').textContent=extra.length?`Hmm… ${npS(extra[0],0)} Take it off!`:`Something is missing. Listen again!`;if(NP.level<2&&extra.length)speak(npS(extra[0],0));nphud();return}
+  beep(true);NP.phase='say';confetti();NP.total++;if(p.tries===0){NP.first++;NP.combo++}else NP.combo=0;const gain=(p.tries===0?15:6)+p.yes.filter(i=>i[6]).length*5;NP.coins+=gain;nphud();
+  $('#tip').innerHTML=`🖼️ Beautiful! <b>+${gain} 🪙</b>`;p.qs=shuffle([...p.yes.map(it=>[it,1]),...p.no.map(it=>[it,0])]).slice(0,2);p.qi=0;const N0=NP;NP.tm=setTimeout(()=>{if(NP===N0)describe(p)},900)}}
+function describe(p){if(p.qi>=p.qs.length){NP.pi++;return nextPic()}const [it,h]=p.qs[p.qi],L=NP.level,ans=npS(it,h),q={tries:0};NP.phase="say";NP.ans=ans;
+ const pl=it[2],opts=h?[ans,pl?`There's some ${it[0]}.`:`There are some ${it[0]}.`,pl?`There are any ${it[0]}.`:`There's any ${it[0]}.`,npS(it,0)]:[ans,pl?`There isn't any ${it[0]}.`:`There aren't any ${it[0]}.`,pl?`There aren't some ${it[0]}.`:`There isn't some ${it[0]}.`,npS(it,1)];
+ const sh=shuffle(L<2?opts.slice(0,3):opts);
+ let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{q.toks=shuffle(ans.split(' ').map(t=>({t})));q.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${q.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${it[1]}</span><div class="txt">Describe your picture: ${it[1]} ${h?'✅ in the picture':'❌ not in the picture'}</div>${body}<div class="tip" id="tip"></div>`;
+ const fin=(ok,b,got)=>{if(NP.phase!=='say')return;if(!ok){q.tries++;NP.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${it[0]} ${h?'✅':'❌'} — “${got}” → “${ans}”`);
+   $('#tip').textContent=`${pl?'More than one → are / aren\'t':'Grass, sand, snow → is / isn\'t'} · ✅ some · ❌ any`;nphud();return}
+  if(b)b.classList.add('good');beep(true);NP.phase='said';NP.qN=(NP.qN||0)+1;if(q.tries===0){NP.qOk=(NP.qOk||0)+1;NP.combo++}else NP.combo=0;NP.coins+=10;nphud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+10 🪙</b>`;const N0=NP;speakThen(ans,()=>{if(NP!==N0)return;p.qi++;describe(p)},1200)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=q.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(q.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',q.put.includes(+b.dataset.k)));$('#chk').disabled=q.put.length!==q.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{q.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!q.put.includes(x)){q.put.push(x);draw()}});
+  $('#clr').onclick=()=>{q.put=[];draw()};$('#chk').onclick=()=>{const g=q.put.map(x=>q.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){q.put=[];draw()}};draw()}}
+function paintEnd(){npStop();NP.phase='end';const qa=NP.qOk||0,qn=NP.qN||0,p=(NP.first+qa)/(NP.total+qn),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=NP.level;
+ logR('u8-painter',s,NP.first+qa,NP.total+qn,lv);if(s>(ST['u8-painter']||0))ST['u8-painter']=s;const nb=NP.coins>(ST['paint-best']||0);if(nb)ST['paint-best']=NP.coins;
+ const up=s>=2&&lv>=(ST['paint-level']||1)&&lv<3;if(up)ST['paint-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Nature Painter · Level ${lv}</div><div class="big">🖼️🎨</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Master painter! 🎨':s===2?'Beautiful pictures!':'Keep practising — you can do it!'}</h2>
+ <p>Pictures right the first time: <b>${NP.first}/${NP.total}</b> · Descriptions: <b>${qa}/${qn}</b><br>Coins: <b>🪙 ${NP.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 8</button></div></div></div>`;
+ $('#nl').onclick=()=>paintStart(up?lv+1:lv);$('#bk').onclick=()=>{NP=null;location.hash='#unit-8'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1279,13 +1353,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='ridealong')return rideIntro();
  if(h==='clinic')return clinicIntro();
  if(h==='lostfound')return lostIntro();
- if(h==='cabinet')return cabinetIntro();
+ if(h==='cabinet')return cabinetIntro(); if(h==='painter')return painterIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;ccStop();CC=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;ccStop();CC=null;npStop();NP=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__CC',{get:()=>CC});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__CC',{get:()=>CC});Object.defineProperty(window,'__NP',{get:()=>NP});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
