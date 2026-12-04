@@ -456,6 +456,26 @@ h3{font-size:24px;margin:26px 0 4px}
 .ar-prize{display:grid;justify-items:center;gap:2px;border-radius:16px;border:3px solid #ffd23f;background:#fff;padding:10px;cursor:pointer}
 .ar-prize span{font-size:48px;line-height:1.1}.ar-prize small{font-weight:800}.ar-prize b{font-size:15px}.ar-prize.off{opacity:.45}
 @media (max-width:560px){.ar-hole{height:104px}.ar-ham{font-size:42px}.ar-word{font-size:15px;padding:1px 6px}.ar-map{grid-template-columns:repeat(3,1fr);background:radial-gradient(circle at 30% 40%,#a7e08f,#6fbf5a)}.ar-att .ae{font-size:30px}.ar-att small{font-size:11px}}
+/* ---- Spot the Chores ---- */
+.sp-rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.sp-room{border-radius:20px;padding:8px;box-shadow:0 5px 0 var(--line);background:linear-gradient(#e9d8fd 0 58%,#c9a37a 58%)}
+.sp-room.bef{background:linear-gradient(#6c6f9e 0 58%,#8a6a4c 58%)}
+.sp-lab{font:800 18px "Baloo 2",sans-serif;color:#fff;background:#0006;border-radius:999px;display:inline-block;padding:0 12px;margin:0 0 6px}
+.sp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sp-slot{position:relative;height:74px;border-radius:14px;background:#ffffffb3;border:3px solid transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.sp-room.bef .sp-slot{background:#ffffff59}
+.sp-slot.x{background:#f1e6ffcc}.sp-pic{font-size:30px;line-height:1;letter-spacing:-4px}.sp-pic.tilt{transform:rotate(80deg)}
+.sp-slot.got{border-color:var(--ok);background:#dcf7e3}.sp-slot.hint{animation:glw .9s ease-in-out infinite alternate}
+@keyframes glw{to{box-shadow:0 0 0 6px #ffd23f}}
+.sp-who{position:absolute;right:-6px;top:-8px;font-size:22px;background:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;box-shadow:0 2px 0 #0002}
+.sp-ba{display:inline-block;background:var(--bg);border-radius:12px;padding:0 10px;font-size:26px}
+.sp-chart{grid-column:1/-1;background:#fff8e7;border-radius:20px;padding:12px;box-shadow:0 5px 0 var(--line);transition:filter .4s}
+.sp-chart .sp-lab{background:#8f5bd6}
+.sp-chart.fog .sp-ch{filter:blur(9px)}
+.sp-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:2px dashed var(--line)}
+.sp-pe{display:grid;justify-items:center;font-size:36px;line-height:1;min-width:72px}.sp-pe small{font-size:14px;font-weight:800}
+.sp-ch{display:flex;flex-wrap:wrap;gap:8px}.sp-st{display:grid;justify-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 8px;font-size:26px}.sp-st small{font-size:12px;font-weight:800}.sp-st.x{background:#f1e6ff}
+@media (max-width:640px){.sp-rooms{grid-template-columns:1fr}.sp-slot{height:62px}.sp-pic{font-size:26px}}
 
 </style>
 </head>
@@ -496,7 +516,7 @@ U[2]={t:'Amusement Park',g:"Past tense & didn't",c:'#e76f51',
  focus:['drank','ate','won','went','saw','had','bought','took',"didn't"]};
 U[3]={t:'Chores',g:'What did … do?',c:'#8f5bd6',
  vp:[['make the bed','made the bed','🛏️'],['feed the pets','fed the pets','🐕'],['sweep the floor','swept the floor','🧹'],['take out the garbage','took out the garbage','🗑️'],['do the laundry','did the laundry','🧺'],['hang up the clothes','hung up the clothes','👕'],['put away the groceries','put away the groceries','🛒'],['set the table','set the table','🍽️']],
- wrongPast:{'made':['maked','makes'],'fed':['feeded','feeds'],'swept':['sweeped','sweeps'],'took':['taked','takes'],'did':['doed','does'],'hung':['hanged up','hangs'],'put':['putted','puts'],'set':['setted','sets']},
+ wrongPast:{'made':['maked','makes'],'fed':['feeded','feeds'],'swept':['sweeped','sweeps'],'took':['taked','takes'],'did':['doed','does'],'hung':['hanged','hangs'],'put':['putted','puts'],'set':['setted','sets']},
  focus:['made','fed','swept','took','did','hung','put','set']};
 U[4]={t:'Activities in Town',g:'going to',c:'#3a86ff',
  vp:[['see a movie','🎬'],['rent a DVD','📀'],['ride the bus','🚌'],['visit a friend','🏠'],['buy a donut','🍩'],['mail a letter','✉️'],['get a haircut','💇'],['take a taxi','🚕']],
@@ -975,6 +995,99 @@ function arcadeEnd(){arStop();AR.phase='end';const p=(AR.first+AR.qOk)/(AR.total
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 2</button></div></div></div>`;
  $('#nl').onclick=()=>arcadeStart(up?lv+1:lv);$('#bk').onclick=()=>{AR=null;location.hash='#unit-2'}}
 
+/* ---------- Unit 3 feature game: Spot the Chores ---------- */
+// [base, past, before-picture, after-picture, add-on]
+const SPC=[['make the bed','made the bed','🛏️🧸','🛏️✨'],['feed the pets','fed the pets','🐕🥣','🐕🦴'],['sweep the floor','swept the floor','🍂💨','🧹✨'],['take out the garbage','took out the garbage','🗑️🍌','🗑️✨'],
+ ['do the laundry','did the laundry','🧺🧦','🫧👕'],['hang up the clothes','hung up the clothes','👖👕','🪝👕'],['put away the groceries','put away the groceries','🛍️🥫','🗄️✨'],['set the table','set the table','🪑','🍽️🍴']];
+const SPX=[['water the plants','watered the plants','🥀','🌷',1],['clean the window','cleaned the window','🪟💨','🪟✨',1],['wash the dishes','washed the dishes','🥣🍝','🥣✨',1]];
+const SPW={...U[3].wrongPast,watered:['waterd','waters'],cleaned:['cleant','cleans'],washed:['washt','washes']};
+const FAM4=[{n:'Mom',e:'👩',p:'she'},{n:'Dad',e:'👨',p:'he'},{n:'Grandma',e:'👵',p:'she'},{n:'Grandpa',e:'👴',p:'he'},{n:'Tom',e:'👦',p:'he'},{n:'Kate',e:'👧',p:'she'}];
+FEAT[3]={hash:'tidy',key:'u3-tidy',ic:'🔍',name:'Spot the Chores',d:'Look at the house before and after. Spot what changed and say who did each chore!',xt:'Add-on chores',xs:()=>SPX.map(v=>[v[0],v[3]])};
+let SP=null;
+const spStop=()=>{if(SP){clearTimeout(SP.tm);clearInterval(SP.bar);SP.tm=SP.bar=null}};
+function tidyIntro(){const lv=ST['tidy-level']||1,best=ST['tidy-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-3" aria-label="Back to Unit 3" style="display:grid;place-items:center">←</a><b>Unit 3 · Chores</b></div>
+ <div class="uhead" style="--c:#8f5bd6"><h2>🔍 Spot the Chores</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">The family cleaned the house while you were out!<br>1️⃣ Compare <b>Before 🌙</b> and <b>After ☀️</b>. Tap every difference you can spot.<br>2️⃣ For each one, answer: “What did Dad do?” → “He <b>took out</b> the garbage.” (not taked!)<br>3️⃣ Memory check: the chore chart hides — what did each person do?</div>
+ <div class="tip">Find them all before the timer runs out for a ⏱️ bonus. ${lv<2?'Level 2: more differences, a faster timer, and some of the chores are yours — “What did you do?”':'Level 3: build your answers word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['tidy-addons']!==false}"><span class="sw2"></span><span>Add-on chores <span class="xw">(water the plants, clean the window, wash the dishes)</span><br><small class="note">Purple chores are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start spotting · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['tidy-addons']=v;save()};
+ $('#go').onclick=()=>tidyStart(lv);if($('#l1'))$('#l1').onclick=()=>tidyStart(1)}
+function tidyStart(level){spStop();const add=ST['tidy-addons']!==false;
+ const slots=shuffle([...shuffle(SPC).slice(0,add?6:8),...(add?shuffle(SPX).slice(0,2):[])]),k=level>=3?5:level>=2?5:4;
+ const fam=shuffle(FAM4).slice(0,3);if(level>=2)fam.push({n:'you',e:'🙋',p:'I',me:1});
+ const changed=shuffle(slots.map((_,i)=>i)).slice(0,k);
+ const jobs=changed.map((i,j)=>({i,v:slots[i],who:fam[j%fam.length]}));
+ SP={level,slots,jobs,fam,found:[],coins:0,combo:0,first:0,total:0,qOk:0,qN:0,phase:'spot',t0:Date.now(),secs:level>=3?70:level>=2?80:95,tries:0};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="sq" aria-label="Quit">✕</button><span class="pill">🔍 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="patw"><i id="sbar"></i></div><div class="sp-rooms" id="rooms"></div><div class="task" id="task"></div></div>`;
+ $('#sq').onclick=()=>{spStop();SP=null;location.hash='#tidy';route()};
+ drawRooms();spotTask();
+ SP.bar=setInterval(()=>{if(!SP||SP.phase!=='spot')return;const f=Math.max(0,1-(Date.now()-SP.t0)/(SP.secs*1000)),b=$('#sbar');if(b){b.style.width=f*100+'%';b.style.background=f>.5?'var(--ok)':f>.2?'var(--sun)':'var(--bad)'}},300)}
+function sphud(){$('#coins').textContent='🪙 '+SP.coins;$('#combo').textContent='🔥 '+SP.combo;$('#left').textContent=SP.phase==='spot'||SP.phase==='say'?`🔍 ${SP.found.length}/${SP.jobs.length}`:SP.qs?`📋 ${Math.min(SP.qi+1,SP.qs.length)}/${SP.qs.length}`:'📋'}
+function drawRooms(){const room=(after)=>`<div class="sp-room ${after?'aft':'bef'}"><div class="sp-lab">${after?'After ☀️':'Before 🌙'}</div><div class="sp-grid">${SP.slots.map((v,i)=>{const job=SP.jobs.find(j=>j.i===i),done=job&&after,f=SP.found.find(j=>j.i===i);
+  return`<button class="sp-slot${v[4]?' x':''}${f?' got':''}${SP.hint===i?' hint':''}" data-i="${i}"><span class="sp-pic${!done&&/👖👕/.test(v[2])?' tilt':''}">${done?v[3]:v[2]}</span>${f&&after?`<span class="sp-who">${f.who.e}</span>`:''}</button>`}).join('')}</div></div>`;
+ $('#rooms').innerHTML=room(0)+room(1);
+ $('#rooms').querySelectorAll('.sp-slot').forEach(b=>b.onclick=()=>spot(+b.dataset.i,b))}
+function spotTask(){sphud();$('#task').innerHTML=`<span class="item">🔍</span><div class="txt">Spot the differences! Tap something that <b>changed</b> from Before to After. (${SP.jobs.length-SP.found.length} left)</div><div class="tip" id="tip"></div>`}
+function spot(i,el){if(!SP||SP.phase!=='spot')return;const job=SP.jobs.find(j=>j.i===i);
+ if(!job||SP.found.includes(job)){if(SP.found.includes(job))return;SP.tries++;SP.combo=0;beep(false);el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),500);
+  $('#tip').textContent=`That one looks the same in both pictures. Look again!`;sphud();
+  if(SP.tries>=3){const nx=SP.jobs.find(j=>!SP.found.includes(j));SP.hint=nx.i;drawRooms();SP.tries=0}return}
+ beep(true);SP.found.push(job);SP.hint=null;SP.phase='say';drawRooms();sayChore(job)}
+function sayChore(job){const w=job.who,me=w.me,P=me?'I':cap(w.p),v=job.v,b=v[0].split(' '),p=v[1].split(' '),rest=p.slice(1).join(' ');
+ const qt=`What did ${me?'you':w.n} do?`,ans=`${P} ${v[1]}.`;job.ans=ans;job.tries=0;sphud();
+ const wp=SPW[p[0]]||[b[0]+'ed',b[0]+'s'],other=pick(SP.slots.filter(x=>x!==v));
+ const opts=shuffle([...new Set([ans,`${P} ${wp[0]} ${rest}.`,`${P} ${me?b[0]:wp[1]} ${rest}.`,`${P} ${other[1]}.`])]);
+ let body;if(SP.level<3)body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{job.toks=shuffle(ans.split(' ').map(t=>({t})));job.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${job.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${w.e}</span><div class="txt">${me?'That was <b>you</b>! ':`${w.n} did it! `}<span class="sp-ba">${v[2]} → ${v[3]}</span><br>${esc(qt)}</div><button class="back" id="ts" aria-label="Hear it">🔊</button>${body}<div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(qt);speak(qt);
+ const fin=(ok,b,got)=>{if(!ok){job.tries++;SP.combo=0;beep(false);if(b)b.classList.add('wrong');else if(window.GOJU)GOJU.miss(`${qt} — built “${got}” → “${ans}”`);
+   $('#tip').textContent=job.tries>1?`It's “${ans}”`:`Look at the verb: ${v[0].split(' ')[0]} → ${p[0]}`;sphud();return}
+  if(b)b.classList.add('good');beep(true);SP.total++;if(job.tries===0){SP.first++;SP.combo++}else SP.combo=0;
+  const gain=(job.tries===0?10+Math.min(SP.combo-1,5)*2:4)+(v[4]?5:0);SP.coins+=gain;sphud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;const S0=SP;
+  speakThen(ans,()=>{if(SP!==S0)return;if(SP.found.length>=SP.jobs.length)return spotDone();SP.phase='spot';spotTask()},1300)};
+ if(SP.level<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(SP.phase!=='say'||b.classList.contains('wrong'))return;fin(b.dataset.a===ans,b)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=job.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(job.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',job.put.includes(+b.dataset.k)));$('#chk').disabled=job.put.length!==job.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{job.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!job.put.includes(k)){job.put.push(k);draw()}});
+  $('#clr').onclick=()=>{job.put=[];draw()};
+  $('#chk').onclick=()=>{const s=job.put.map(k=>job.toks[k].t).join(' ');fin(s===ans,null,s);if(s!==ans){job.put=[];draw()}};draw()}}
+function spotDone(){spStop();SP.phase='chart';const left=Math.max(0,1-(Date.now()-SP.t0)/(SP.secs*1000)),bonus=Math.round(left*30);SP.coins+=bonus;SP.bonus=bonus;confetti();beep(true);
+ const by={};SP.jobs.forEach(j=>{(by[j.who.n]=by[j.who.n]||{w:j.who,list:[]}).list.push(j.v)});SP.by=Object.values(by);
+ $('#rooms').innerHTML=`<div class="sp-chart" id="chart"><div class="sp-lab">📋 Today's chore chart</div>${SP.by.map(r=>`<div class="sp-row"><span class="sp-pe">${r.w.e}<small>${r.w.me?'You':r.w.n}</small></span><span class="sp-ch">${r.list.map(v=>`<span class="sp-st${v[4]?' x':''}">${v[3]}<small>${esc(v[1])}</small></span>`).join('')}</span></div>`).join('')}</div>`;
+ const sec=SP.level>=3?8:10;sphud();
+ $('#task').innerHTML=`<span class="item">🎉</span><div class="txt">You spotted every chore!${bonus?` ⏱️ Time bonus +${bonus} 🪙`:''} Look at the chore chart — then it hides!</div><div class="tip">It hides in <b id="cd">${sec}</b>…</div>`;
+ speak('You spotted every chore! Look at the chore chart.');
+ let s=sec;const tick=()=>{if(!SP||SP.phase!=='chart')return;const e=$('#cd');if(e)e.textContent=s;if(s--<=0){$('#chart').classList.add('fog');chartQs()}else SP.tm=setTimeout(tick,1000)};tick()}
+function chartQs(){SP.phase='ask';const qs=[];SP.jobs.forEach(j=>qs.push(j));SP.qs=shuffle(qs).slice(0,SP.level>=2?5:4);SP.qi=0;askChart()}
+function askChart(){const j=SP.qs[SP.qi],w=j.who,me=w.me,P=me?'I':cap(w.p),qt=`What did ${me?'you':w.n} do?`;sphud();
+ const ans=`${P} ${j.v[1]}.`,others=SP.jobs.filter(x=>x.who!==w).map(x=>`${P} ${x.v[1]}.`),notDone=SP.slots.filter(v=>!SP.jobs.some(x=>x.v===v)).map(v=>`${P} ${v[1]}.`);
+ const opts=shuffle([...new Set([ans,...shuffle(others).slice(0,2),...shuffle(notDone).slice(0,1)])]).slice(0,4);if(!opts.includes(ans))opts[0]=ans;
+ $('#task').innerHTML=`<span class="item">${w.e}</span><div class="txt">${esc(qt)}</div><button class="back" id="ts" aria-label="Hear it">🔊</button>
+ <div class="ans">${shuffle(opts).map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+ <div class="tip" id="tip">Question ${SP.qi+1} of ${SP.qs.length} · <button class="chip" id="peek" style="min-height:36px;padding:4px 10px">📋 Peek for 🪙 15</button></div>`;
+ $('#ts').onclick=()=>speak(qt);speak(qt);
+ $('#peek').onclick=()=>{if(SP.coins<15){$('#peek').textContent='Not enough coins!';return}SP.coins-=15;sphud();$('#chart').classList.remove('fog');setTimeout(()=>{if(SP&&SP.phase==='ask')$('#chart').classList.add('fog')},2500)};
+ $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(SP.lock)return;SP.lock=1;const ok=b.dataset.a===ans;SP.qN++;if(ok){SP.qOk++;SP.coins+=15;SP.combo++}else SP.combo=0;beep(ok);sphud();
+  $('#task').querySelectorAll('.opt').forEach(x=>{if(x.dataset.a===ans)x.classList.add('good')});if(!ok)b.classList.add('wrong');
+  speak(ans);$('#chart').classList.remove('fog');
+  $('#tip').innerHTML=`<b>${ok?'Correct! +15 🪙':'Oops!'}</b> ${esc(ans)} <button class="btn" id="nx" style="margin-left:8px">${SP.qi===SP.qs.length-1?'Finish':'Next →'}</button>`;
+  $('#nx').onclick=()=>{SP.lock=0;SP.qi++;if(SP.qi>=SP.qs.length)tidyEnd();else{$('#chart').classList.add('fog');askChart()}}})}
+function tidyEnd(){spStop();SP.phase='end';const p=(SP.first+SP.qOk)/(SP.total+SP.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=SP.level;
+ logR('u3-tidy',s,SP.first+SP.qOk,SP.total+SP.qN,lv);if(s>(ST['u3-tidy']||0))ST['u3-tidy']=s;const nb=SP.coins>(ST['tidy-best']||0);if(nb)ST['tidy-best']=SP.coins;
+ const up=s>=2&&lv>=(ST['tidy-level']||1)&&lv<3;if(up)ST['tidy-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Spot the Chores · Level ${lv}</div><div class="big">🏠✨</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Eagle eyes! 🦅':s===2?'Great spotting!':'Keep practising — you can do it!'}</h2>
+ <p>Chores said right the first time: <b>${SP.first}/${SP.total}</b> · Chore chart: <b>${SP.qOk}/${SP.qN}</b>${SP.bonus?` · ⏱️ +${SP.bonus}`:''}<br>Coins: <b>🪙 ${SP.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 3</button></div></div></div>`;
+ $('#nl').onclick=()=>tidyStart(up?lv+1:lv);$('#bk').onclick=()=>{SP=null;location.hash='#unit-3'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1036,12 +1149,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
  if(h==='flashlight')return campIntro();
  if(h==='arcade')return arcadeIntro();
+ if(h==='tidy')return tidyIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});
 }
 </script>
 </body>
