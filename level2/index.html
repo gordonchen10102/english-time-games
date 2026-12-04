@@ -441,6 +441,21 @@ h3{font-size:24px;margin:26px 0 4px}
 .bp-b.bad span{animation:shake .35s}.bp-b.gone{visibility:hidden}
 @keyframes bpUp{from{transform:translateY(0)}to{transform:translateY(-500px)}}
 @media(max-width:560px){.bp-b{width:112px}.bp-b span{min-height:80px;font-size:14px}.bp-card{font-size:40px}.bp-c{font-size:48px}}
+/* U4 TV Shop Window */
+.tv-shop{max-width:680px;margin:10px auto 0;background:#6d4c41;border-radius:18px 18px 0 0;padding:10px 14px 16px;box-shadow:0 5px 0 var(--line)}
+.tv-sign{text-align:center;color:#ffd23f;font-weight:900;letter-spacing:.1em;margin-bottom:8px}
+.tv-row{display:flex;align-items:center;justify-content:center;gap:12px;background:#a8dadc;border-radius:10px;padding:14px;border:5px solid #fff}
+.tv-mini{width:90px;height:66px;border-radius:8px;background:#264653;border:5px solid #333;display:grid;place-items:center;font-size:24px;opacity:.75;color:#fff}
+.tv-big{position:relative;width:260px;height:180px;border-radius:14px;background:#111;border:10px solid #333;box-shadow:0 8px 0 #0004}
+.tv-scr{position:absolute;inset:6px;border-radius:8px;background:radial-gradient(#e0fbfc,#98c1d9);display:flex;align-items:center;justify-content:center;gap:4px;font-size:70px;line-height:1}
+.tv-scr.flick{animation:tvF .3s}@keyframes tvF{0%{filter:brightness(3) blur(3px)}100%{filter:none}}
+.tv-a.x{filter:drop-shadow(0 0 4px #9b5de5)}
+.tv-ch{position:absolute;right:10px;top:8px;color:#0f0;font:800 14px monospace;text-shadow:0 0 4px #0f0}
+.tv-remote{display:flex;justify-content:center;gap:14px;margin:12px auto;background:#333;border-radius:40px;padding:10px 20px;width:max-content}
+.tv-k{width:64px;height:64px;border-radius:50%;border:none;background:#555;color:#fff;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #111}
+.tv-k.ok{background:#e63946}.tv-k:active{transform:translateY(3px);box-shadow:none}
+@media(max-width:560px){.tv-mini{display:none}.tv-big{width:240px;height:160px}.tv-scr{font-size:58px}}
+.tri{display:inline-block;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}.tri.l{border-right:18px solid #fff}.tri.r{border-left:18px solid #fff}
 
 </style>
 </head>
@@ -871,6 +886,42 @@ function blowOut(){const S=BP;S.phase='blow';$('#sky').innerHTML='';$('#built').
  $('#task').innerHTML=`<span class="item">🎂</span><div class="txt">All the candles are lit! Make a wish and blow them out! 🌬️</div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="blow">🌬️ Blow!</button></div>`;
  $('#blow').onclick=()=>{S.rounds.forEach(r=>r.lit=0);bpCake();confetti();speak('Happy birthday!');S.tm=setTimeout(()=>{if(S.alive())featEnd(3,S,bpO)},1500)}}
 
+/* ---------- Unit 4 feature game: TV Shop Window ---------- */
+const TVX=[['brush my teeth','brushing his teeth','🪥',1],['ride a bike','riding a bike','🚲',1]];
+const TVW=[['he','👦',"He's","What's"],['she','👧',"She's","What's"],['it','🐶',"It's","What's"],['they','👫',"They're",'What are']];
+FEAT[4]={hash:'tvshop',key:'u4-tv',ic:'📺',name:'TV Shop Window',d:'The TVs in the shop window show people doing things. Use the remote to find the right channel, then ask and answer!',xt:'Add-on actions',xs:()=>TVX.map(v=>[v[0],v[2]])};
+let TV=null;
+const tvStop=()=>{if(TV){clearTimeout(TV.tm);TV.tm=null}};
+const tvO={k:'tv',ic:'📺',name:'TV Shop Window',go:'Grab the remote',xt:'Add-on actions',xs:'brush teeth, ride a bike',
+ how:'Look at the TVs in the shop window! 📺<br>1️⃣ Listen: “<b>She\'s</b> eating breakfast.”<br>2️⃣ Press ◀ ▶ on the remote to change the channel. Found it? Press <b>OK</b>!<br>3️⃣ Ask and answer: “<b>What\'s</b> she doing?” → “<b>She\'s</b> eating breakfast.”',
+ l2:'Level 2: you only hear it — listen carefully!',l3:'Level 3: you build the questions and answers!',
+ big:'📺🛍️',w3:'Channel champion! 🏆',w2:'Great watching!',start:l=>tvStart(l)};
+function tvIntro(){featIntro(4,tvO)}
+const tvIng=(a,w)=>a[1].replace(/\bhis\b/,{he:'his',she:'her',it:'its',they:'their'}[w[0]]);
+function tvStart(level){tvStop();const acts=[...U[4].vp.map(v=>[...v,0]),...(addOn('tv')?TVX:[])],n=level<2?5:6;
+ const S={level,acts,ri:0,n,coins:0,combo:0,ok:0,total:0,phase:'surf'};S.alive=()=>TV===S;TV=S;
+ app.innerHTML=`<div class="town">${featHud(S,'📺',()=>`📺 ${Math.min(S.ri+1,S.n)}/${S.n}`)}
+ <div class="tv-shop"><div class="tv-sign">📺 TV SHOP 📺</div><div class="tv-row"><div class="tv-mini" id="mL"></div><div class="tv-big"><div class="tv-scr" id="scr"></div><div class="tv-ch" id="chn"></div></div><div class="tv-mini" id="mR"></div></div></div>
+ <div class="tv-remote"><button class="tv-k" id="prev" aria-label="Previous channel"><i class="tri l"></i></button><button class="tv-k ok" id="okb">OK</button><button class="tv-k" id="next" aria-label="Next channel"><i class="tri r"></i></button></div>
+ <div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{tvStop();TV=null;location.hash='#tvshop';route()};
+ $('#prev').onclick=()=>tvGo(-1);$('#next').onclick=()=>tvGo(1);$('#okb').onclick=tvOK;nextTV()}
+function tvDraw(){const S=TV,c=S.chans[S.ch],m=k=>S.chans[(S.ch+k+S.chans.length)%S.chans.length];
+ $('#scr').innerHTML=`<span class="tv-w">${c.w[1]}</span><span class="tv-a${c.a[3]?' x':''}">${c.a[2]}</span>`;$('#chn').textContent='CH '+(S.ch+1);
+ $('#mL').innerHTML=`${m(-1).w[1]}${m(-1).a[2]}`;$('#mR').innerHTML=`${m(1).w[1]}${m(1).a[2]}`;$('#scr').classList.remove('flick');void $('#scr').offsetWidth;$('#scr').classList.add('flick')}
+function nextTV(){const S=TV;tvStop();if(S.ri>=S.n)return featEnd(4,S,tvO);S.phase='surf';S.tries=0;
+ const used=new Set(),ch=[];while(ch.length<(S.level<2?5:7)){const w=pick(TVW),a=pick(S.acts),k=w[0]+a[0];if(!used.has(k)){used.add(k);ch.push({w,a})}}
+ S.chans=ch;S.t=rnd(ch.length);S.ch=(S.t+1+rnd(ch.length-1))%ch.length;S.hud();tvDraw();const t=ch[S.t],say=`${t.w[2]} ${tvIng(t.a,t.w)}.`;S.say=say;
+ $('#task').innerHTML=`<span class="item">🎧</span><div class="txt">${S.level<2?`Find: “${esc(say)}”`:'Listen and find the channel! 👂'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip">◀ ▶ change channel · OK = that's it!</div>`;
+ $('#ts').onclick=()=>speak(say);speak(say)}
+function tvGo(d){const S=TV;if(!S||S.phase!=='surf')return;S.ch=(S.ch+d+S.chans.length)%S.chans.length;tnClick(500+S.ch*30);tvDraw()}
+function tvOK(){const S=TV;if(!S||S.phase!=='surf')return;const c=S.chans[S.ch],t=S.chans[S.t];
+ if(c!==t){S.tries++;S.combo=0;beep(false);if(window.GOJU)GOJU.miss(`“${S.say}” — chose ${c.w[0]} ${c.a[0]}`);$('#tip').textContent=`No — on this channel ${c.w[2]} ${tvIng(c.a,c.w)}. Keep looking!`;speak(`${c.w[2]} ${tvIng(c.a,c.w)}.`);S.hud();return}
+ beep(true);S.total++;if(!S.tries){S.ok++;S.combo++;S.coins+=10+(t.a[3]?5:0)}else{S.combo=0;S.coins+=4}S.hud();confetti();S.phase='found';
+ const w=t.w,a=t.a,q=`${w[3]} ${w[0]} doing?`,ans=`${w[2]} ${tvIng(a,w)}.`,other=pick(TVW.filter(x=>x[2]!==w[2]));
+ const answer=()=>sayQ(S,{ans,opts:[ans,`${other[2]} ${tvIng(a,w)}.`,`${w[2]} ${a[0]}.`,`${cap(w[0])} ${tvIng(a,w)}.`],label:`${q}`,em:w[1]+a[2],ctx:`${w[0]} ${a[0]}`,tip:`${w[0]} → ${w[2]} + -ing`,coins:10+(a[3]?5:0),done:()=>{S.ri++;nextTV()}});
+ S.tm=setTimeout(()=>{if(!S.alive())return;if(S.ri%2===0)sayQ(S,{ans:q,opts:[q,`${w[3]==="What's"?'What are':"What's"} ${w[0]} doing?`,`What ${w[0]} doing?`,`${w[3]} ${w[0]} do?`],label:'Ask about this channel:',em:w[1]+a[2],ctx:'ask',tip:`${w[0]==='they'?'they → What are':w[0]+' → What\'s'}`,done:answer});else answer()},600)}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -930,13 +981,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
