@@ -362,10 +362,11 @@ h3{font-size:24px;margin:26px 0 4px}
 @media(max-width:600px){.bgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px}.sq{min-height:54px;border-width:2px;border-radius:10px}.sq .se2{font-size:22px}.tokens b{font-size:18px}.sq small{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.ani{left:40%!important}.ani2{top:30%!important}}
 @media(max-width:600px){.stop .dot{width:74px;height:74px;font-size:30px}.stop.l{margin-left:calc(50% - 37px - var(--o,0px))}.big{font-size:60px}.lt{width:42px;height:48px}.ls{width:32px}}
+.whob{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-weight:700}.whob a{background:#ffffffd9;color:#1b2a4a;text-decoration:none;padding:6px 12px;border-radius:999px;font-size:15px}.whob span{background:#ffffffd9;color:#1b2a4a;padding:6px 12px;border-radius:999px;font-size:15px}
 </style>
 </head>
 <body>
-<script src="../shared/icons.js"></script><script>document.body.classList.add('flatpics')</script><main id="app"><div class="wrap">Loading the quest…</div></main>
+<script src="../shared/icons.js"></script><script src="../shared/goju.js"></script><script>document.body.classList.add('flatpics')</script><main id="app"><div class="wrap">Loading the quest…</div></main>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -526,6 +527,11 @@ const reviewQs=r=>{const qs=[],k=15,us=shuffle([...r.units,...r.units,...r.units
 /* ---------- storage, speech, sound ---------- */
 let ST={};try{ST=JSON.parse(localStorage.getItem('et5-stars')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('et5-stars',JSON.stringify(ST))}catch(e){}};
+const logR=(key,s,ok,n,lv)=>{try{if(!window.GOJU)return;const m=key.match(/^u(\d+)-(.+)$/);let unit,game,focus;
+ if(m){const un=+m[1];unit=`Unit ${un} · ${U[un].t}`;focus=U[un].g;const f=FEAT[un];game=f&&f.key===key?f.name:((GAMES.find(g=>g.id===m[2])||{}).name||m[2])}
+ else{const r=REV[+key.slice(1)-1]||{units:[]};unit=r.name||key;game='Review gate';focus=r.units.map(u=>U[u].g).join(', ')}
+ GOJU.log({book:'Level 5',unit,game,level:lv,total:n,correct:ok,stars:s,focus})}catch(e){}};
+const whoBar=()=>{const w=window.GOJU&&GOJU.who();return`<div class="whob"><a href="../?books=1">📚 My books</a>${w&&w.name?`<span>👋 ${esc(w.name)}</span>`:''}</div>`};
 let voices=[];const lv=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
 const speak=(t,cb)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(cb){u.onend=cb;u.onerror=cb}u.lang='en-US';u.rate=.85;
  const v=voices.find(v=>/en-US/.test(v.lang)&&/Google|Samantha|Aria|Jenny|Natural/.test(v.name))||voices.find(v=>/^en[-_]US/.test(v.lang))||voices.find(v=>/^en/.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
@@ -540,7 +546,7 @@ const app=$('#app');
 const ORDER=[1,2,3,4,5,'r1',6,7,8,9,10,'r2'];
 function home(){
  const tot=ORDER.reduce((s,k)=>s+(typeof k==='number'?uStars(k):(ST['r'+k.slice(1)]||0)),0),max=10*12+Object.keys(FEAT).length*3+REV.length*3;
- app.innerHTML=`<header class="hero"><h1>English Time 5 Quest</h1><p>Play each unit, then beat the review gate.</p>
+ app.innerHTML=`<header class="hero">${whoBar()}<h1>English Time 5 Quest</h1><p>Play each unit, then beat the review gate.</p>
  <div class="meter"><span>★</span><div class="bar"><i style="width:${tot/max*100}%"></i></div><span>${tot}/${max}</span></div>
  <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><circle cx="880" cy="30" r="26" fill="#ffc93c"/><path d="M0 80 Q160 20 330 70 T650 60 T1000 50 V120 H0Z" fill="var(--grass)"/><path d="M0 100 Q250 60 520 95 T1000 85 V120 H0Z" fill="var(--grass2)"/></svg></header>
  <section class="trail">${ORDER.map((k,i)=>{const o=Math.round(Math.sin(i*1.1)*70)+'px';
@@ -608,6 +614,7 @@ function setupSpell(q){const sl=$('#slots'),bank=$('#bank'),w=q.word.toLowerCase
  $('#del').onclick=()=>{if(G.lock)return;q.put.pop();draw()};
  draw()}
 function done(ok,ans,say){G.lock=true;beep(ok);if(ok)G.ok++;else if(G.hearts!=null)G.hearts--;
+ if(!ok&&window.GOJU){const q=G.qs[G.i];if(q.type==='build')GOJU.miss(`${q.hint?q.hint+' — ':''}built “${q.put.map(k=>q.toks[k].t).join(' ')}” → “${ans}”`);else if(q.type==='spell')GOJU.miss(`spelled “${q.put.map(k=>q.letters[k]).join('')}” → “${ans}”`)}
  if(!ok)$('#card').classList.add('shake');
  const last=G.i===G.qs.length-1||G.hearts===0;
  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><span>${ok?pick(['Great job! 🎉','Correct! ⭐','Awesome! 🙌','You got it! 💪']):'Answer: '+esc(ans)}</span><span style="display:flex;gap:8px"><button class="btn alt" id="again" aria-label="Hear it">🔊</button><button class="btn" id="next">${last?'See results':'Next →'}</button></span></div>`;
@@ -617,7 +624,7 @@ function done(ok,ans,say){G.lock=true;beep(ok);if(ok)G.ok++;else if(G.hearts!=nu
  if(G.boss){const bi=$('.boss .bar i');if(bi)bi.style.width=(1-G.ok/G.qs.length)*100+'%'}
 }
 function results(){const n=G.qs.length,p=G.ok/n,fail=G.hearts===0;let s=fail?0:p>=.9?3:p>=.7?2:p>=.4?1:0;
- if(s>(ST[G.key]||0)){ST[G.key]=s;save()}
+ logR(G.key,s,G.ok,G.i>=n?n:G.i+1,'');if(s>(ST[G.key]||0)){ST[G.key]=s;save()}
  const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practising — you can do it!';
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${esc(G.title)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${msg}</h2><p>You got <b>${G.ok}</b> of <b>${fail?G.i+1:n}</b> right.</p>
@@ -715,7 +722,7 @@ function askQ(){const q=T.qs[T.qi],text=`Was there ${art(q.b[0])} ${q.b[0]} ${q.
   $('#map').classList.remove('fog');
   $('#nx').onclick=()=>{T.lock=0;T.qi++;if(T.qi>=T.qs.length)townEnd();else{$('#map').classList.add('fog');askQ()}}})}
 function townEnd(){T.phase='end';const p=(T.first+T.qOk)/(T.total+T.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=T.level;
- if(s>(ST['u1-town']||0))ST['u1-town']=s;const nb=T.coins>(ST['town-best']||0);if(nb)ST['town-best']=T.coins;
+ logR('u1-town',s,T.first+T.qOk,T.total+T.qN,lv);if(s>(ST['u1-town']||0))ST['u1-town']=s;const nb=T.coins>(ST['town-best']||0);if(nb)ST['town-best']=T.coins;
  const up=s>=2&&lv>=(ST['town-level']||1);if(up)ST['town-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Preposition Town · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?'Master builder!':s===2?'Great detective work!':'Keep building — you can do it!'}</h2>
@@ -820,7 +827,7 @@ function askD(){const {c,o}=D.qs[D.qi],pr=c.c[1],Pr=cap(pr),it=o.it;dhud();
   $('#mt').innerHTML=`<b>${ok?'Correct! +15 🪙':'Oops!'}</b> ${esc(ans)} <button class="btn" id="nx" style="margin-left:8px">${D.qi===D.qs.length-1?'Finish':'Next →'}</button>`;
   $('#nx').onclick=()=>{D.lock=0;D.qi++;if(D.qi>=D.qs.length)dinerEnd();else askD()}})}
 function dinerEnd(){D.phase='end';const p=(D.first+D.qOk)/(D.total+D.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=D.level;
- if(s>(ST['u2-diner']||0))ST['u2-diner']=s;const nb=D.coins>(ST['diner-best']||0);if(nb)ST['diner-best']=D.coins;
+ logR('u2-diner',s,D.first+D.qOk,D.total+D.qN,lv);if(s>(ST['u2-diner']||0))ST['u2-diner']=s;const nb=D.coins>(ST['diner-best']||0);if(nb)ST['diner-best']=D.coins;
  const up=s>=2&&lv>=(ST['diner-level']||1)&&lv<3;if(up)ST['diner-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Order Up! Diner · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?'Star waiter!':s===2?'Great service!':'Keep serving — you can do it!'}</h2>
@@ -864,7 +871,7 @@ function midScreen(){S.phase=1.5;confetti();beep(true);const m=S.c.mid;
  $('#prog').textContent='⭐';speak(m[1].replace(/<[^>]+>/g,''));
  $('#p2').onclick=()=>{S.phase=2;const q=S.c.p2(S);if(q.type==='tfspeed')return runTF(q);S.q=q;S.i=0;nextRound()}}
 function fgEnd(){const c=S.c,t=S.a[1]+S.b[1],p=t?(S.a[0]+S.b[0])/t:0,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=S.level;S.phase=3;
- if(s>(ST[c.key]||0))ST[c.key]=s;const nb=S.coins>(ST[c.hash+'-best']||0);if(nb)ST[c.hash+'-best']=S.coins;
+ logR(c.key,s,S.a[0]+S.b[0],t,lv);if(s>(ST[c.key]||0))ST[c.key]=s;const nb=S.coins>(ST[c.hash+'-best']||0);if(nb)ST[c.hash+'-best']=S.coins;
  const up=s>=2&&lv>=(ST[c.hash+'-level']||1)&&lv<3;if(up)ST[c.hash+'-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${c.name} · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?c.win:s===2?'Great work!':'Keep practising — you can do it!'}</h2>
@@ -1166,7 +1173,7 @@ function askCh(){const q=C.qs[C.qi],f=q.f,me=f.pr===PR.I,sj=me?'you':f.n,pr=me?P
   $('#tip').innerHTML=`<b>${ok?'Correct! +15 🪙':'Oops!'}</b> ${esc(ans)} <small>(${esc(why)})</small> <button class="btn" id="nx" style="margin-left:8px">${C.qi===C.qs.length-1?'Finish':'Next →'}</button>`;
   $('#nx').onclick=()=>{C.lock=0;C.qi++;if(C.qi>=C.qs.length)choreEnd();else{$('#hw').classList.add('fog');askCh()}}})}
 function choreEnd(){chStop();C.phase='end';const p=(C.first+C.qOk)/(C.total+C.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=C.level;
- if(s>(ST['u3-chores']||0))ST['u3-chores']=s;const nb=C.coins>(ST['chores-best']||0);if(nb)ST['chores-best']=C.coins;
+ logR('u3-chores',s,C.first+C.qOk,C.total+C.qN,lv);if(s>(ST['u3-chores']||0))ST['u3-chores']=s;const nb=C.coins>(ST['chores-best']||0);if(nb)ST['chores-best']=C.coins;
  const up=s>=2&&lv>=(ST['chores-level']||1)&&lv<3;if(up)ST['chores-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Chore House · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?'Chore champion!':s===2?'Super helper!':'Keep practising — you can do it!'}</h2>
@@ -1243,7 +1250,7 @@ function starAnswers(iv){const L=M.level,ans=ynAns(iv.a,PR.I,iv.v),far=ADV.filte
   $('#tip').innerHTML=`<b>${ok?'Correct! +15 🪙':'Oops!'}</b> “${esc(ans)}” — <b>${iv.a}</b> <button class="btn" id="nx" style="margin-left:8px">${M.qi===M.iv.length-1?'Finish':'Next star →'}</button>`;
   $('#nx').onclick=()=>{M.lock=0;M.qi++;if(M.qi>=M.iv.length)studioEnd();else askStar()}})}
 function studioEnd(){M.phase='end';const p=(M.first+M.qOk)/(M.total+M.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=M.level;
- if(s>(ST['u4-studio']||0))ST['u4-studio']=s;const nb=M.coins>(ST['studio-best']||0);if(nb)ST['studio-best']=M.coins;
+ logR('u4-studio',s,M.first+M.qOk,M.total+M.qN,lv);if(s>(ST['u4-studio']||0))ST['u4-studio']=s;const nb=M.coins>(ST['studio-best']||0);if(nb)ST['studio-best']=M.coins;
  const up=s>=2&&lv>=(ST['studio-level']||1)&&lv<3;if(up)ST['studio-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Movie Studio · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?'Superstar director!':s===2?'Great show!':'Keep practising — you can do it!'}</h2>
@@ -1324,7 +1331,7 @@ function askQ5(){const r=Q.qs[Q.qi],L=Q.level,ans=r.ans,f=`${CNT[r.k-1]} a ${r.p
   $('#fb5').innerHTML=`<div class="fb ${ok?'ok':'no'}"><span>${ok?'Correct! +15 🪙':'Answer: '+esc(A)}</span><button class="btn" id="nx">${Q.qi===Q.qs.length-1?'Finish':'Next →'}</button></div>`;
   $('#nx').onclick=()=>{Q.lock=0;Q.qi++;if(Q.qi>=Q.qs.length)calEnd();else askQ5()}})}
 function calEnd(){calStop();Q.phase='end';const p=(Q.first+Q.qOk)/(Q.total+Q.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=Q.level;
- if(s>(ST['u5-calendar']||0))ST['u5-calendar']=s;const nb=Q.coins>(ST['calendar-best']||0);if(nb)ST['calendar-best']=Q.coins;
+ logR('u5-calendar',s,Q.first+Q.qOk,Q.total+Q.qN,lv);if(s>(ST['u5-calendar']||0))ST['u5-calendar']=s;const nb=Q.coins>(ST['calendar-best']||0);if(nb)ST['calendar-best']=Q.coins;
  const up=s>=2&&lv>=(ST['calendar-level']||1)&&lv<3;if(up)ST['calendar-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Time-Lapse Town · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?'Time master!':s===2?'Great counting!':'Keep practising — you can do it!'}</h2>
@@ -1391,7 +1398,7 @@ function actShow(){const q=B.qs[B.qi],L=B.level,m=q.m,P=cap(m.p.pr.s),qt=`How di
   $('#fb6').innerHTML=`<div class="fb ${ok?'ok':'no'}"><span>${ok?'Correct! +15 🪙':'Answer: '+esc(ans)}</span><button class="btn" id="nx">${B.qi===B.qs.length-1?'Finish':'Next act →'}</button></div>`;
   $('#nx').onclick=()=>{B.lock=0;B.qi++;if(B.qi>=B.qs.length)bandEnd();else actShow()}})}
 function bandEnd(){B.phase='end';const p=(B.first+B.qOk)/(B.total+B.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=B.level;
- if(s>(ST['u6-talent']||0))ST['u6-talent']=s;const nb=B.coins>(ST['talent-best']||0);if(nb)ST['talent-best']=B.coins;
+ logR('u6-talent',s,B.first+B.qOk,B.total+B.qN,lv);if(s>(ST['u6-talent']||0))ST['u6-talent']=s;const nb=B.coins>(ST['talent-best']||0);if(nb)ST['talent-best']=B.coins;
  const up=s>=2&&lv>=(ST['talent-level']||1)&&lv<3;if(up)ST['talent-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Band Conductor · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?'Maestro!':s===2?'Great conducting!':'Keep practising — you can do it!'}</h2>
@@ -1478,7 +1485,7 @@ function askZ(){const e=Z.qs[Z.qi],L=Z.level,p=e.st.p,q=p.you?`What were you doi
   $('#fb7').innerHTML=`<div class="fb ${ok?'ok':'no'}"><span>${ok?'Correct! +15 🪙':'Answer: '+esc(ans)}</span><button class="btn" id="nx">${Z.qi===Z.qs.length-1?'Finish':'Next →'}</button></div>`;
   $('#nx').onclick=()=>{Z.lock=0;Z.qi++;if(Z.qi>=Z.qs.length)zooEnd();else{$('#park').classList.add('fog');askZ()}}})}
 function zooEnd(){Z.phase='end';const p=(Z.first+Z.qOk)/(Z.total+Z.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=Z.level;
- if(s>(ST['u7-zoo']||0))ST['u7-zoo']=s;const nb=Z.coins>(ST['zoo-best']||0);if(nb)ST['zoo-best']=Z.coins;
+ logR('u7-zoo',s,Z.first+Z.qOk,Z.total+Z.qN,lv);if(s>(ST['u7-zoo']||0))ST['u7-zoo']=s;const nb=Z.coins>(ST['zoo-best']||0);if(nb)ST['zoo-best']=Z.coins;
  const up=s>=2&&lv>=(ST['zoo-level']||1)&&lv<3;if(up)ST['zoo-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Zoo Escape · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?'Zoo hero!':s===2?'Great spotting!':'Keep practising — you can do it!'}</h2>
@@ -1591,7 +1598,7 @@ function askAlbum(){const r=W.qs[W.qi],L=W.level,p=r.p,you=p.pr===PR.you,me=p.pr
   $('#fb8').innerHTML=`<div class="fb ${ok?'ok':'no'}"><span>${ok?'Correct! +15 🪙':'Answer: '+esc(ans)}</span><button class="btn" id="nx">${W.qi===W.qs.length-1?'Finish':'Next photo →'}</button></div>`;
   $('#nx').onclick=()=>{W.lock=0;W.qi++;if(W.qi>=W.qs.length)tmEnd();else askAlbum()}})}
 function tmEnd(){W.phase='end';const p=(W.first+W.qOk)/(W.total+W.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=W.level;
- if(s>(ST['u8-album']||0))ST['u8-album']=s;const nb=W.coins>(ST['album-best']||0);if(nb)ST['album-best']=W.coins;
+ logR('u8-album',s,W.first+W.qOk,W.total+W.qN,lv);if(s>(ST['u8-album']||0))ST['u8-album']=s;const nb=W.coins>(ST['album-best']||0);if(nb)ST['album-best']=W.coins;
  const up=s>=2&&lv>=(ST['album-level']||1)&&lv<3;if(up)ST['album-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Time Machine · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?'Time traveler!':s===2?'Great memory!':'Keep practising — you can do it!'}</h2>
@@ -1675,7 +1682,7 @@ function askPP(){const {r,when}=Y.qs[Y.qi],L=Y.level,M=U[9].focus,P=cap(r.p.pr.s
   $('#fb9').innerHTML=`<div class="fb ${ok?'ok':'no'}"><span>${ok?'Correct! +15 🪙':'Answer: '+esc(ans)}</span><button class="btn" id="nx">${Y.qi===Y.qs.length-1?'Finish':'Next →'}</button></div>`;
   $('#nx').onclick=()=>{Y.lock=0;Y.qi++;if(Y.qi>=Y.qs.length)pilotEnd();else{$('#pp').classList.add('fog');askPP()}}})}
 function pilotEnd(){Y.phase='end';const p=(Y.first+Y.qOk)/(Y.total+Y.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=Y.level;
- if(s>(ST['u9-pilot']||0))ST['u9-pilot']=s;const nb=Y.coins>(ST['pilot-best']||0);if(nb)ST['pilot-best']=Y.coins;
+ logR('u9-pilot',s,Y.first+Y.qOk,Y.total+Y.qN,lv);if(s>(ST['u9-pilot']||0))ST['u9-pilot']=s;const nb=Y.coins>(ST['pilot-best']||0);if(nb)ST['pilot-best']=Y.coins;
  const up=s>=2&&lv>=(ST['pilot-level']||1)&&lv<3;if(up)ST['pilot-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Sky Pilot · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${s===3?'Captain of the skies!':s===2?'Smooth landing!':'Keep practising — you can do it!'}</h2>
@@ -1736,7 +1743,7 @@ function askIf(p,v){const L=K.level,who=p===0?{n:'I',pr:PR.I}:TED,pr=who.pr,vf=f
   speak(sent);$('#kn').onclick=()=>{K.lockQ=0;$('#card').innerHTML='';const after=()=>{if(!K)return;if(K.pos[p]>=K.N-1)return raceEnd();K.turn=1-K.turn;turnStart()};if(eff)moveTok(p,eff,after);else after()}};
  draw();speak(p===0?`If I ${fill(v[0],PR.I)}…`:`If Ted ${fill(v[1],PR.he)}…`)}
 function raceEnd(){if(!K||K.phase==='end')return;K.phase='end';const win=K.pos[0]>=K.pos[1],p=K.n?K.ok/K.n:0;let s=p>=.9?3:p>=.7?2:p>=.4?1:0;if(win&&s<3&&p>=.6)s++;const lv=K.level;if(win){K.coins+=20}
- if(s>(ST['u10-myday']||0))ST['u10-myday']=s;const nb=K.coins>(ST['myday-best']||0);if(nb)ST['myday-best']=K.coins;
+ logR('u10-myday',s,K.ok,K.n,lv);if(s>(ST['u10-myday']||0))ST['u10-myday']=s;const nb=K.coins>(ST['myday-best']||0);if(nb)ST['myday-best']=K.coins;
  const up=s>=2&&lv>=(ST['myday-level']||1)&&lv<3;if(up)ST['myday-level']=lv+1;save();if(win)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Big Day Race · Level ${lv}</div><div class="big">${win?'🏆':'🥈'}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${win?'You beat Ted! 🌙':'Ted won this time!'}</h2>
