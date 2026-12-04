@@ -499,6 +499,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .mz-z.go{animation:mzOut linear forwards}@keyframes mzOut{to{transform:none;filter:none}}
 .mz-rec{position:absolute;left:6px;top:4px;color:#e63946;font:800 11px monospace;font-style:normal;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:0}}
+/* U8 Messy Classroom */
+.mc-room{max-width:680px;margin:10px auto;border-radius:18px;background:linear-gradient(#e9f5db 0 62%,#d4a373 62%);padding:10px;box-shadow:0 5px 0 var(--line);color:#1d2433}
+.mc-board{background:#2d6a4f;color:#fff;font-weight:800;text-align:center;border-radius:8px;border:5px solid #bc6c25;max-width:280px;margin:0 auto 8px;padding:4px}
+.mc-fs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mc-f{position:relative}.mc-f svg{width:100%;height:auto;display:block}
+.mc-f small{display:block;text-align:center;font-weight:800;background:#fff;border-radius:8px;width:max-content;margin:0 auto;padding:0 8px}
+.mc-it{position:absolute;transform:translate(-50%,-50%);font-size:30px;line-height:1;background:none;border:none;cursor:pointer;padding:4px;white-space:nowrap;border-radius:10px}
+.mc-it.in{font-size:24px;filter:brightness(.85)}.mc-it.x{filter:drop-shadow(0 0 3px #9b5de5)}
+.mc-it.bad{animation:shake .35s}.mc-it.got{background:#d8f3dcdd;box-shadow:0 0 0 4px #2a9d8f}
+.mc-it.hi{background:#fff3b0dd;box-shadow:0 0 0 4px #ffb703;animation:twP 1s infinite alternate}
+@media(max-width:560px){.mc-it{font-size:22px}.mc-it.in{font-size:18px}.mc-fs{gap:4px}}
+.mc-in{position:relative}
 
 </style>
 </head>
@@ -1071,6 +1083,43 @@ function guess(r){const S=MZ,ans=`They're ${r.c[0]}.`,dur=S.level<2?10:7,others=
   done:first=>{const sec=(Date.now()-t0)/1000,bonus=first?Math.max(0,Math.round((dur-sec)*2)):0;z.style.animationDuration='.4s';if(bonus){S.coins+=bonus;S.hud();$('#tip').innerHTML+=` · ⚡ speed bonus +${bonus} 🪙`}
    S.tm=setTimeout(()=>{if(S.alive()){S.ri++;nextZoom()}},900)}})}
 
+/* ---------- Unit 8 feature game: Messy Classroom ---------- */
+const MCI=[['book','📕',0],['books','📚',1],['ruler','📏',0],['pencils','✏️',1]];
+const MCX=[['eraser','🧽',0,1],['crayons','🖍️',1,1]];
+const MCF={
+ desk:{svg:'<rect x="8" y="44" width="134" height="12" rx="3" fill="#bc6c25"/><rect x="18" y="56" width="56" height="34" rx="3" fill="#dda15e" stroke="#bc6c25" stroke-width="3"/><circle cx="46" cy="73" r="3" fill="#6d4c41"/><rect x="14" y="56" width="8" height="80" fill="#a0522d"/><rect x="128" y="56" width="8" height="80" fill="#a0522d"/>',p:{on:[75,30],in:[46,74],under:[90,118],'next to':[172,118]}},
+ table:{svg:'<rect x="8" y="50" width="134" height="12" rx="3" fill="#8d6e63"/><rect x="18" y="62" width="8" height="74" fill="#6d4c41"/><rect x="124" y="62" width="8" height="74" fill="#6d4c41"/>',p:{on:[75,36],under:[75,118],'next to':[172,118]}},
+ chair:{svg:'<rect x="40" y="14" width="10" height="122" fill="#e76f51"/><rect x="40" y="20" width="70" height="10" fill="#e76f51"/><rect x="40" y="70" width="74" height="12" rx="3" fill="#f4a261"/><rect x="104" y="82" width="10" height="54" fill="#e76f51"/>',p:{on:[78,58],under:[78,118],'next to':[172,118]}},
+ cupboard:{svg:'<rect x="24" y="22" width="102" height="116" rx="4" fill="#a47148"/><rect x="32" y="30" width="86" height="98" fill="#5c3d2e"/><rect x="32" y="78" width="86" height="5" fill="#a47148"/><rect x="118" y="30" width="22" height="98" fill="#c08552" transform="skewY(-14) translate(0 30)"/>',p:{in:[75,62],on:[75,12],'next to':[172,118]}},
+ shelf:{svg:'<rect x="10" y="50" width="130" height="9" rx="2" fill="#8d5524"/><path d="M24 59 l10 18 M126 59 l-10 18" stroke="#6d4c41" stroke-width="5"/>',p:{on:[75,36],under:[75,74],'next to':[172,48]}}};
+FEAT[8]={hash:'messy',key:'u8-messy',ic:'🧹',name:'Messy Classroom',d:'Things are everywhere! Listen — where is it? Find the right one, then tell the teacher where things are.',xt:'Add-on things',xs:()=>MCX.map(v=>[v[0],v[1]])};
+let MC=null;
+const mcStop=()=>{if(MC){clearTimeout(MC.tm);MC.tm=null}};
+const mcO={k:'messy',ic:'🧹',name:'Messy Classroom',go:'Start cleaning',xt:'Add-on things',xs:'eraser, crayons',
+ how:'Oh no, what a mess! 🧹<br>1️⃣ Listen: “Where\'s the book? <b>It\'s under</b> the chair.” — tap that book!<br>2️⃣ Then tell the teacher: “Where are the pencils?” → “<b>They\'re on</b> the desk.”<br>📍 <b>in · on · under · next to</b>',
+ l2:'Level 2: you only hear it — listen carefully!',l3:'Level 3: you build the answers!',
+ big:'🧹✨',w3:'Tidy-up champion! 🏆',w2:'Great cleaning!',start:l=>messyStart(l)};
+function messyIntro(){featIntro(8,mcO)}
+function messyStart(level){mcStop();const its=[...MCI,...(addOn('messy')?MCX:[])],n=level<2?5:6;
+ const S={level,its,n,ri:0,coins:0,combo:0,ok:0,total:0,phase:'find'};S.alive=()=>MC===S;MC=S;
+ app.innerHTML=`<div class="town">${featHud(S,'🧹',()=>`🧹 ${Math.min(S.ri+1,S.n)}/${S.n}`)}<div class="mc-room" id="room"></div><div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{mcStop();MC=null;location.hash='#messy';route()};nextMess()}
+const mcQ=it=>it[2]?`Where are the ${it[0]}?`:`Where's the ${it[0]}?`;
+const mcA=(it,p,f)=>`${it[2]?"They're":"It's"} ${p} the ${f}.`;
+function nextMess(){const S=MC;mcStop();if(S.ri>=S.n)return featEnd(8,S,mcO);const it=pick(S.its),fs=shuffle(Object.keys(MCF)).slice(0,3),used=new Set();
+ S.spots=fs.map(f=>{const ps=Object.keys(MCF[f].p).filter(p=>!used.has(p));const p=pick(ps.length?ps:Object.keys(MCF[f].p));used.add(p);return{f,p}});S.it=it;S.t=rnd(3);S.tries=0;S.phase='find';S.hud();
+ $('#room').innerHTML=`<div class="mc-board">🧑‍🏫 Clean-up time!</div><div class="mc-fs">${S.spots.map((s,i)=>{const [x,y]=MCF[s.f].p[s.p];return`<div class="mc-f"><div class="mc-in"><svg viewBox="0 0 190 140">${MCF[s.f].svg}</svg><button class="mc-it${s.p==='in'?' in':''}${it[3]?' x':''}" data-i="${i}" style="left:${x/190*100}%;top:${y/140*100}%">${it[2]?it[1]+it[1]:it[1]}</button></div><small>${s.f}</small></div>`}).join('')}</div>`;
+ const t=S.spots[S.t],say=`${mcQ(it)} ${mcA(it,t.p,t.f)}`;S.say=say;
+ $('#task').innerHTML=`<span class="item">🧑‍🏫</span><div class="txt">${S.level<2?`“${esc(say)}”`:'Listen! 👂 Which one?'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip">Tap the right ${it[2]?'ones':'one'}!</div>`;
+ $('#ts').onclick=()=>speak(say);speak(say);
+ $('#room').querySelectorAll('.mc-it').forEach(b=>b.onclick=()=>{if(S.phase!=='find')return;const i=+b.dataset.i,s=S.spots[i];
+  if(i!==S.t){S.tries++;S.combo=0;beep(false);b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400);if(window.GOJU)GOJU.miss(`“${say}” — tapped ${s.p} the ${s.f}`);$('#tip').textContent=`No — ${mcA(it,s.p,s.f)} Listen again!`;speak(mcA(it,s.p,s.f));S.hud();return}
+  b.classList.add('got');beep(true);S.total++;if(!S.tries){S.ok++;S.combo++;S.coins+=10+(it[3]?5:0)}else{S.combo=0;S.coins+=4}S.hud();S.phase='found';
+  S.tm=setTimeout(()=>{if(!S.alive())return;const j=pick([0,1,2].filter(x=>x!==S.t)),o=S.spots[j],ans=mcA(it,o.p,o.f),e=$(`.mc-it[data-i="${j}"]`);e.classList.add('hi');
+   const wp=pick(['in','on','under','next to'].filter(x=>x!==o.p));
+   sayQ(S,{ans,opts:[ans,mcA(it,wp,o.f),`${it[2]?"It's":"They're"} ${o.p} the ${o.f}.`,`${it[2]?'They':'It'} ${o.p} the ${o.f}.`],label:`The teacher points ✨ “${esc(mcQ(it))}”`,em:'🧑‍🏫',ctx:`${it[0]} ${o.p} ${o.f}`,
+    tip:`${it[2]?"More than one → They're":"One → It's"} · look: in / on / under / next to?`,done:()=>{S.ri++;nextMess()}})},700)})}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1130,13 +1179,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro(); if(h==='zoom')return zoomIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro(); if(h==='zoom')return zoomIntro(); if(h==='messy')return messyIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null;mzStop();MZ=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null;mzStop();MZ=null;mcStop();MC=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS});Object.defineProperty(window,'__MZ',{get:()=>MZ}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS});Object.defineProperty(window,'__MZ',{get:()=>MZ});Object.defineProperty(window,'__MC',{get:()=>MC}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
