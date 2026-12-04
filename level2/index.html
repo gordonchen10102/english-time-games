@@ -456,6 +456,21 @@ h3{font-size:24px;margin:26px 0 4px}
 .tv-k.ok{background:#e63946}.tv-k:active{transform:translateY(3px);box-shadow:none}
 @media(max-width:560px){.tv-mini{display:none}.tv-big{width:240px;height:160px}.tv-scr{font-size:58px}}
 .tri{display:inline-block;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}.tri.l{border-right:18px solid #fff}.tri.r{border-left:18px solid #fff}
+/* U5 Airport Rush */
+.ap-hall{max-width:680px;margin:10px auto;background:#e0fbfc;border-radius:18px;padding:12px;box-shadow:0 5px 0 var(--line);color:#1d2433}
+.ap-board{background:#1d1d1d;color:#ffd23f;font-family:monospace;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.ap-board b{letter-spacing:.2em}.ap-row{display:flex;justify-content:space-between;gap:8px;font-size:18px;font-weight:800;margin-top:4px}
+.ap-stage{min-height:200px;display:grid;place-items:center;gap:8px}
+.ap-set{display:flex;align-items:center;gap:14px;justify-content:center}
+.ap-clk{width:170px;height:170px}.ap-dig{text-align:center;font:800 24px monospace;background:#264653;color:#0f0;border-radius:8px;padding:2px 10px;margin-top:4px}
+#clk{display:grid;justify-items:center}
+.ap-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-weight:800}
+.ap-gates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.ap-g{display:grid;justify-items:center;background:#264653;color:#fff;border:none;border-radius:12px;padding:10px;cursor:pointer;box-shadow:0 5px 0 #14303a}
+.ap-g small{font-size:12px;letter-spacing:.2em;color:#ffd23f}.ap-g b{font-size:38px}
+.ap-g.wrong{background:#e63946;opacity:.6}.ap-g.good{background:#2a9d8f}
+.ap-plane{font-size:54px;animation:apF 1.5s ease-in-out infinite alternate}@keyframes apF{to{transform:translate(30px,-10px)}}
+@media(max-width:560px){.ap-clk{width:140px;height:140px}.ap-g b{font-size:30px}}
 
 </style>
 </head>
@@ -922,6 +937,44 @@ function tvOK(){const S=TV;if(!S||S.phase!=='surf')return;const c=S.chans[S.ch],
  const answer=()=>sayQ(S,{ans,opts:[ans,`${other[2]} ${tvIng(a,w)}.`,`${w[2]} ${a[0]}.`,`${cap(w[0])} ${tvIng(a,w)}.`],label:`${q}`,em:w[1]+a[2],ctx:`${w[0]} ${a[0]}`,tip:`${w[0]} → ${w[2]} + -ing`,coins:10+(a[3]?5:0),done:()=>{S.ri++;nextTV()}});
  S.tm=setTimeout(()=>{if(!S.alive())return;if(S.ri%2===0)sayQ(S,{ans:q,opts:[q,`${w[3]==="What's"?'What are':"What's"} ${w[0]} doing?`,`What ${w[0]} doing?`,`${w[3]} ${w[0]} do?`],label:'Ask about this channel:',em:w[1]+a[2],ctx:'ask',tip:`${w[0]==='they'?'they → What are':w[0]+' → What\'s'}`,done:answer});else answer()},600)}
 
+/* ---------- Unit 5 feature game: Airport Rush ---------- */
+FEAT[5]={hash:'airport',key:'u5-airport',ic:'✈️',name:'Airport Rush',d:'Set the clock for your flight, run to the right gate number, and tell the time!'};
+let AP=null;
+const apStop=()=>{if(AP){clearTimeout(AP.tm);AP.tm=null}};
+const apO={k:'airport',ic:'✈️',name:'Airport Rush',go:'Check in',
+ how:'Welcome to the airport! ✈️<br>1️⃣ Listen: “Your flight is at <b>two fifteen</b>.” Set the clock! 🕒<br>2️⃣ “Go to gate <b>seventeen</b>!” — run to the right gate!<br>3️⃣ “What time is it?” → “<b>It\'s</b> two fifteen.”',
+ l2:'Level 2: no numbers on the clock screen — and more gates!',l3:'Level 3: you build the answers!',
+ big:'✈️🕒',w3:'Captain of time! 👨‍✈️',w2:'Great flying!',start:l=>airStart(l)};
+function airIntro(){featIntro(5,apO)}
+function airStart(level){apStop();const n=level<2?4:5,S={level,ri:0,n,coins:0,combo:0,ok:0,total:0,phase:'clock'};S.alive=()=>AP===S;AP=S;
+ app.innerHTML=`<div class="town">${featHud(S,'✈️',()=>`🛫 ${Math.min(S.ri+1,S.n)}/${S.n}`)}
+ <div class="ap-hall"><div class="ap-board" id="board"></div><div class="ap-stage" id="stage"></div></div><div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{apStop();AP=null;location.hash='#airport';route()};nextFlight()}
+const apClock=(h,m,dig)=>`<svg class="ap-clk" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#264653" stroke-width="6"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return`<text x="${60+44*Math.sin(a)}" y="${64-44*Math.cos(a)}" font-size="11" font-weight="800" text-anchor="middle" fill="#264653">${i||12}</text>`}).join('')}
+ <line x1="60" y1="60" x2="${60+28*Math.sin((h%12+m/60)*Math.PI/6)}" y2="${60-28*Math.cos((h%12+m/60)*Math.PI/6)}" stroke="#e63946" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="60" x2="${60+42*Math.sin(m*Math.PI/30)}" y2="${60-42*Math.cos(m*Math.PI/30)}" stroke="#264653" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#264653"/></svg>${dig?`<div class="ap-dig">${clockT(h,m)}</div>`:''}`;
+function nextFlight(){const S=AP;apStop();if(S.ri>=S.n)return featEnd(5,S,apO);S.th=1+rnd(12);S.tmi=rnd(MINS.length);S.tm_=MINS[S.tmi];S.gate=pick(U[5].nums);S.h=1+rnd(12);S.mi=rnd(MINS.length);S.tries=0;S.phase='clock';S.hud();
+ $('#board').innerHTML=`<b>DEPARTURES</b><div class="ap-row"><span>✈️ Flight ${S.ri+1}</span><span>${S.level<2?clockT(S.th,S.tm_[0]):'⏰ ?'}</span><span>Gate ${S.level<2?S.gate[1]:'?'}</span></div>`;
+ const say=`Your flight is at ${U[5].hours[S.th-1]} ${S.tm_[1]}.`;S.say=say;
+ $('#stage').innerHTML=`<div class="ap-set"><button class="tv-k" id="hm" aria-label="hour back"><i class="tri l"></i></button><div id="clk"></div><button class="tv-k" id="hp" aria-label="hour forward"><i class="tri r"></i></button></div>
+ <div class="ap-ctl"><span>🔴 hour = round buttons ·</span><button class="btn alt" id="mm">− minutes</button><button class="btn alt" id="mp">+ minutes</button><span>🔵 minutes</span></div>`;
+ const draw=()=>{$('#clk').innerHTML=apClock(S.h,MINS[S.mi][0],S.level<2)};draw();
+ $('#hm').onclick=()=>{S.h=S.h===1?12:S.h-1;tnClick(500);draw()};$('#hp').onclick=()=>{S.h=S.h%12+1;tnClick(520);draw()};
+ $('#mm').onclick=()=>{S.mi=(S.mi+MINS.length-1)%MINS.length;tnClick(600);draw()};$('#mp').onclick=()=>{S.mi=(S.mi+1)%MINS.length;tnClick(620);draw()};
+ $('#task').innerHTML=`<span class="item">📢</span><div class="txt">${S.level<2?`“${esc(say)}”`:'Listen! 👂'} Set the clock, then press ✈️.</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="setok">✈️ That's my time!</button></div><div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(say);speak(say);
+ $('#setok').onclick=()=>{if(S.phase!=='clock')return;const m=MINS[S.mi];if(S.h!==S.th||m!==S.tm_){S.tries++;S.combo=0;beep(false);if(window.GOJU)GOJU.miss(`“${say}” — set ${clockT(S.h,m[0])}`);
+   $('#tip').textContent=S.h!==S.th?`Check the 🔴 hour hand: ${U[5].hours[S.th-1]}!`:`Check the 🔵 minute hand: ${S.tm_[1]}!`;S.hud();return}
+  beep(true);S.total++;if(!S.tries){S.ok++;S.combo++;S.coins+=10}else{S.combo=0;S.coins+=4}S.hud();$('#tip').innerHTML='✅ Right time!';S.tm=setTimeout(()=>{if(S.alive())gates()},700)}}
+function gates(){const S=AP;S.phase='gate';S.tries=0;const gs=shuffle([S.gate,...shuffle(U[5].nums.filter(x=>x!==S.gate)).slice(0,S.level<2?3:5)]),say=`Go to gate ${S.gate[0]}!`;S.say=say;
+ $('#stage').innerHTML=`<div class="ap-gates">${gs.map(g=>`<button class="ap-g" data-g="${g[1]}"><small>GATE</small><b>${g[1]}</b></button>`).join('')}</div>`;
+ $('#task').innerHTML=`<span class="item">🏃</span><div class="txt">${S.level<2?`“${esc(say)}”`:'Listen for your gate! 👂'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;$('#ts').onclick=()=>speak(say);speak(say);
+ $('#stage').querySelectorAll('.ap-g').forEach(b=>b.onclick=()=>{if(S.phase!=='gate'||b.classList.contains('wrong'))return;const g=+b.dataset.g;
+  if(g!==S.gate[1]){S.tries++;S.combo=0;beep(false);b.classList.add('wrong');if(window.GOJU)GOJU.miss(`“${say}” — went to gate ${g}`);$('#tip').textContent=`That's gate ${U[5].nums.find(x=>x[1]===g)[0]}. Listen again!`;speak(`Gate ${S.gate[0]}.`);S.hud();return}
+  b.classList.add('good');beep(true);S.total++;if(!S.tries){S.ok++;S.combo++;S.coins+=10}else{S.combo=0;S.coins+=4}S.hud();S.phase='gone';
+  S.tm=setTimeout(()=>{if(!S.alive())return;const h=1+rnd(12),m=pick(MINS),ans=timeSay(h,m),hw=U[5].hours,o=pick(MINS.filter(x=>x!==m));
+   $('#stage').innerHTML=`<div class="ap-plane">🛫</div><div class="ap-set">${apClock(h,m[0],false)}</div>`;
+   sayQ(S,{ans,opts:[ans,`It's ${hw[h-1]} ${o[1]}.`,`It's ${hw[h%12]} ${m[1]}.`,`It ${hw[h-1]} ${m[1]}.`],label:'You\'re on the plane! The pilot asks: “What time is it?”',em:'👨‍✈️',ctx:clockT(h,m[0]),tip:'🔴 short hand = hour · 🔵 long hand = minutes',done:()=>{S.ri++;nextFlight()}})},600)})}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -981,13 +1034,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
