@@ -440,6 +440,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .dh-t{display:grid;justify-items:center;border-radius:16px;border:3px solid #fff;background:var(--c);padding:6px 2px;cursor:pointer;box-shadow:0 4px 0 #0002;color:#1d2433}
 .dh-t:last-child{color:#fff}.dh-t span{font-size:32px;line-height:1.1}.dh-t small{font-weight:800;font-size:12px;text-align:center}
 @keyframes popin2{from{transform:scale(.4);opacity:0}}
+/* ---- Ride Along ---- */
+.ra-world{position:relative;margin-top:10px;border-radius:24px;overflow:hidden;box-shadow:0 5px 0 var(--line);display:grid;grid-template-rows:56px 46px 40px 40px 44px;color:#1d2433}
+.ra-lane{position:relative}
+.ra-lane.sky{background:linear-gradient(#a2d2ff,#cde8ff)}.ra-lane.road{background:#8d99ae;border-top:4px solid #95d5b2;background-image:linear-gradient(90deg,#fff 0 22px,transparent 22px 44px);background-size:44px 3px;background-repeat:repeat-x;background-position:0 50%}
+.ra-lane.rail{background:#c9b79c;background-image:repeating-linear-gradient(90deg,#7f5539 0 6px,transparent 6px 22px),linear-gradient(transparent 38%,#555 38% 44%,transparent 44% 70%,#555 70% 76%,transparent 76%)}
+.ra-lane.under{background:#6b4f3a;box-shadow:inset 0 6px 0 #4a3424}.ra-lane.water{background:linear-gradient(#48cae4,#0096c7)}
+.ra-home,.ra-goal{position:absolute;top:50%;transform:translateY(-50%);font-size:46px;z-index:3;filter:drop-shadow(0 3px 0 #0003)}.ra-home{left:6px}.ra-goal{right:6px}
+.ra-go{position:absolute;left:8%;top:50%;transform:translateY(-50%);font-size:36px;line-height:1;animation:rago 2s ease-in-out forwards;white-space:nowrap}
+.ra-go i{font-style:normal;font-size:20px;margin-left:-6px}
+@keyframes rago{to{left:78%}}
+.ra-garage{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-top:10px;background:#f1f1f1;border-radius:18px;padding:10px;box-shadow:inset 0 -6px 0 #ddd}
+.ra-v{display:grid;justify-items:center;background:#fff;border:3px solid #ffd670;border-radius:14px;padding:6px;cursor:pointer;color:#1d2433}.ra-v span{font-size:38px;line-height:1.1}.ra-v small{font-weight:800;font-size:12px}.ra-v.x{background:#f1e6ff;border-color:#b48ef0}.ra-v.good{border-color:var(--ok);background:#dcf7e3}
 
 </style>
 </head>
@@ -911,6 +923,72 @@ function dayEnd(){dhStop();DH.phase='end';const p=DH.first/DH.total,s=p>=.9?3:p>
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 3</button></div></div></div>`;
  $('#nl').onclick=()=>dayStart(up?lv+1:lv);$('#bk').onclick=()=>{DH=null;location.hash='#unit-3'}}
 
+/* ---------- Unit 4 feature game: Ride Along ---------- */
+const RAV={bus:'road',subway:'under',airplane:'sky',train:'rail',car:'road',taxi:'road',ferry:'water',bicycle:'road'};
+const RAX=[['scooter','🛵','road',1],['helicopter','🚁','sky',1],['MRT','🚈','rail',1],['HSR','🚄','rail',1]];
+const RAP=[{n:'the twins',e:'👯',s:'They',p:'they',w:'school'},{n:'Leo and Ben',e:'👦🧒',s:'They',p:'they',w:'school'},{n:'Mom',e:'👩',s:'She',p:'she',w:'work'},{n:'Dad',e:'👨',s:'He',p:'he',w:'work'},{n:'Mia',e:'👧',s:'She',p:'she',w:'school'},{n:'Grandpa',e:'👴',s:'He',p:'he',w:'work'},{n:'you',e:'🙋',s:'I',p:'I',w:'school',me:1}];
+FEAT[4]={hash:'ridealong',key:'u4-ride',ic:'🚌',name:'Ride Along',d:'Listen to how everyone goes to school or work, pick the right ride and watch it go!',xt:'Add-on rides',xs:()=>RAX.map(v=>[v[0],v[1]])};
+let RA=null;
+const raStop=()=>{if(RA){clearTimeout(RA.tm);RA.tm=null}};
+function rideIntro(){const lv=ST['ride-level']||1,best=ST['ride-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-4" aria-label="Back to Unit 4" style="display:grid;place-items:center">←</a><b>Unit 4 · Modes of Transportation</b></div>
+ <div class="uhead" style="--c:#70d6ff"><h2>🚌 Ride Along</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">1️⃣ Listen: “We go to school <b>by ferry</b>.”<br>2️⃣ Tap the right ride in the garage — and watch it go: on the road, on the rails, under the ground, on the water or in the sky! 🚌🚆🚇⛴️✈️<br>3️⃣ Answer: “How do they go to school?” → “They go to school <b>by ferry</b>.” · “How does she go to work?” → “She <b>goes</b> to work by taxi.”</div>
+ <div class="tip">${lv<2?'Level 2: they only talk — listen! And sometimes it\'s about you.':'Level 3: you build the sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['ride-addons']!==false}"><span class="sw2"></span><span>Add-on rides <span class="xw">(scooter, helicopter, MRT, HSR)</span><br><small class="note">Purple rides are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start the ride · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['ride-addons']=v;save()};
+ $('#go').onclick=()=>rideStart(lv);if($('#l1'))$('#l1').onclick=()=>rideStart(1)}
+function rideStart(level){raStop();const vs=[...U[4].words.map(w=>[w[0],w[1],RAV[w[0]]]),...(ST['ride-addons']!==false?RAX:[])],n=level>=2?6:5;
+ const ppl=level>=2?RAP:RAP.filter(p=>!p.me);const rounds=shuffle(vs).slice(0,n).map((v,i)=>({v,k:ppl[(i+rnd(ppl.length))%ppl.length]}));
+ RA={level,vs,rounds,ri:0,coins:0,combo:0,first:0,total:0,phase:'pick'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="rq" aria-label="Quit">✕</button><span class="pill">🚌 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="ra-world"><span class="ra-home">🏠</span><span class="ra-goal" id="goal">🏫</span>${['sky','road','rail','under','water'].map(l=>`<div class="ra-lane ${l}" id="lane-${l}"></div>`).join('')}</div>
+ <div class="ra-garage" id="garage"></div><div class="task" id="task"></div></div>`;
+ $('#rq').onclick=()=>{raStop();RA=null;location.hash='#ridealong';route()};nextRide()}
+function rahud(){$('#coins').textContent='🪙 '+RA.coins;$('#combo').textContent='🔥 '+RA.combo;$('#left').textContent=`🚦 ${Math.min(RA.ri+1,RA.rounds.length)}/${RA.rounds.length}`}
+function nextRide(){raStop();if(RA.ri>=RA.rounds.length)return rideEnd();const r=RA.rounds[RA.ri],k=r.k;r.tries=0;RA.phase='pick';rahud();
+ const me=k.p==='they'?'We':'I',say=`${me} ${k.p==='he'||k.p==='she'?'go':'go'} to ${k.w} by ${r.v[0]}.`;r.say=say;
+ $('#goal').textContent=k.w==='school'?'🏫':'🏢';document.querySelectorAll('.ra-lane').forEach(l=>l.innerHTML='');
+ const g=shuffle([r.v,...shuffle(RA.vs.filter(v=>v!==r.v)).slice(0,RA.level>=3?5:3)]);r.g=g;
+ $('#garage').innerHTML=g.map((v,i)=>`<button class="ra-v${v[3]?' x':''}" data-i="${i}"><span>${v[1]}</span>${RA.level<3?`<small>${esc(v[0])}</small>`:''}</button>`).join('');
+ $('#garage').querySelectorAll('.ra-v').forEach(b=>b.onclick=()=>pickRide(b,g[+b.dataset.i]));
+ $('#task').innerHTML=`<span class="item">${k.e}</span><div class="txt">${k.me?'<b>You</b> say':`<b>${cap(k.n)}</b> say${k.p==='they'?'':'s'}`}: ${RA.level<2?`“${esc(say)}”`:'🔊 …'}<br><small>Tap the right ride in the garage! ⬇️</small></div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(say);speak(say)}
+function pickRide(b,v){if(!RA||RA.phase!=='pick')return;const r=RA.rounds[RA.ri];
+ if(v!==r.v){r.tries++;RA.combo=0;beep(false);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);if(window.GOJU)GOJU.miss(`“${r.say}” — picked ${v[0]}`);
+  $('#tip').textContent=`By ${v[0]}? Listen again!`;rahud();return}
+ RA.phase='go';beep(true);b.classList.add('good');const lane=$('#lane-'+v[2]);lane.innerHTML=`<span class="ra-go${v[2]==='water'||v[2]==='sky'?'':''}">${v[1]}<i>${r.k.e}</i></span>`;
+ for(let i=0;i<4;i++)setTimeout(()=>tnClick(300+i*140),i*160);
+ const R0=RA;RA.tm=setTimeout(()=>{if(RA===R0)askHow(r)},2300)}
+function askHow(r){RA.phase='say';const k=r.k,L=RA.level,me=k.me;
+ const qt=me?`How do you go to school?`:k.p==='they'?`How do they go to ${k.w}?`:`How does ${k.p} go to ${k.w}?`;
+ const go=k.p==='he'||k.p==='she'?'goes':'go',bad=go==='goes'?'go':'goes',ans=`${k.s} ${go} to ${k.w} by ${r.v[0]}.`;r.ans=ans;
+ const other=pick(RA.vs.filter(v=>v!==r.v))[0];
+ const opts=[ans,`${k.s} ${bad} to ${k.w} by ${r.v[0]}.`,`${k.s} ${go} to ${k.w} on ${r.v[0]}.`,`${k.s} ${go} to ${k.w} by ${other}.`];const sh=shuffle(L<2?opts.slice(0,3):opts);
+ let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{r.toks=shuffle(ans.split(' ').map(t=>({t})));r.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${r.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${r.v[1]}</span><div class="txt">They made it! 🎉 <b>${esc(qt)}</b></div>${body}<div class="tip" id="tip"></div>`;speak(qt);
+ const fin=(ok,b,got)=>{if(RA.phase!=='say')return;if(!ok){r.tries++;RA.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} — “${got}” → “${ans}”`);
+   $('#tip').textContent=`${k.s} ${go} to ${k.w} by + ride.`;rahud();return}
+  if(b)b.classList.add('good');beep(true);RA.phase='done';RA.total++;if(r.tries===0){RA.first++;RA.combo++}else RA.combo=0;const gain=(r.tries===0?12+Math.min(RA.combo-1,5)*2:5)+(r.v[3]?5:0);RA.coins+=gain;rahud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;const R0=RA;speakThen(ans,()=>{if(RA!==R0)return;RA.ri++;nextRide()},1300)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=r.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(r.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',r.put.includes(+b.dataset.k)));$('#chk').disabled=r.put.length!==r.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{r.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!r.put.includes(x)){r.put.push(x);draw()}});
+  $('#clr').onclick=()=>{r.put=[];draw()};$('#chk').onclick=()=>{const g=r.put.map(x=>r.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){r.put=[];draw()}};draw()}}
+function rideEnd(){raStop();RA.phase='end';const p=RA.first/RA.total,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=RA.level;
+ logR('u4-ride',s,RA.first,RA.total,lv);if(s>(ST['u4-ride']||0))ST['u4-ride']=s;const nb=RA.coins>(ST['ride-best']||0);if(nb)ST['ride-best']=RA.coins;
+ const up=s>=2&&lv>=(ST['ride-level']||1)&&lv<3;if(up)ST['ride-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Ride Along · Level ${lv}</div><div class="big">${RA.rounds.map(r=>r.v[1]).join('')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Super traveller! 🚀':s===2?'Great rides!':'Keep practising — you can do it!'}</h2>
+ <p>Right the first time: <b>${RA.first}/${RA.total}</b><br>Coins: <b>🪙 ${RA.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 4</button></div></div></div>`;
+ $('#nl').onclick=()=>rideStart(up?lv+1:lv);$('#bk').onclick=()=>{RA=null;location.hash='#unit-4'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -973,12 +1051,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='petshop')return petIntro();
  if(h==='lunchtrain')return trainIntro();
  if(h==='dayhouse')return dayIntro();
+ if(h==='ridealong')return rideIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
