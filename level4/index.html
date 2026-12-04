@@ -431,6 +431,31 @@ h3{font-size:24px;margin:26px 0 4px}
 .stop .dot{border:5px solid #fff;box-shadow:0 7px 0 rgba(120,80,20,.3),inset 0 -6px 0 rgba(0,0,0,.12)}
 .stop.rev .dot{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd166,#e09f3e);color:#5a3200}
 .stop .lab{box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+/* ---- Prize Arcade ---- */
+.ar-booth{margin-top:10px;border-radius:24px;overflow:hidden;background:repeating-linear-gradient(90deg,#ff6b6b 0 44px,#fff3e0 44px 88px);box-shadow:0 5px 0 var(--line);padding:12px}
+.ar-sign{text-align:center;font:800 24px "Baloo 2",sans-serif;color:#fff;background:#7b2cbf;border-radius:14px;padding:4px;margin:0 auto 10px;max-width:360px;box-shadow:0 4px 0 #4a148c}
+.ar-holes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:#2d6a4f;border-radius:18px;padding:16px 10px 10px}
+.ar-hole{position:relative;height:132px;overflow:hidden;border-radius:0 0 50% 50%/0 0 34% 34%}
+.ar-hole::after{content:'';z-index:2;position:absolute;left:8%;right:8%;bottom:0;height:34px;border-radius:50%;background:#1b1b1b;box-shadow:inset 0 6px 10px #000}
+.ar-mole{position:absolute;left:50%;bottom:22px;transform:translate(-50%,110%);transition:transform .18s ease-out;display:grid;justify-items:center;gap:0;background:none;border:none;padding:0;cursor:pointer;z-index:1}
+.ar-mole.up{transform:translate(-50%,-4px)}
+.ar-ham{font-size:54px;line-height:1}
+.ar-word{background:#fff;color:#1d2433;border:3px solid #ffd23f;border-radius:12px;padding:2px 10px;font:800 19px Nunito,sans-serif;white-space:nowrap;box-shadow:0 3px 0 #0003}
+.ar-mole.hit .ar-ham{animation:bonk .35s}.ar-mole.hit .ar-word{background:#c7f5d3;border-color:var(--ok)}.ar-mole.miss .ar-word{background:#fde2e2;border-color:var(--bad)}
+@keyframes bonk{50%{transform:scaleY(.6) translateY(14px)}}
+.ar-time{margin-top:10px}
+.ar-q{font-size:26px}.ar-hint{color:var(--mute);font-size:18px}
+.ar-map{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 12px;padding:18px 14px 46px;border-radius:18px;background:linear-gradient(transparent 46%,#f5deb3 46% 54%,transparent 54%),radial-gradient(circle at 30% 40%,#a7e08f,#6fbf5a)}
+.ar-path{position:absolute;left:4%;right:4%;top:48%;height:26px;border-radius:13px;background:#f5deb3;box-shadow:inset 0 0 0 3px #e2c18f}
+.ar-att{position:relative;display:grid;justify-items:center;background:#fff;border-radius:16px;padding:6px 4px;box-shadow:0 4px 0 #0002;transition:transform .2s}
+.ar-att .ae{font-size:36px;line-height:1.1}.ar-att small{font-weight:800;font-size:12px;text-align:center;line-height:1.15}
+.ar-att.x{background:#f1e6ff}.ar-att.on{transform:scale(1.12);outline:4px solid #ffd23f;z-index:2}
+.ar-att .ast{position:absolute;top:-10px;right:-8px;font-size:26px;line-height:1;transition:opacity .4s}.ar-map.fade .ast{opacity:0}
+.ar-kid{position:absolute;left:10px;bottom:8px;background:#fff;border-radius:999px;padding:2px 12px;font-weight:800}
+.ar-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;background:#fff8e7;border-radius:18px;padding:14px}
+.ar-prize{display:grid;justify-items:center;gap:2px;border-radius:16px;border:3px solid #ffd23f;background:#fff;padding:10px;cursor:pointer}
+.ar-prize span{font-size:48px;line-height:1.1}.ar-prize small{font-weight:800}.ar-prize b{font-size:15px}.ar-prize.off{opacity:.45}
+@media (max-width:560px){.ar-hole{height:104px}.ar-ham{font-size:42px}.ar-word{font-size:15px;padding:1px 6px}.ar-map{grid-template-columns:repeat(3,1fr);background:radial-gradient(circle at 30% 40%,#a7e08f,#6fbf5a)}.ar-att .ae{font-size:30px}.ar-att small{font-size:11px}}
 
 </style>
 </head>
@@ -847,6 +872,109 @@ function campEnd(){cpStop();CP.phase='end';const p=(CP.first+CP.qOk)/(CP.total+C
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 1</button></div></div></div>`;
  $('#nl').onclick=()=>campStart(up?lv+1:lv);$('#bk').onclick=()=>{CP=null;location.hash='#unit-1'}}
 
+/* ---------- Unit 2 feature game: Prize Arcade ---------- */
+const ARX=[['ride the Ferris wheel','rode the Ferris wheel','🎡',1],['eat popcorn','ate popcorn','🍿',1],['ride the bumper cars','rode the bumper cars','🚗',1],['buy a balloon','bought a balloon','🎈',1],['see the fireworks','saw the fireworks','🎆',1],['play games','played games','🎯',1]];
+const ARW={...U[2].wrongPast,rode:['rided','rides'],played:['plaid','plays']};
+const PRIZES=[['balloon','🎈',40],['yo-yo','🪀',60],['kite','🪁',80],['teddy bear','🧸',100],['unicorn','🦄',150],['robot','🤖',200]];
+FEAT[2]={hash:'arcade',key:'u2-arcade',ic:'🎪',name:'Prize Arcade',d:'Whack the right word, check the park map, then spend your tickets on a prize!',xt:'Add-on park words',xs:()=>ARX.map(v=>[v[0],v[2]])};
+let AR=null;
+const arStop=()=>{if(AR){clearTimeout(AR.tm);clearTimeout(AR.pt);clearInterval(AR.bar);AR.tm=AR.pt=AR.bar=null}};
+const arGet=()=>{try{return JSON.parse(ST['prizes']||'[]')}catch(e){return[]}};
+function arcadeIntro(){const lv=ST['arcade-level']||1,best=ST['arcade-best']||0,pz=arGet();
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-2" aria-label="Back to Unit 2" style="display:grid;place-items:center">←</a><b>Unit 2 · Amusement Park</b></div>
+ <div class="uhead" style="--c:#e76f51"><h2>🎪 Prize Arcade</h2><p>Level ${lv} · Best 🎟️ ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">1️⃣ <b>Whack-a-Word!</b> Read “Mia ___ tickets. (buy)” and whack the hamster holding the right word: <b>bought</b> — not buyed! When you see ❌, whack “<b>didn't eat</b>”.<br>2️⃣ <b>Park map:</b> look at the ✅ and ❌ stamps and choose the right sentence: “She bought tickets. She didn't eat cotton candy.”<br>3️⃣ Spend your 🎟️ tickets at the prize counter!</div>
+ <div class="tip">${pz.length?`Your prizes: <span style="font-size:24px">${pz.join(' ')}</span> · `:''}${lv<2?'Level 2: faster hamsters and ❌ sentences — and the map stamps hide!':'Level 3: super fast, and you build your sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['arcade-addons']!==false}"><span class="sw2"></span><span>Add-on park words <span class="xw">(ride the Ferris wheel, eat popcorn, see the fireworks…)</span><br><small class="note">Purple words are bonus words. +5 🎟️ each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Play · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['arcade-addons']=v;save()};
+ $('#go').onclick=()=>arcadeStart(lv);if($('#l1'))$('#l1').onclick=()=>arcadeStart(1)}
+function arcadeStart(level){arStop();const add=ST['arcade-addons']!==false,acts=[...U[2].vp,...(add?ARX:[])];
+ const [nm,pr]=pick(NAMES),n=level>=3?9:8,items=shuffle(acts).slice(0,n).map((v,i)=>({v,neg:level>=2&&Math.random()<.4}));
+ AR={level,acts,nm,pr,items,i:0,coins:0,combo:0,first:0,total:0,qOk:0,qN:0,phase:'whack',stay:level>=3?1500:level>=2?1900:2500,gap:level>=3?620:level>=2?800:1050,secs:level>=3?11:level>=2?13:16};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="aq" aria-label="Quit">✕</button><span class="pill">🎪 Level ${level}</span><span class="pill" id="coins">🎟️ 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="ar-booth" id="booth"></div><div class="task" id="task"></div></div>`;
+ $('#aq').onclick=()=>{arStop();AR=null;location.hash='#arcade';route()};
+ nextWhack()}
+function arhud(){$('#coins').textContent='🎟️ '+AR.coins;$('#combo').textContent='🔥 '+AR.combo;$('#left').textContent=AR.phase==='whack'?`🔨 ${Math.min(AR.i+1,AR.items.length)}/${AR.items.length}`:`🗺️ ${Math.min(AR.qi+1,AR.qs.length)}/${AR.qs.length}`}
+const arAns=(it,pr)=>{const v=it.v,b=v[0].split(' '),p=v[1].split(' ');
+ if(!it.neg)return{ans:p[0],wrong:[...ARW[p[0]]||[b[0]+'ed',b[0]+'s'],b[0]],rest:p.slice(1).join(' ')};
+ return{ans:`didn't ${b[0]}`,wrong:[`didn't ${p[0]}`,`doesn't ${b[0]}`,p[0]],rest:b.slice(1).join(' ')}};
+function nextWhack(){arStop();if(AR.i>=AR.items.length)return whackDone();
+ const it=AR.items[AR.i],a=arAns(it,AR.pr);it.a=a;it.tries=0;it.t0=Date.now();AR.lockW=0;arhud();
+ $('#booth').innerHTML=`<div class="ar-sign">🎪 WHACK-A-WORD 🎪</div><div class="ar-holes">${[0,1,2,3,4,5].map(h=>`<div class="ar-hole" data-h="${h}"><button class="ar-mole" data-h="${h}"><span class="ar-word"></span><span class="ar-ham">🐹</span></button></div>`).join('')}</div><div class="patw ar-time"><i id="abar"></i></div>`;
+ $('#task').innerHTML=`<span class="item">${it.v[2]}</span><div class="txt ar-q">${it.neg?'❌ ':'✅ '}${AR.nm} <span class="blank">?</span> ${esc(a.rest)}.${!it.neg?` <small class="ar-hint">(${esc(it.v[0].split(' ')[0])})</small>`:''}${it.v[3]?'<span class="nwtag">NEW</span>':''}</div><div class="tip" id="tip">Whack the hamster with the right word!</div>`;
+ $('#booth').querySelectorAll('.ar-mole').forEach(m=>m.onclick=()=>whack(m));
+ const opts=[a.ans,...a.wrong];let n=0;
+ const pop=()=>{if(!AR||AR.phase!=='whack'||AR.items[AR.i]!==it||AR.lockW)return;
+  const free=[...$('#booth').querySelectorAll('.ar-mole:not(.up)')];if(free.length){const m=pick(free),w=(n%3===2||(n>3&&Math.random()<.4))?a.ans:pick(opts);n++;
+   m.dataset.w=w;m.querySelector('.ar-word').textContent=w;m.classList.remove('hit','miss');m.classList.add('up');
+   const mm=m;setTimeout(()=>{if(mm.classList.contains('up')&&!mm.classList.contains('hit'))mm.classList.remove('up')},AR.stay)}
+  AR.pt=setTimeout(pop,AR.gap)};
+ AR.pt=setTimeout(pop,400);
+ AR.bar=setInterval(()=>{if(!AR||AR.items[AR.i]!==it)return;const f=Math.max(0,1-(Date.now()-it.t0)/(AR.secs*1000)),b=$('#abar');if(b){b.style.width=f*100+'%';b.style.background=f>.5?'var(--ok)':f>.2?'var(--sun)':'var(--bad)'}if(f<=0)whackMiss(it)},150)}
+function whack(m){if(!AR||AR.phase!=='whack'||AR.lockW||!m.classList.contains('up'))return;const it=AR.items[AR.i],w=m.dataset.w;
+ if(w!==it.a.ans){it.tries++;AR.combo=0;beep(false);m.classList.add('miss');setTimeout(()=>m.classList.remove('up','miss'),350);
+  if(window.GOJU)GOJU.miss(`${it.neg?'❌':'✅'} ${AR.nm} ___ ${it.a.rest} — whacked “${w}” → “${it.a.ans}”`);
+  $('#tip').textContent=it.neg?`For ❌ we say “didn't” + the plain verb.`:`“${w}” isn't right. What's the past of “${it.v[0].split(' ')[0]}”?`;arhud();return}
+ AR.lockW=1;arStop();m.classList.add('hit');beep(true);AR.total++;if(it.tries===0){AR.first++;AR.combo++}else AR.combo=0;
+ const gain=(it.tries===0?10+Math.min(AR.combo-1,5)*2:4)+(it.v[3]?5:0)+Math.round(Math.max(0,1-(Date.now()-it.t0)/(AR.secs*1000))*6);AR.coins+=gain;arhud();
+ const sent=`${AR.nm} ${it.a.ans} ${it.a.rest}.`;$('.ar-q').innerHTML=`${it.neg?'❌':'✅'} ${esc(sent)}`;$('#tip').innerHTML=`💥 Bonk! <b>+${gain} 🎟️</b>`;
+ AR.i++;const A0=AR;speakThen(sent,()=>{if(AR===A0&&AR.phase==='whack')nextWhack()},1300)}
+function whackMiss(it){if(AR.lockW)return;AR.lockW=1;arStop();it.tries++;AR.combo=0;AR.total++;beep(false);
+ if(window.GOJU)GOJU.miss(`${it.neg?'❌':'✅'} ${AR.nm} ___ ${it.a.rest} — time ran out → “${it.a.ans}”`);
+ const sent=`${AR.nm} ${it.a.ans} ${it.a.rest}.`;$('.ar-q').innerHTML=`⏰ ${esc(sent)}`;$('#tip').textContent='Too slow! Remember it for next time.';arhud();
+ AR.i++;const A0=AR;speakThen(sent,()=>{if(AR===A0&&AR.phase==='whack')nextWhack()},1500)}
+function whackDone(){arStop();AR.phase='map';confetti();beep(true);
+ const P=AR.pr==='he'?'He':'She',pool=shuffle(AR.acts).slice(0,AR.level>=2?8:6);AR.P=P;
+ AR.map=pool.map((v,i)=>({v,did:Math.random()<.55,x:2+(i%4)*24.5+Math.random()*3,y:14+Math.floor(i/4)*42+Math.random()*8}));
+ if(AR.map.every(m=>m.did))AR.map[0].did=false;if(!AR.map.some(m=>m.did))AR.map[1].did=true;
+ AR.qs=shuffle(AR.map).slice(0,AR.level>=3?7:6);AR.qi=0;
+ $('#booth').innerHTML=`<div class="ar-map" id="amap">${AR.map.map((m,i)=>`<div class="ar-att${m.v[3]?' x':''}" data-i="${i}"><span class="ae">${m.v[2]}</span><small>${esc(m.v[0])}</small><span class="ast">${m.did?'✅':'❌'}</span></div>`).join('')}<span class="ar-kid">${AR.pr==='he'?'👦':'👧'} ${AR.nm}'s day</span></div>`;
+ const mem=AR.level>=2,sec=AR.level>=3?8:10;arhud();
+ $('#task').innerHTML=`<span class="item">🗺️</span><div class="txt">Great whacking! Here is ${AR.nm}'s park map. ✅ = ${AR.pr} did it. ❌ = ${AR.pr} didn't.${mem?' Remember the stamps!':''}</div><div class="tip" id="tip">${mem?`The stamps fade in <b id="cd">${sec}</b>…`:'<button class="btn" id="mgo">I\'m ready →</button>'}</div>`;
+ speak(`Here is ${AR.nm}'s park map.`);
+ if(!mem)$('#mgo').onclick=()=>{AR.phase='ask';askMap()};
+ else{let s=sec;const tick=()=>{if(!AR||AR.phase!=='map')return;const e=$('#cd');if(e)e.textContent=s;if(s--<=0){$('#amap').classList.add('fade');AR.phase='ask';askMap()}else AR.tm=setTimeout(tick,1000)};tick()}}
+function askMap(){arStop();const q=AR.qs[AR.qi],P=AR.P,v=q.v,b=v[0].split(' '),p=v[1].split(' '),rest=b.slice(1).join(' '),prest=p.slice(1).join(' ');
+ const yes=`${P} ${v[1]}.`,no=`${P} didn't ${v[0]}.`,ans=q.did?yes:no;q.ans=ans;arhud();
+ $('#amap').querySelectorAll('.ar-att').forEach(e=>e.classList.toggle('on',AR.map[+e.dataset.i]===q));
+ const wp=(ARW[p[0]]||[b[0]+'ed'])[0];
+ let body;if(AR.level<3){q.opts=shuffle([...new Set([yes,no,`${P} didn't ${p[0]}${prest?' '+prest:''}.`,`${P} ${wp}${rest?' '+rest:''}.`])]);
+  body=`<div class="ans">${q.opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
+ else{q.toks=shuffle(ans.split(' ').map(t=>({t})));q.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${q.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${v[2]}</span><div class="txt">Look at the map: <b>${esc(v[0])}</b>. Did ${AR.nm} do it?</div>${body}
+ <div class="tip" id="tip">Question ${AR.qi+1} of ${AR.qs.length}${AR.level>=2?' · <button class="chip" id="peek" style="min-height:36px;padding:4px 10px">👀 Peek for 🎟️ 15</button>':''}</div>`;
+ if($('#peek'))$('#peek').onclick=()=>{if(AR.coins<15){$('#peek').textContent='Not enough tickets!';return}AR.coins-=15;arhud();$('#amap').classList.remove('fade');setTimeout(()=>{if(AR&&AR.phase==='ask')$('#amap').classList.add('fade')},2500)};
+ if(AR.level<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>mapAns(b.dataset.a===ans,b));
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=q.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(q.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',q.put.includes(+b.dataset.k)));$('#chk').disabled=q.put.length!==q.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{if(AR.lock)return;q.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{if(AR.lock)return;const k=+b.dataset.k;if(!q.put.includes(k)){q.put.push(k);draw()}});
+  $('#clr').onclick=()=>{if(AR.lock)return;q.put=[];draw()};
+  $('#chk').onclick=()=>{const s=q.put.map(k=>q.toks[k].t).join(' ');if(s!==ans&&window.GOJU)GOJU.miss(`${v[0]} ${q.did?'✅':'❌'} — built “${s}” → “${ans}”`);mapAns(s===ans,null)};draw()}}
+function mapAns(ok,b){if(AR.lock)return;AR.lock=1;const q=AR.qs[AR.qi];AR.qN++;if(ok){AR.qOk++;AR.coins+=15;AR.combo++}else AR.combo=0;beep(ok);arhud();
+ if(b){$('#task').querySelectorAll('.opt').forEach(x=>{if(x.dataset.a===q.ans)x.classList.add('good')});if(!ok)b.classList.add('wrong')}
+ $('#amap').classList.remove('fade');speak(q.ans);
+ $('#tip').innerHTML=`<b>${ok?'Correct! +15 🎟️':'Oops!'}</b> ${esc(q.ans)} <button class="btn" id="nx" style="margin-left:8px">${AR.qi===AR.qs.length-1?'Go to the prize counter →':'Next →'}</button>`;
+ $('#nx').onclick=()=>{AR.lock=0;AR.qi++;if(AR.qi>=AR.qs.length)prizeCounter();else{if(AR.level>=2)$('#amap').classList.add('fade');askMap()}}}
+function prizeCounter(){arStop();AR.phase='prize';const pz=arGet();arhud();
+ $('#booth').innerHTML=`<div class="ar-shelf">${PRIZES.map((p,i)=>`<button class="ar-prize${AR.coins<p[2]?' off':''}" data-i="${i}"><span>${p[1]}</span><small>${p[0]}</small><b>🎟️ ${p[2]}</b></button>`).join('')}</div>`;
+ $('#task').innerHTML=`<span class="item">🎟️</span><div class="txt">You have <b>${AR.coins}</b> tickets! Choose a prize.</div><div class="tip" id="tip">${pz.length?`Your prizes so far: <span style="font-size:22px">${pz.join(' ')}</span> · `:''}<button class="btn alt" id="skip">Save my tickets</button></div>`;
+ speak(`You have ${AR.coins} tickets! Choose a prize.`);
+ $('#booth').querySelectorAll('.ar-prize').forEach(b=>b.onclick=()=>{const p=PRIZES[+b.dataset.i];if(AR.coins<p[2]){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);$('#tip').textContent=`You need 🎟️ ${p[2]} for the ${p[0]}.`;return}
+  AR.spent=p[2];const all=arGet();all.push(p[1]);ST['prizes']=JSON.stringify(all.slice(-24));save();AR.won=p;confetti();beep(true);const s=`You won a prize! You won ${an(p[0])} ${p[0]}!`;speak(s);arcadeEnd()});
+ $('#skip').onclick=()=>arcadeEnd()}
+function arcadeEnd(){arStop();AR.phase='end';const p=(AR.first+AR.qOk)/(AR.total+AR.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=AR.level;
+ logR('u2-arcade',s,AR.first+AR.qOk,AR.total+AR.qN,lv);if(s>(ST['u2-arcade']||0))ST['u2-arcade']=s;const nb=AR.coins>(ST['arcade-best']||0);if(nb)ST['arcade-best']=AR.coins;
+ const up=s>=2&&lv>=(ST['arcade-level']||1)&&lv<3;if(up)ST['arcade-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Prize Arcade · Level ${lv}</div><div class="big">${AR.won?AR.won[1]:'🎪'}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${AR.won?`You won ${an(AR.won[0])} ${AR.won[0]}!`:s===3?'Arcade champion!':s===2?'Great playing!':'Keep practising — you can do it!'}</h2>
+ <p>Whacked on the first try: <b>${AR.first}/${AR.total}</b> · Park map: <b>${AR.qOk}/${AR.qN}</b><br>Tickets won: <b>🎟️ ${AR.coins}</b>${nb?' — new best! 🏆':''}${AR.spent?` · spent 🎟️ ${AR.spent} on the ${AR.won[0]}`:''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 2</button></div></div></div>`;
+ $('#nl').onclick=()=>arcadeStart(up?lv+1:lv);$('#bk').onclick=()=>{AR=null;location.hash='#unit-2'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -907,12 +1035,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
  if(h==='flashlight')return campIntro();
+ if(h==='arcade')return arcadeIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});
 }
 </script>
 </body>
