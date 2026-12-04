@@ -460,6 +460,16 @@ h3{font-size:24px;margin:26px 0 4px}
 .tc-body svg{width:100%;height:100%}
 .tc-spot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px dashed #ff70a6;background:#ffffff88;cursor:pointer;padding:0;font-size:22px;line-height:1}
 .tc-spot:hover{background:#ffd6e8}.tc-spot.band{border:none;background:none;font-size:30px}
+/* ---- Lost and Found ---- */
+.lf-tag{display:inline-block;color:#fff;font:800 12px/18px Nunito,sans-serif;border-radius:999px;padding:0 8px;border:2px solid #fff;font-style:normal;box-shadow:0 2px 0 #0002;white-space:nowrap}
+.lf-room{margin-top:10px;border-radius:24px;padding:12px;box-shadow:0 5px 0 var(--line);background:linear-gradient(#fdf0d5,#fff);color:#1d2433;display:grid;gap:10px}
+.lf-shelf,.lf-table{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-height:70px;border-radius:14px;padding:8px 10px 10px;position:relative}
+.lf-shelf{background:#e9d8c4;box-shadow:inset 0 -8px 0 #c9a37a;transform:scale(.92)}.lf-table{background:#ffd6a5;box-shadow:inset 0 -10px 0 #e09f6b}
+.lf-shelf b,.lf-table b{position:absolute;left:10px;top:-10px;font-size:12px;background:#fff;border-radius:999px;padding:0 8px}
+.lf-it{display:grid;justify-items:center;gap:2px;background:#fff;border-radius:12px;padding:6px 8px;border:3px solid transparent}.lf-it span{font-size:34px;line-height:1}.lf-shelf .lf-it span{font-size:26px}
+.lf-it.on{border-color:#ffd23f;transform:translateY(-6px) scale(1.1);box-shadow:0 0 0 4px #ffd23f55}.lf-it.x{background:#f1e6ff}
+.lf-owners{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.lf-own{display:grid;justify-items:center;gap:3px;background:#fff;border-radius:14px;padding:6px}.lf-own>span:first-child{font-size:34px;line-height:1}.lf-bag{font-size:20px;line-height:1.2;text-align:center}
 
 </style>
 </head>
@@ -1060,6 +1070,67 @@ function clinicEnd(){tcStop();TC.phase='end';const p=TC.first/TC.total,s=p>=.9?3
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 5</button></div></div></div>`;
  $('#nl').onclick=()=>clinicStart(up?lv+1:lv);$('#bk').onclick=()=>{TC=null;location.hash='#unit-5'}}
 
+/* ---------- Unit 6 feature game: Lost and Found ---------- */
+const LFX=[['hat','🧢',0,1],['scarf','🧣',0,1],['gloves','🧤',1,1],['socks','🧦',1,1]];
+const LFO=[{n:'Leo',e:'👦',c:'#3a86ff',o:'his'},{n:'Mia',e:'👧',c:'#ff4d8d',o:'hers'},{n:'the twins',e:'👯',c:'#2a9d8f',o:'theirs'},{n:'You',e:'🙋',c:'#8f5bd6',o:'mine'}];
+FEAT[6]={hash:'lostfound',key:'u6-lost',ic:'📦',name:'Lost and Found',d:'Everything got mixed up! Ask “Whose camera is this?” and give each thing back to its owner.',xt:'Add-on things',xs:()=>LFX.map(v=>[v[0],v[1]])};
+let LF=null;
+const lfStop=()=>{if(LF){clearTimeout(LF.tm);LF.tm=null}};
+function lostIntro(){const lv=ST['lost-level']||1,best=ST['lost-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-6" aria-label="Back to Unit 6" style="display:grid;place-items:center">←</a><b>Unit 6 · Personal Items</b></div>
+ <div class="uhead" style="--c:#c77dff"><h2>📦 Lost and Found</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">Oh no — everyone's things are mixed up in the lost-and-found box!<br>1️⃣ Ask: near 👇 “Whose camera is <b>this</b>?” · far 👉 “Whose camera is <b>that</b>?” · more than one: “Whose keys are <b>these / those</b>?”<br>2️⃣ Look at the colour tag and answer: “It's <b>his</b>.” “They're <b>hers</b>.” “It's <b>mine</b>.” “They're <b>theirs</b>.”<br>3️⃣ The thing flies back to its owner's backpack! 🎒</div>
+ <div class="tip">Colour tags: <span class="lf-tag" style="background:#3a86ff">Leo</span> <span class="lf-tag" style="background:#ff4d8d">Mia</span> <span class="lf-tag" style="background:#2a9d8f">the twins</span> <span class="lf-tag" style="background:#8f5bd6">You</span>${lv<2?'':' · Level 3: build the sentences!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['lost-addons']!==false}"><span class="sw2"></span><span>Add-on things <span class="xw">(hat, scarf, gloves, socks)</span><br><small class="note">Purple things are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Open the box · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['lost-addons']=v;save()};
+ $('#go').onclick=()=>lostStart(lv);if($('#l1'))$('#l1').onclick=()=>lostStart(1)}
+function lostStart(level){lfStop();const its=[...U[6].items,...(ST['lost-addons']!==false?LFX:[])],n=level>=2?7:6,own=level>=2?LFO:LFO.filter(o=>o.o!=='theirs');
+ const things=shuffle(its).slice(0,n).map((it,i)=>({it,o:own[i%own.length],near:Math.random()<.5}));
+ LF={level,own,things:shuffle(things),ti:0,coins:0,combo:0,first:0,total:0,phase:'ask',bags:{}};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="fq" aria-label="Quit">✕</button><span class="pill">📦 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="lf-room"><div class="lf-shelf" id="far"><b>👉 far away</b></div><div class="lf-table" id="near"><b>👇 near me</b></div><div class="lf-owners" id="owners"></div></div>
+ <div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{lfStop();LF=null;location.hash='#lostfound';route()};drawLost();nextThing()}
+function lfhud(){$('#coins').textContent='🪙 '+LF.coins;$('#combo').textContent='🔥 '+LF.combo;$('#left').textContent=`📦 ${Math.min(LF.ti+1,LF.things.length)}/${LF.things.length}`}
+function drawLost(){const cur=LF.things[LF.ti];const card=(t,i)=>t.gone?'':`<span class="lf-it${t===cur?' on':''}${t.it[3]?' x':''}"><span>${t.it[1]}</span><i class="lf-tag" style="background:${t.o.c}">${t.o.n==='You'?'You':t.o.n.replace('the ','')}</i></span>`;
+ $('#far').innerHTML='<b>👉 far away</b>'+LF.things.map((t,i)=>t.near?'':card(t,i)).join('');$('#near').innerHTML='<b>👇 near me</b>'+LF.things.map((t,i)=>t.near?card(t,i):'').join('');
+ $('#owners').innerHTML=LF.own.map(o=>`<div class="lf-own"><span>${o.e}</span><i class="lf-tag" style="background:${o.c}">${o.n}</i><span class="lf-bag">🎒${(LF.bags[o.o]||[]).join('')}</span></div>`).join('')}
+function nextThing(){lfStop();if(LF.ti>=LF.things.length)return lostEnd();const t=LF.things[LF.ti],pl=t.it[2];t.tries=0;LF.phase='ask';drawLost();lfhud();
+ const dem=pl?(t.near?'these':'those'):(t.near?'this':'that'),be=pl?'are':'is',good=`Whose ${t.it[0]} ${be} ${dem}?`;t.q=good;
+ const alt=[pl?'this':'these',pl?'that':'those',t.near?(pl?'those':'that'):(pl?'these':'this')];const opts=shuffle([good,...[...new Set(alt)].filter(d=>d!==dem).slice(0,LF.level<2?2:3).map(d=>`Whose ${t.it[0]} ${['this','that'].includes(d)?'is':'are'} ${d}?`)]);
+ $('#task').innerHTML=`<span class="item">${t.it[1]}</span><div class="txt">Look at the <b>${esc(t.it[0])}</b> — it's ${t.near?'<b>near</b> you 👇':'<b>far</b> away 👉'}. Ask about it:</div><div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;
+ $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(LF.phase!=='ask'||b.classList.contains('wrong'))return;
+  if(b.dataset.a!==good){t.tries++;LF.combo=0;beep(false);b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${t.it[0]} (${t.near?'near':'far'}) — asked “${b.dataset.a}”`);
+   $('#tip').textContent=`${pl?'More than one':'One thing'} + ${t.near?'near':'far'} → ${dem}`;lfhud();return}
+  b.classList.add('good');beep(true);LF.phase='own';speak(good);const L0=LF;LF.tm=setTimeout(()=>{if(LF===L0)ownerQ(t)},900)})}
+function ownerQ(t){const L=LF.level,pl=t.it[2],st=pl?"They're":"It's",ans=`${st} ${t.o.o}.`;t.ans=ans;
+ const wrongForm={his:['him','he'],hers:['her','she'],theirs:['their','them'],mine:['my','me']}[t.o.o],otherO=pick(LF.own.filter(o=>o!==t.o)).o;
+ const opts=[ans,`${st} ${wrongForm[0]}.`,`${pl?"It's":"They're"} ${t.o.o}.`,`${st} ${otherO}.`];const sh=shuffle(L<2?[opts[0],opts[1],opts[3]]:opts);
+ let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{t.toks=shuffle(ans.split(' ').map(x=>({t:x})).concat([{t:wrongForm[0]+'.'}]));t.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${t.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${t.it[1]}</span><div class="txt">${esc(t.q)} Look at the colour tag: <i class="lf-tag" style="background:${t.o.c}">${t.o.n}</i></div>${body}<div class="tip" id="tip"></div>`;
+ const fin=(ok,b,got)=>{if(LF.phase!=='own')return;if(!ok){t.tries++;LF.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${t.q} (${t.o.n}) — “${got}” → “${ans}”`);
+   $('#tip').textContent=`${t.o.n} → ${t.o.o} · ${pl?"They're…":"It's…"}`;lfhud();return}
+  if(b)b.classList.add('good');beep(true);LF.phase='done';LF.total++;if(t.tries===0){LF.first++;LF.combo++}else LF.combo=0;const gain=(t.tries===0?12+Math.min(LF.combo-1,5)*2:5)+(t.it[3]?5:0);LF.coins+=gain;
+  (LF.bags[t.o.o]=LF.bags[t.o.o]||[]).push(t.it[1]);t.gone=1;drawLost();lfhud();$('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b> 🎒`;
+  const L0=LF;speakThen(ans,()=>{if(LF!==L0)return;LF.ti++;nextThing()},1200)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=t.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(t.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',t.put.includes(+b.dataset.k)));$('#chk').disabled=t.put.length<2;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{t.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!t.put.includes(x)){t.put.push(x);draw()}});
+  $('#clr').onclick=()=>{t.put=[];draw()};$('#chk').onclick=()=>{const g=t.put.map(x=>t.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){t.put=[];draw()}};draw()}}
+function lostEnd(){lfStop();LF.phase='end';const p=LF.first/LF.total,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=LF.level;
+ logR('u6-lost',s,LF.first,LF.total,lv);if(s>(ST['u6-lost']||0))ST['u6-lost']=s;const nb=LF.coins>(ST['lost-best']||0);if(nb)ST['lost-best']=LF.coins;
+ const up=s>=2&&lv>=(ST['lost-level']||1)&&lv<3;if(up)ST['lost-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Lost and Found · Level ${lv}</div><div class="big">🎒✨</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Lost-and-found hero! 🦸':s===2?'Everything back home!':'Keep practising — you can do it!'}</h2>
+ <p>Things returned right the first time: <b>${LF.first}/${LF.total}</b><br>Coins: <b>🪙 ${LF.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 6</button></div></div></div>`;
+ $('#nl').onclick=()=>lostStart(up?lv+1:lv);$('#bk').onclick=()=>{LF=null;location.hash='#unit-6'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1124,12 +1195,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='dayhouse')return dayIntro();
  if(h==='ridealong')return rideIntro();
  if(h==='clinic')return clinicIntro();
+ if(h==='lostfound')return lostIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
