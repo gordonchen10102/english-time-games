@@ -599,6 +599,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .gs-item.good{border-color:var(--ok);background:#dcf7e3;animation:wrap .9s ease-in forwards}.gs-item.wrong{opacity:.45}
 @keyframes wrap{60%{transform:scale(1.2) rotate(-6deg)}100%{transform:scale(.2) translateY(-40px);opacity:0}}
 .gs-party{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.gs-party span{display:grid;justify-items:center;font-size:36px;line-height:1;background:#fff0f4;border-radius:14px;padding:6px 8px}.gs-party b{font-size:26px}
+/* ---- Space Telescope ---- */
+.sc-dome{margin-top:10px;border-radius:24px;padding:12px;background:#1b1446;box-shadow:0 5px 0 var(--line)}
+.sc-view{position:relative;height:230px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 20% 30%,#ffffff22 0 1px,transparent 2px) 0 0/60px 60px,radial-gradient(circle at 70% 60%,#ffffff33 0 1px,transparent 2px) 0 0/90px 90px,linear-gradient(#0b0630,#22125c);touch-action:none;cursor:grab}
+.sc-sky{position:absolute;left:0;top:0;bottom:0;transition:transform .25s}
+.sc-pl{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;color:#fff;transition:transform .25s}
+.sc-pl span{font-size:46px;line-height:1}.sc-pl small{font-weight:800;font-size:13px;opacity:0;transition:opacity .2s;background:#0008;border-radius:8px;padding:0 6px;color:#fff}
+.sc-view.names .sc-pl small,.sc-pl.in small{opacity:1}.sc-pl.in{transform:translate(-50%,-50%) scale(1.25)}.sc-pl.x small{background:#7b2cbfcc}
+.sc-lens{position:absolute;left:50%;top:50%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #ffd23f;box-shadow:0 0 0 2000px #0006;pointer-events:none}
+.sc-lens::before,.sc-lens::after{content:'';position:absolute;background:#ffd23f88}.sc-lens::before{left:50%;top:8px;bottom:8px;width:2px}.sc-lens::after{top:50%;left:8px;right:8px;height:2px}
+.sc-ctl{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.sc-zoom{position:absolute;inset:0;display:grid;place-items:center;background:#0b0630ee;animation:popin2 .5s}.sc-zoom span{font-size:120px;line-height:1;animation:spin 6s linear infinite}
+@keyframes popin2{from{transform:scale(.4);opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}
 
 </style>
 </head>
@@ -1774,6 +1786,82 @@ function giftsEnd(){gsStop();GS.phase='end';const p=GS.first/GS.total,s=p>=.9?3:
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 10</button></div></div></div>`;
  $('#nl').onclick=()=>giftsStart(up?lv+1:lv);$('#bk').onclick=()=>{GS=null;location.hash='#unit-10'}}
 
+/* ---------- Unit 11 feature game: Space Telescope ---------- */
+const PLF={Mercury:'is the closest planet to the Sun',Venus:'is the hottest planet',Earth:'is our home',Mars:'is the red planet',Jupiter:'is the biggest planet',Saturn:'has big, beautiful rings',Uranus:'is very, very cold',Neptune:'is the farthest planet from the Sun'};
+const PLX=[['the Moon','🌕',1],['a comet','☄️',1],['the Sun','☀️',1]];
+const STV=[{n:'Leo',e:'👦',s:'He',o:'him',v:'wants'},{n:'Mia',e:'👧',s:'She',o:'her',v:'wants'},{n:'Grandpa',e:'👴',s:'He',o:'him',v:'wants'},{n:'Amy',e:'👩',s:'She',o:'her',v:'wants'},{n:'you',e:'🙋',s:'I',o:'me',v:'want',me:1},{n:'the twins',e:'👯',s:'They',o:'them',v:'want'},{n:'you and Ben',e:'🙋🧒',s:'We',o:'us',v:'want',we:1}];
+FEAT[11]={hash:'telescope',key:'u11-scope',ic:'🔭',name:'Space Telescope',d:'Everyone wants a turn! Let the right person look, then aim the telescope at their planet.',xt:'Add-on space words',xs:()=>PLX.map(v=>[v[0],v[1]])};
+let SC=null;
+const scStop=()=>{if(SC){clearTimeout(SC.tm);SC.tm=null}};
+function telescopeIntro(){const lv=ST['scope-level']||1,best=ST['scope-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-11" aria-label="Back to Unit 11" style="display:grid;place-items:center">←</a><b>Unit 11 · Planets</b></div>
+ <div class="uhead" style="--c:#5a4fcf"><h2>🔭 Space Telescope</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">Welcome to the space observatory! Everyone wants a turn at the telescope.<br>1️⃣ “Mia wants to see Mars.” → Let <b>her</b> look! (me · him · her · us · them)<br>2️⃣ Turn the telescope ⬅️ ➡️ until the planet is in the middle of the lens, then press <b>🔭 Look!</b><br>3️⃣ Learn a space fact about every planet! 🪐</div>
+ <div class="tip">${lv<2?'Level 2: planet names only show inside the lens — and the twins and you come too!':'Level 3: you build both sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['scope-addons']!==false}"><span class="sw2"></span><span>Add-on space words <span class="xw">(the Moon, a comet, the Sun)</span><br><small class="note">Purple words are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Open the observatory · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['scope-addons']=v;save()};
+ $('#go').onclick=()=>telescopeStart(lv);if($('#l1'))$('#l1').onclick=()=>telescopeStart(1)}
+function telescopeStart(level){scStop();const add=ST['scope-addons']!==false;
+ const sky=[['the Sun','☀️',1],...U[11].words,...(add?[['the Moon','🌕',1],['a comet','☄️',1]]:[])];
+ // the Sun first, then the planets in order; the Moon sits by Earth, the comet far out
+ const order=add?[sky[0],sky[1],sky[2],sky[3],sky[9],sky[4],sky[5],sky[6],sky[7],sky[8],sky[10]]:[...U[11].words];
+ const W=150,PAD=520,pos=order.map((p,i)=>({p,x:PAD+i*W}));
+ const vis=level>=2?STV:STV.filter(v=>!v.me&&!v.we&&v.s!=='They');const targets=shuffle(order.filter(p=>p[0]!=='the Sun'||add));
+ const turns=shuffle(vis).concat(shuffle(vis)).slice(0,level>=2?6:5).map((v,i)=>({v,p:targets[i%targets.length]}));
+ SC={level,pos,width:PAD*2+(order.length-1)*W,turns,ti:0,x:0,coins:0,combo:0,first:0,total:0,aimOk:0,aimN:0,phase:'say',seen:[]};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="sq" aria-label="Quit">✕</button><span class="pill">🔭 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="sc-dome"><div class="sc-view" id="view"><div class="sc-sky" id="sky" style="width:${SC.width}px">${SC.pos.map((q,i)=>`<div class="sc-pl${q.p[2]?' x':''}" style="left:${q.x}px" data-i="${i}"><span>${q.p[1]}</span><small>${esc(q.p[0])}</small></div>`).join('')}</div><div class="sc-lens"></div></div>
+ <div class="sc-ctl"><button class="btn alt" id="pl" aria-label="Turn left">⬅️</button><button class="btn" id="look">🔭 Look!</button><button class="btn alt" id="pr" aria-label="Turn right">➡️</button></div></div>
+ <div class="task" id="task"></div></div>`;
+ $('#sq').onclick=()=>{scStop();SC=null;location.hash='#telescope';route()};
+ $('#pl').onclick=()=>pan(-1);$('#pr').onclick=()=>pan(1);$('#look').onclick=look;
+ const v=$('#view');let dx=null,x0=0;v.addEventListener('pointerdown',e=>{dx=e.clientX;x0=SC.x;v.setPointerCapture(e.pointerId)});v.addEventListener('pointermove',e=>{if(dx==null)return;setX(x0-(e.clientX-dx))});v.addEventListener('pointerup',()=>{dx=null});
+ setX(PAD-260);nextTurn()}
+function setX(x){const v=$('#view');if(!v)return;const max=SC.width-v.clientWidth;SC.x=Math.max(0,Math.min(max,x));$('#sky').style.transform=`translateX(${-SC.x}px)`;
+ const c=SC.x+v.clientWidth/2;$('#sky').querySelectorAll('.sc-pl').forEach(e=>e.classList.toggle('in',Math.abs(SC.pos[+e.dataset.i].x-c)<55))}
+function pan(d){if(!SC)return;tnClick(500);setX(SC.x+d*110)}
+function schud(){$('#coins').textContent='🪙 '+SC.coins;$('#combo').textContent='🔥 '+SC.combo;$('#left').textContent=`🔭 ${Math.min(SC.ti+1,SC.turns.length)}/${SC.turns.length}`}
+const scSent=t=>`${t.v.s} ${t.v.v} to see ${t.p[0]}.`;
+function nextTurn(){scStop();if(SC.ti>=SC.turns.length)return telescopeEnd();const t=SC.turns[SC.ti],v=t.v,L=SC.level;t.tries=0;t.atries=0;SC.phase='say';schud();
+ $('#view').classList.toggle('names',L<2);
+ const w=`${v.s} ${v.v} to see ${t.p[0]}.`,ans=`Let ${v.o} look.`;t.ans=ans;t.full=`${w} ${ans}`;
+ const prn=['me','him','her','us','them'],subj={me:'I',him:'he',her:'she',us:'we',them:'they'}[v.o],poss={me:'my',him:'his',her:'her',us:'our',them:'their'}[v.o];
+ const opts=shuffle([...new Set([ans,`Let ${subj} look.`,`Let ${poss===v.o?pick(prn.filter(p=>p!==v.o)):poss} look.`,`Let ${pick(prn.filter(p=>p!==v.o))} look.`])]);
+ let body;if(L<3)body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{t.toks=shuffle(t.full.split(' ').map(x=>({t:x})));t.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${t.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ const intro=v.me?`🙋 You: “I want to see ${t.p[0]}.”`:v.we?`🙋🧒 You and Ben: “We want to see ${t.p[0]}.”`:`${v.e} ${cap(v.n)} ${v.v} to see ${t.p[0]}.`;
+ $('#task').innerHTML=`<span class="item">${v.e.slice(0,2)}</span><div class="txt">${esc(intro)} <span class="cp-ic">${t.p[1]}</span>${t.p[2]?'<span class="nwtag">NEW</span>':''}<br><small>${L<3?'Whose turn is it? Choose:':`Build it: ${v.s} → ${v.o}`}</small></div><button class="back" id="ts" aria-label="Hear it">🔊</button>${body}<div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(intro.replace(/^[^A-Za-z]+/,''));speak(intro.replace(/^[^A-Za-z“]+/,'').replace(/[“”]/g,''));
+ const fin=(ok,b,got)=>{if(SC.phase!=='say')return;if(!ok){t.tries++;SC.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${w} — “${got}” → “${L<3?ans:t.full}”`);
+   $('#tip').textContent=`After “Let” we use me / him / her / us / them. ${v.s} → ${v.o}.`;schud();return}
+  if(b)b.classList.add('good');beep(true);SC.phase='aim';SC.total++;if(t.tries===0){SC.first++;SC.combo++}else SC.combo=0;const gain=t.tries===0?10+Math.min(SC.combo-1,5)*2:4;SC.coins+=gain;schud();
+  speak(ans);$('#task').innerHTML=`<span class="item">🔭</span><div class="txt">✅ ${esc(ans)} <b>+${gain} 🪙</b><br>Now turn the telescope ⬅️ ➡️ to find <b>${esc(t.p[0])}</b> ${L<2?t.p[1]:''} and press 🔭 Look!</div><div class="tip" id="tip"></div>`};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=t.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(t.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',t.put.includes(+b.dataset.k)));$('#chk').disabled=t.put.length!==t.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{t.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!t.put.includes(k)){t.put.push(k);draw()}});
+  $('#clr').onclick=()=>{t.put=[];draw()};$('#chk').onclick=()=>{const g=t.put.map(k=>t.toks[k].t).join(' ');fin(g===t.full,null,g);if(g!==t.full){t.put=[];draw()}};draw()}}
+function look(){if(!SC||SC.phase!=='aim')return;const t=SC.turns[SC.ti],v=$('#view'),c=SC.x+v.clientWidth/2;const hit=SC.pos.find(q=>Math.abs(q.x-c)<55);
+ if(!hit||hit.p!==t.p){t.atries++;SC.combo=0;beep(false);v.classList.add('shake');setTimeout(()=>v.classList.remove('shake'),500);
+  if(window.GOJU)GOJU.miss(`Telescope: looked at ${hit?hit.p[0]:'empty space'} instead of ${t.p[0]}`);
+  $('#tip').textContent=hit?`That's ${hit.p[0]}! Keep turning to find ${t.p[0]}.`:`Nothing in the lens! Turn until a planet is in the middle.`;schud();return}
+ SC.phase='fact';SC.aimN++;if(t.atries===0)SC.aimOk++;const gain=(t.atries===0?10:4)+(t.p[2]?5:0);SC.coins+=gain;beep(true);schud();
+ const fact=PLF[t.p[0]]?`${t.p[0]} ${PLF[t.p[0]]}!`:t.p[0]==='the Moon'?'The Moon goes around the Earth!':t.p[0]==='a comet'?'A comet has a long, shiny tail!':'The Sun is a star!';
+ $('#view').insertAdjacentHTML('beforeend',`<div class="sc-zoom"><span>${t.p[1]}</span></div>`);
+ $('#task').innerHTML=`<span class="item">${t.p[1]}</span><div class="txt">🔭 ${t.v.me||t.v.we?'Wow!':`${cap(t.v.n)} says: “Wow!”`} <b>${esc(fact)}</b> <b>+${gain} 🪙</b></div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="nx">${SC.ti===SC.turns.length-1?'Finish':'Next visitor →'}</button></div>`;
+ speak(fact);$('#nx').onclick=()=>{const z=$('.sc-zoom');if(z)z.remove();SC.ti++;nextTurn()}}
+function telescopeEnd(){scStop();SC.phase='end';const p=(SC.first+SC.aimOk)/(SC.total+SC.aimN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=SC.level;
+ logR('u11-scope',s,SC.first+SC.aimOk,SC.total+SC.aimN,lv);if(s>(ST['u11-scope']||0))ST['u11-scope']=s;const nb=SC.coins>(ST['scope-best']||0);if(nb)ST['scope-best']=SC.coins;
+ const up=s>=2&&lv>=(ST['scope-level']||1)&&lv<3;if(up)ST['scope-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Space Telescope · Level ${lv}</div><div class="big">${SC.turns.map(t=>t.p[1]).join('')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Space star! 🚀':s===2?'Great star-gazing!':'Keep practising — you can do it!'}</h2>
+ <p>“Let me / him / her…” right the first time: <b>${SC.first}/${SC.total}</b> · Planets found first time: <b>${SC.aimOk}/${SC.aimN}</b><br>Coins: <b>🪙 ${SC.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 11</button></div></div></div>`;
+ $('#nl').onclick=()=>telescopeStart(up?lv+1:lv);$('#bk').onclick=()=>{SC=null;location.hash='#unit-11'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1843,12 +1931,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='safari')return safariIntro();
  if(h==='memory')return memoryIntro();
  if(h==='gifts')return giftsIntro();
+ if(h==='telescope')return telescopeIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;sfStop();SF=null;cmStop();CM=null;gsStop();GS=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;sfStop();SF=null;cmStop();CM=null;gsStop();GS=null;scStop();SC=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});Object.defineProperty(window,'__CM',{get:()=>CM});Object.defineProperty(window,'__GS',{get:()=>GS});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});Object.defineProperty(window,'__CM',{get:()=>CM});Object.defineProperty(window,'__GS',{get:()=>GS});Object.defineProperty(window,'__SC',{get:()=>SC});
 }
 </script>
 </body>
