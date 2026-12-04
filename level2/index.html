@@ -511,6 +511,21 @@ h3{font-size:24px;margin:26px 0 4px}
 .mc-it.hi{background:#fff3b0dd;box-shadow:0 0 0 4px #ffb703;animation:twP 1s infinite alternate}
 @media(max-width:560px){.mc-it{font-size:22px}.mc-it.in{font-size:18px}.mc-fs{gap:4px}}
 .mc-in{position:relative}
+/* U9 Snack Conveyor */
+.sr-top{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px;color:#1d2433}
+.sr-list{background:#fffbea;border-radius:12px;padding:8px 12px;box-shadow:0 4px 0 #e9c46a;min-width:180px}
+.sr-li{display:flex;align-items:center;gap:8px;padding:2px 4px}.sr-li span{font-size:26px}.sr-li small{font-weight:800;font-size:15px}
+.sr-li.got::after{content:'✅';margin-left:auto}.sr-li.out{opacity:.5;text-decoration:line-through}.sr-li.out::after{content:'❌';margin-left:auto}.sr-li.x small{color:#7b2cbf}
+.sr-bag{background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 4px 0 var(--line);text-align:center;min-width:120px}
+.sr-b{font-size:52px;line-height:1}.sr-bag div{font-size:24px}
+.sr-belt{position:relative;height:130px;max-width:720px;margin:12px auto;border-radius:16px;background:#adb5bd;overflow:hidden}
+.sr-rollers{position:absolute;left:0;right:0;bottom:18px;height:56px;background:repeating-linear-gradient(90deg,#343a40 0 26px,#495057 26px 30px);animation:srRoll .6s linear infinite}
+@keyframes srRoll{to{background-position:-30px 0}}
+.sr-till{position:absolute;left:6px;top:4px;font-size:44px;z-index:2}
+.sr-it{position:absolute;bottom:34px;left:100%;display:grid;justify-items:center;background:#fff;border:3px solid #fff;border-radius:12px;padding:4px 6px;cursor:pointer;color:#1d2433;animation:srMove linear forwards;box-shadow:0 4px 0 #0003}
+.sr-it span{font-size:38px;line-height:1}.sr-it small{font-weight:800;font-size:12px}.sr-it.x{border-color:#c8a8f0}
+@keyframes srMove{from{left:100%}to{left:-90px}}
+.sr-it.took{animation-play-state:paused;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(-60px)}.sr-it.bad{border-color:#e63946}
 
 </style>
 </head>
@@ -1120,6 +1135,44 @@ function nextMess(){const S=MC;mcStop();if(S.ri>=S.n)return featEnd(8,S,mcO);con
    sayQ(S,{ans,opts:[ans,mcA(it,wp,o.f),`${it[2]?"It's":"They're"} ${o.p} the ${o.f}.`,`${it[2]?'They':'It'} ${o.p} the ${o.f}.`],label:`The teacher points ✨ “${esc(mcQ(it))}”`,em:'🧑‍🏫',ctx:`${it[0]} ${o.p} ${o.f}`,
     tip:`${it[2]?"More than one → They're":"One → It's"} · look: in / on / under / next to?`,done:()=>{S.ri++;nextMess()}})},700)})}
 
+/* ---------- Unit 9 feature game: Snack Conveyor ---------- */
+const SNX=[['cookies','🍪',1],['donuts','🍩',1]];
+const SNW=[['I','🙋','my'],['We','🧑‍🤝‍🧑','our'],['They','👫','their'],['You','🫵','your']];
+FEAT[9]={hash:'conveyor',key:'u9-belt',ic:'🛒',name:'Snack Conveyor',d:'Snacks roll along the checkout belt! Grab the ones on the shopping list — then say what you have and don\'t have.',xt:'Add-on snacks',xs:()=>SNX.map(v=>[v[0],v[1]])};
+let SR=null;
+const srStop=()=>{if(SR){clearTimeout(SR.tm);SR.tm=null;(SR.tms||[]).forEach(clearTimeout);SR.tms=[]}};
+const srO={k:'belt',ic:'🛒',name:'Snack Conveyor',go:'Start the belt',xt:'Add-on snacks',xs:'cookies, donuts',
+ how:'Snack shopping for movie night! 🍿<br>1️⃣ Look at the shopping list 📝<br>2️⃣ Snacks roll by on the belt — tap the ones on the list to put them in the bag! 🛍️<br>3️⃣ Then say it: “We <b>have</b> candy.” · “We <b>don\'t have</b> juice.” (sold out!)',
+ l2:'Level 2: the belt moves faster!',l3:'Level 3: you build the sentences!',
+ big:'🛒🍿',w3:'Snack master! 🏆',w2:'Great shopping!',start:l=>beltStart(l)};
+function beltIntro(){featIntro(9,srO)}
+function beltStart(level){srStop();const its=[...U[9].words.map(w=>[w[0],w[1],0]),...(addOn('belt')?SNX:[])],n=level<2?3:4;
+ const S={level,its,n,ri:0,tms:[],coins:0,combo:0,ok:0,total:0,phase:'belt'};S.alive=()=>SR===S;SR=S;
+ app.innerHTML=`<div class="town">${featHud(S,'🛒',()=>`🛍️ ${Math.min(S.ri+1,S.n)}/${S.n}`)}
+ <div class="sr-top"><div class="sr-list" id="list"></div><div class="sr-bag" id="bag"></div></div>
+ <div class="sr-belt" id="belt"><div class="sr-rollers"></div><span class="sr-till">🧑‍💼</span></div><div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{srStop();SR=null;location.hash='#conveyor';route()};nextBelt()}
+function srList(){const S=SR;$('#list').innerHTML=`<b>📝 ${S.w[0]==='I'?'My':cap(S.w[2])} list</b>`+S.want.map(it=>`<div class="sr-li${S.got.includes(it)?' got':''}${it===S.out&&S.phase!=='belt'?' out':''}${it[2]?' x':''}"><span>${it[1]}</span><small>${esc(it[0])}</small></div>`).join('');
+ $('#bag').innerHTML=`<span class="sr-b">🛍️</span><div>${S.got.map(it=>`<span>${it[1]}</span>`).join('')}</div>`}
+function nextBelt(){const S=SR;srStop();if(S.ri>=S.n)return featEnd(9,S,srO);S.w=SNW[S.ri%SNW.length];S.want=shuffle(S.its).slice(0,3);S.out=pick(S.want);S.got=[];S.bad=0;S.phase='belt';S.hud();srList();
+ const extra=shuffle(S.its.filter(x=>!S.want.includes(x)));S.queue=shuffle([...S.want.filter(x=>x!==S.out),...extra.slice(0,S.level<2?3:4)]);
+ $('#belt').querySelectorAll('.sr-it').forEach(e=>e.remove());
+ $('#task').innerHTML=`<span class="item">${S.w[1]}</span><div class="txt">${S.w[0]==='I'?'Your':S.w[0]==='You'?'Your':cap(S.w[2])} shopping list! Tap the list snacks on the belt 👆</div><div class="tip" id="tip"></div>`;
+ const gap=S.level<2?1500:1100;let k=0;const send=()=>{if(!S.alive()||S.phase!=='belt')return;if(k<S.queue.length){srSend(S.queue[k++]);S.tms.push(setTimeout(send,gap))}};S.tms.push(setTimeout(send,500))}
+function srSend(it){const S=SR,b=document.createElement('button');b.className='sr-it'+(it[2]?' x':'');b.innerHTML=`<span>${it[1]}</span><small>${esc(it[0])}</small>`;b.style.animationDuration=(S.level<2?6:4.5)+'s';
+ b.onclick=()=>{if(S.phase!=='belt'||b.classList.contains('took'))return;if(S.want.includes(it)){b.classList.add('took');S.got.push(it);tnClick(800);srList();srCheck()}
+  else{S.bad++;S.combo=0;beep(false);b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350);if(window.GOJU)GOJU.miss(`${S.w[0]} list ${S.want.map(x=>x[0]).join(', ')} — grabbed ${it[0]}`);$('#tip').textContent=`${it[0]} isn't on the list!`;S.hud()}};
+ b.addEventListener('animationend',()=>{b.remove();if(S.alive()&&S.phase==='belt'&&S.want.includes(it)&&!S.got.includes(it)){S.bad++;$('#tip').textContent=`You missed the ${it[0]}! It's coming back…`;S.queue.push(it);srSend(it)}else srCheck()});
+ $('#belt').appendChild(b)}
+function srCheck(){const S=SR;if(S.phase!=='belt')return;const need=S.want.filter(x=>x!==S.out);if(!need.every(x=>S.got.includes(x)))return;
+ S.phase='done';srStop();beep(true);S.total++;if(!S.bad){S.ok++;S.combo++;S.coins+=12}else{S.combo=0;S.coins+=4}S.hud();
+ $('#belt').querySelectorAll('.sr-it').forEach(e=>e.remove());srList();
+ $('#task').innerHTML=`<span class="item">🧑‍💼</span><div class="txt">“Sorry! The ${S.out[0]} ${S.out[0].endsWith('s')||S.out[0]==='chips'?'are':'is'} sold out!” 😮</div>`;
+ const w=S.w,h=pick(S.got),wv=w[0]==='I'?'I':w[0];
+ S.tm=setTimeout(()=>{if(!S.alive())return;const a1=`${wv} have ${h[0]}.`;
+  sayQ(S,{ans:a1,opts:[a1,`${wv} has ${h[0]}.`,`${wv} don't have ${h[0]}.`,`${wv} having ${h[0]}.`],label:`Look in the bag 🛍️ ${h[1]}`,em:w[1],ctx:`${w[0]} have ${h[0]}`,tip:`${wv} → have (not has)`,
+   done:()=>{const a2=`${wv} don't have ${S.out[0]}.`;sayQ(S,{ans:a2,opts:[a2,`${wv} doesn't have ${S.out[0]}.`,`${wv} have ${S.out[0]}.`,`${wv} not have ${S.out[0]}.`],label:`Sold out! ${S.out[1]} ❌`,em:w[1],ctx:`${w[0]} don't have ${S.out[0]}`,tip:`❌ ${wv} → don't have`,done:()=>{S.ri++;nextBelt()}})}})},1400)}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1179,13 +1232,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro(); if(h==='zoom')return zoomIntro(); if(h==='messy')return messyIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro(); if(h==='zoom')return zoomIntro(); if(h==='messy')return messyIntro(); if(h==='conveyor')return beltIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null;mzStop();MZ=null;mcStop();MC=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null;mzStop();MZ=null;mcStop();MC=null;srStop();SR=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS});Object.defineProperty(window,'__MZ',{get:()=>MZ});Object.defineProperty(window,'__MC',{get:()=>MC}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS});Object.defineProperty(window,'__MZ',{get:()=>MZ});Object.defineProperty(window,'__MC',{get:()=>MC});Object.defineProperty(window,'__SR',{get:()=>SR}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
