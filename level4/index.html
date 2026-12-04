@@ -611,6 +611,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .sc-ctl{display:flex;justify-content:center;gap:10px;margin-top:10px}
 .sc-zoom{position:absolute;inset:0;display:grid;place-items:center;background:#0b0630ee;animation:popin2 .5s}.sc-zoom span{font-size:120px;line-height:1;animation:spin 6s linear infinite}
 @keyframes popin2{from{transform:scale(.4);opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}
+/* ---- Career Day Studio ---- */
+.cd-stage{margin-top:10px;border-radius:24px;padding:12px;box-shadow:0 5px 0 var(--line);background:radial-gradient(ellipse at 50% 0,#ffe08a55,transparent 60%),linear-gradient(#3a0ca3,#7209b7);color:#1d2433}
+.cd-lights{text-align:center;font-size:22px;letter-spacing:18px;animation:tw 1.6s infinite}
+.cd-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:8px 0 12px}
+.cd-kid{display:grid;justify-items:center;background:#fff;border-radius:22px;padding:8px 18px;box-shadow:0 5px 0 #0003;transition:transform .3s}
+.cd-kid.on{transform:scale(1.08);box-shadow:0 0 0 5px #ffd23f,0 5px 0 #0003}
+.cd-face{font-size:76px;line-height:1}.cd-kid b{font:800 18px "Baloo 2",sans-serif}.cd-kid small{font-weight:800;color:#7209b7}
+.cd-bub{background:#fff;border-radius:20px;padding:10px 16px;font-weight:800;font-size:20px;max-width:380px;box-shadow:0 4px 0 #0003}
+.cd-props{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:10px;background:#ffffff22;border-radius:16px;padding:10px}
+.cd-prop{display:grid;justify-items:center;background:#fff;border:3px solid #ffd23f;border-radius:16px;padding:8px;cursor:pointer;color:#1d2433}.cd-prop span{font-size:40px;line-height:1.1}.cd-prop small{font-weight:800;font-size:12px;text-align:center}
+.cd-prop.x{background:#f1e6ff;border-color:#b48ef0}.cd-prop.wrong{opacity:.4}
+.cd-done{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;min-height:10px}.cd-done span{display:grid;justify-items:center;font-size:30px;line-height:1;background:#ffffffdd;border-radius:12px;padding:4px 8px}.cd-done small{font-size:11px;font-weight:800}
 
 </style>
 </head>
@@ -1862,6 +1874,84 @@ function telescopeEnd(){scStop();SC.phase='end';const p=(SC.first+SC.aimOk)/(SC.
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 11</button></div></div></div>`;
  $('#nl').onclick=()=>telescopeStart(up?lv+1:lv);$('#bk').onclick=()=>{SC=null;location.hash='#unit-11'}}
 
+/* ---------- Unit 12 feature game: Career Day Studio ---------- */
+// [job, base, -ing, outfit picture, prop picture, add-on]
+const CDO={musician:['🧑‍🎤','🎻'],engineer:['👷','🔧'],vet:['🧑‍⚕️','🐾'],'computer programmer':['🧑‍💻','💻'],nurse:['🧑‍⚕️','🩺'],artist:['🧑‍🎨','🎨']};
+const CDJ=()=>[...U[12].jobs.map(j=>[j[0],j[1],j[2],...CDO[j[0]]]),...(ST['career-addons']!==false?[['chef','cook food','cooking food','🧑‍🍳','🍳',1],['firefighter','put out fires','putting out fires','🧑‍🚒','🧯',1],['pilot','fly planes','flying planes','🧑‍✈️','✈️',1],['scientist','do experiments','doing experiments','🧑‍🔬','🧪',1]]:[])];
+const CDK=[{n:'Leo',e:'👦',p:'he'},{n:'Mia',e:'👧',p:'she'},{n:'Ben',e:'🧒',p:'he'},{n:'Amy',e:'👩',p:'she'},{n:'Sam',e:'🧑',p:'he'},{n:'Lily',e:'👱‍♀️',p:'she'}];
+FEAT[12]={hash:'career',key:'u12-career',ic:'🎬',name:'Career Day Studio',d:'Listen to what each kid likes, dress them for their dream job, then interview them: Why…? Because…',xt:'Add-on jobs',xs:()=>CDJ().filter(j=>j[5]).map(j=>[j[0],j[3]])};
+let CD=null;
+const cdStop=()=>{if(CD){clearTimeout(CD.tm);CD.tm=null}};
+function careerIntro(){const lv=ST['career-level']||1,best=ST['career-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-12" aria-label="Back to Unit 12" style="display:grid;place-items:center">←</a><b>Unit 12 · Occupations</b></div>
+ <div class="uhead" style="--c:#f15bb5"><h2>🎬 Career Day Studio</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">Welcome to the Career Day TV show! 📺<br>1️⃣ Each kid says what they like: “I like <b>helping animals</b>!”<br>2️⃣ Dress them for their dream job: tap the right prop 🐾 → they become a vet!<br>3️⃣ Interview time: ask “<b>Why does</b> she want to be a vet?” and answer “<b>Because</b> she <b>likes helping</b> animals.”<br>4️⃣ Then it's your turn on TV!</div>
+ <div class="tip">${lv<2?'Level 2: the kids only talk — listen carefully!':'Level 3: you build the answers word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['career-addons']!==false}"><span class="sw2"></span><span>Add-on jobs <span class="xw">(chef, firefighter, pilot, scientist)</span><br><small class="note">Purple jobs are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start the show · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['career-addons']=v;save()};
+ $('#go').onclick=()=>careerStart(lv);if($('#l1'))$('#l1').onclick=()=>careerStart(1)}
+function careerStart(level){cdStop();const jobs=CDJ(),n=level>=2?5:4,js=shuffle(jobs).slice(0,n);
+ CD={level,jobs,kids:shuffle(CDK).slice(0,n).map((k,i)=>({...k,j:js[i]})),ki:0,coins:0,combo:0,first:0,total:0,qOk:0,qN:0,phase:'dress',done:[]};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="cq" aria-label="Quit">✕</button><span class="pill">🎬 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="cd-stage" id="stage"></div><div class="task" id="task"></div></div>`;
+ $('#cq').onclick=()=>{cdStop();CD=null;location.hash='#career';route()};nextKid()}
+function cdhud(){$('#coins').textContent='🪙 '+CD.coins;$('#combo').textContent='🔥 '+CD.combo;$('#left').textContent=CD.phase==='mine'||CD.phase==='mineq'?'🙋 You':`🎬 ${Math.min(CD.ki+1,CD.kids.length)}/${CD.kids.length}`}
+const cdAn=j=>`${an(j[0])} ${j[0]}`;
+function drawStage(k,dressed,props){const L=CD.level;
+ $('#stage').innerHTML=`<div class="cd-lights">💡 💡 💡 💡</div><div class="cd-row"><div class="cd-kid${dressed?' on':''}"><span class="cd-face">${dressed?k.j[3]:k.e}</span><b>${k.n}</b>${dressed?`<small>${esc(cdAn(k.j))}</small>`:''}</div>
+ <div class="cd-bub">${L<2||dressed?`“I like ${esc(k.j[2])}!”`:'🔊 …'}</div></div>
+ ${props?`<div class="cd-props">${props.map((j,i)=>`<button class="cd-prop${j[5]?' x':''}" data-i="${i}"><span>${j[4]}</span></button>`).join('')}</div>`:''}
+ <div class="cd-done">${CD.done.map(x=>`<span>${x.j[3]}<small>${x.n}</small></span>`).join('')}</div>`}
+function nextKid(){cdStop();if(CD.ki>=CD.kids.length)return myTurn12();const k=CD.kids[CD.ki];k.tries=0;CD.phase='dress';cdhud();
+ const props=shuffle([k.j,...shuffle(CD.jobs.filter(j=>j!==k.j)).slice(0,CD.level>=3?5:3)]);k.props=props;drawStage(k,0,props);
+ const say=`Hi, I'm ${k.n}. I like ${k.j[2]}!`;
+ $('#task').innerHTML=`<span class="item">${k.e}</span><div class="txt">${CD.level<2?`“${esc(say)}”`:'Listen to ' + k.n + '!'}<br><small>Tap the right prop to dress ${k.n} for the dream job.</small></div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(say);speak(say);
+ $('#stage').querySelectorAll('.cd-prop').forEach(b=>b.onclick=()=>{if(CD.phase!=='dress'||b.classList.contains('wrong'))return;const j=props[+b.dataset.i];
+  if(j!==k.j){k.tries++;CD.combo=0;beep(false);b.classList.add('wrong');if(window.GOJU)GOJU.miss(`“I like ${k.j[2]}” — dressed as ${cdAn(j)}`);$('#tip').textContent=`A ${j[0]}? Does a ${j[0]} like ${k.j[2]}? Listen again!`;cdhud();return}
+  beep(true);CD.phase='q';drawStage(k,1,null);const s=`${cap(k.p)} wants to be ${cdAn(k.j)}!`;$('#tip').innerHTML=`✨ ${esc(s)}`;const C0=CD;speakThen(s,()=>{if(CD===C0)askWhy(k)},1200)})}
+function askWhy(k){CD.phase='q';const P=k.p,good=`Why does ${P} want to be ${cdAn(k.j)}?`;
+ const opts=shuffle([good,`Why do ${P} want to be ${cdAn(k.j)}?`,`Why does ${P} wants to be ${cdAn(k.j)}?`,`Why ${P} want to be ${cdAn(k.j)}?`]);
+ $('#task').innerHTML=`<span class="item">🎤</span><div class="txt">Interview time! You're the TV host. <b>Ask</b> about ${k.n}:</div><div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;
+ $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(CD.phase!=='q'||b.classList.contains('wrong'))return;
+  if(b.dataset.a!==good){k.tries++;CD.combo=0;beep(false);b.classList.add('wrong');$('#tip').textContent=`For he / she: “Why does ${P} want…?”`;cdhud();return}
+  b.classList.add('good');beep(true);CD.phase='a';speak(good,()=>setTimeout(()=>{if(CD&&CD.phase==='a')ansWhy(k,good)},200))})}
+function ansWhy(k,qt){const L=CD.level,P=k.p,ans=`Because ${P} likes ${k.j[2]}.`,other=pick(CD.jobs.filter(j=>j!==k.j));k.ans=ans;
+ const opts=shuffle([ans,`Because ${P} like ${k.j[2]}.`,`Because ${P} likes ${k.j[1]}.`,`Because ${P} likes ${other[2]}.`]);
+ let body;if(L<3)body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{k.toks=shuffle(ans.split(' ').map(t=>({t})));k.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${k.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${k.j[3]}</span><div class="txt">🎤 ${esc(qt)}<br><small>Answer for ${k.n}:</small></div>${body}<div class="tip" id="tip"></div>`;
+ const fin=(ok,b,got)=>{if(CD.phase!=='a')return;if(!ok){k.tries++;CD.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} — “${got}” → “${ans}”`);$('#tip').textContent=`Because ${P} likes + -ing. What did ${k.n} say?`;cdhud();return}
+  if(b)b.classList.add('good');beep(true);CD.phase='ok';CD.total++;if(k.tries===0){CD.first++;CD.combo++}else CD.combo=0;const gain=(k.tries===0?15+Math.min(CD.combo-1,5)*2:5)+(k.j[5]?5:0);CD.coins+=gain;CD.done.push(k);cdhud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b> 👏`;applauseLite();const C0=CD;speakThen(ans,()=>{if(CD!==C0)return;CD.ki++;nextKid()},1500)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=k.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(k.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',k.put.includes(+b.dataset.k)));$('#chk').disabled=k.put.length!==k.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{k.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!k.put.includes(x)){k.put.push(x);draw()}});
+  $('#clr').onclick=()=>{k.put=[];draw()};$('#chk').onclick=()=>{const g=k.put.map(x=>k.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){k.put=[];draw()}};draw()}}
+const applauseLite=()=>{for(let i=0;i<6;i++)setTimeout(()=>tnClick(300+Math.random()*900),i*70)};
+function myTurn12(){CD.phase='mine';cdhud();confetti();
+ $('#stage').innerHTML=`<div class="cd-lights">💡 💡 💡 💡</div><div class="cd-row"><div class="cd-kid"><span class="cd-face">🙋</span><b>You</b></div><div class="cd-bub">What do <b>you</b> want to be?</div></div>
+ <div class="cd-props">${CD.jobs.map((j,i)=>`<button class="cd-prop big${j[5]?' x':''}" data-i="${i}"><span>${j[3]}</span><small>${esc(j[0])}</small></button>`).join('')}</div><div class="cd-done">${CD.done.map(x=>`<span>${x.j[3]}<small>${x.n}</small></span>`).join('')}</div>`;
+ $('#task').innerHTML=`<span class="item">📺</span><div class="txt">Now <b>you</b> are on TV! Tap the job you want to be.</div>`;speak('Now you are on TV! What do you want to be?');
+ $('#stage').querySelectorAll('.cd-prop').forEach(b=>b.onclick=()=>{if(CD.phase!=='mine')return;CD.phase='mineq';const j=CD.jobs[+b.dataset.i],qt=`Why do you want to be ${cdAn(j)}?`,ans=`Because I like ${j[2]}.`;CD.mine=j;
+  const opts=shuffle([ans,`Because I likes ${j[2]}.`,`Because I like ${j[1]}.`,`Because I like to ${j[2]}.`]);let tries=0;
+  $('#stage').querySelector('.cd-face').innerHTML=j[3];
+  $('#task').innerHTML=`<span class="item">🎤</span><div class="txt">${esc(qt)}</div><div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;speak(qt);
+  $('#task').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(CD.lock||o.classList.contains('wrong'))return;if(o.dataset.a!==ans){tries++;beep(false);o.classList.add('wrong');$('#tip').textContent='Because I like + -ing.';return}
+   CD.lock=1;o.classList.add('good');beep(true);applauseLite();CD.qN++;if(!tries)CD.qOk++;CD.coins+=15;cdhud();$('#tip').innerHTML=`✅ ${esc(ans)} You'll be a great ${esc(j[0])}! 🌟`;const C0=CD;speakThen(ans,()=>{if(CD===C0)careerEnd()},1500)})})}
+function careerEnd(){cdStop();CD.phase='end';const p=(CD.first+CD.qOk)/(CD.total+CD.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=CD.level;
+ logR('u12-career',s,CD.first+CD.qOk,CD.total+CD.qN,lv);if(s>(ST['u12-career']||0))ST['u12-career']=s;const nb=CD.coins>(ST['career-best']||0);if(nb)ST['career-best']=CD.coins;
+ const up=s>=2&&lv>=(ST['career-level']||1)&&lv<3;if(up)ST['career-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Career Day Studio · Level ${lv}</div><div class="big">${CD.done.map(k=>k.j[3]).join('')}${CD.mine?CD.mine[3]:''}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Star TV host! 🌟':s===2?'Great show!':'Keep practising — you can do it!'}</h2>
+ <p>Perfect interviews: <b>${CD.first}/${CD.total}</b> · Your answer: <b>${CD.qOk?'✅':'—'}</b><br>Coins: <b>🪙 ${CD.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 12</button></div></div></div>`;
+ $('#nl').onclick=()=>careerStart(up?lv+1:lv);$('#bk').onclick=()=>{CD=null;location.hash='#unit-12'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1932,12 +2022,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='memory')return memoryIntro();
  if(h==='gifts')return giftsIntro();
  if(h==='telescope')return telescopeIntro();
+ if(h==='career')return careerIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;sfStop();SF=null;cmStop();CM=null;gsStop();GS=null;scStop();SC=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;sfStop();SF=null;cmStop();CM=null;gsStop();GS=null;scStop();SC=null;cdStop();CD=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});Object.defineProperty(window,'__CM',{get:()=>CM});Object.defineProperty(window,'__GS',{get:()=>GS});Object.defineProperty(window,'__SC',{get:()=>SC});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});Object.defineProperty(window,'__CM',{get:()=>CM});Object.defineProperty(window,'__GS',{get:()=>GS});Object.defineProperty(window,'__SC',{get:()=>SC});Object.defineProperty(window,'__CD',{get:()=>CD});
 }
 </script>
 </body>
