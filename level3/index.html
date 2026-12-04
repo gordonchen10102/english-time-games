@@ -409,6 +409,21 @@ h3{font-size:24px;margin:26px 0 4px}
 .pp-box{width:70px;height:60px;border-radius:12px;background:#c8a27a;border:3px solid #9c7650;display:grid;place-items:center;font-size:40px}
 @media (max-width:560px){.pp-pet span{font-size:42px}.pp-room{height:300px}}
 .pp-shop,.pp-bub,.pp-kid,.phx{color:#1d2433}
+/* ---- Lunch Train ---- */
+.lt-scene{margin-top:10px;border-radius:24px;overflow:hidden;box-shadow:0 5px 0 var(--line);background:linear-gradient(#fff3e6,#ffe1c7);color:#1d2433}
+.lt-top{display:flex;align-items:center;gap:10px;padding:12px;flex-wrap:wrap}
+.lt-kid{display:grid;justify-items:center;font-size:52px;line-height:1;background:#fff;border-radius:18px;padding:6px 12px;box-shadow:0 4px 0 #0002}.lt-kid small{font-size:13px;font-weight:800}
+.lt-bub{flex:1;min-width:180px;min-height:48px;background:#fff;border-radius:18px;padding:8px 14px;font-weight:800;font-size:19px;box-shadow:0 4px 0 #0002}
+.lt-tray{font-size:40px;background:#fff;border-radius:50%;width:84px;height:84px;display:grid;place-items:center;box-shadow:0 4px 0 #0002;letter-spacing:-8px}
+.lt-rail{position:relative;height:130px;background:linear-gradient(transparent 82%,#8d6e63 82% 86%,#bcaaa4 86% 92%,#8d6e63 92%);overflow:hidden}
+.lt-train{position:absolute;bottom:14%;left:100%;display:flex;align-items:flex-end;gap:6px;animation:ltmove linear infinite}
+@keyframes ltmove{from{left:100%}to{left:-760px}}
+.lt-eng{font-size:64px;line-height:1}
+.lt-car{display:grid;justify-items:center;width:84px;height:84px;border-radius:12px 12px 6px 6px;background:#ff70a6;border:3px solid #fff;box-shadow:0 4px 0 #0003;cursor:pointer;padding:2px;color:#1d2433;align-content:center}
+.lt-car:nth-child(3n){background:#70d6ff}.lt-car:nth-child(3n+1){background:#ffd670}
+.lt-car span{font-size:38px;line-height:1}.lt-car small{font-weight:800;font-size:11px;background:#fffd;border-radius:6px;padding:0 4px}.lt-car.x{outline:3px solid #b48ef0}
+.lt-car.got span{animation:hop .5s forwards}@keyframes hop{to{transform:translateY(-90px) scale(.4);opacity:0}}
+.lt-train:has(.lt-car:hover){animation-play-state:paused}
 
 </style>
 </head>
@@ -701,7 +716,7 @@ function petStart(level){psStop();const pets=[...U[1].words.map(w=>[w[0],w[1]]),
  <div class="task" id="task"></div></div>`;
  $('#pq').onclick=()=>{psStop();PS=null;location.hash='#petshop';route()};nextRound()}
 function pshud(){$('#coins').textContent='🪙 '+PS.coins;$('#combo').textContent='🔥 '+PS.combo;$('#left').textContent=`🧒 ${Math.min(PS.ri+1,PS.rounds.length)}/${PS.rounds.length}`}
-function drawRoom(r){const room=$('#room');const set=[...new Set([r.a,r.b,...shuffle(PS.room)])].slice(0,PS.level>=3?8:6);
+function drawRoom(r){const room=$('#room');const set=shuffle([r.a,r.b,...shuffle(PS.pets.filter(p=>p!==r.a&&p!==r.b)).slice(0,PS.level>=3?6:4)]);
  room.innerHTML=set.map((p,i)=>`<button class="pp-pet${p[2]?' x':''}" data-i="${i}" style="left:${8+Math.random()*78}%;top:${10+Math.random()*62}%"><span>${p[1]}</span>${PS.level<3?`<small>${esc(p[0])}</small>`:''}</button>`).join('');
  r.set=set;room.querySelectorAll('.pp-pet').forEach(b=>b.onclick=()=>catchPet(b,set[+b.dataset.i]));
  clearInterval(PS.mv);const move=()=>room.querySelectorAll('.pp-pet:not(.got)').forEach(e=>{e.style.transitionDuration=PS.speed+'ms';e.style.left=(6+Math.random()*80)+'%';e.style.top=(8+Math.random()*64)+'%';e.classList.toggle('flip',Math.random()<.5)});
@@ -744,6 +759,74 @@ function petEnd(){psStop();PS.phase='end';const p=PS.first/PS.total,s=p>=.9?3:p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 1</button></div></div></div>`;
  $('#nl').onclick=()=>petStart(up?lv+1:lv);$('#bk').onclick=()=>{PS=null;location.hash='#unit-1'}}
+
+/* ---------- Unit 2 feature game: Lunch Train ---------- */
+const LTX=[['rice','🍚',1],['noodles','🍜',1],['soup','🍲',1],['bread','🍞',1]];
+const LTK=[{n:'Leo',e:'👦',p:'he'},{n:'Mia',e:'👧',p:'she'},{n:'Ben',e:'🧒',p:'he'},{n:'Amy',e:'👩',p:'she'},{n:'Grandpa',e:'👴',p:'he'},{n:'Grandma',e:'👵',p:'she'}];
+FEAT[2]={hash:'lunchtrain',key:'u2-train',ic:'🚂',name:'Lunch Train',d:'Ask “Do you want eggs?”, listen to the answer, and grab the right food from the lunch train!',xt:'Add-on foods',xs:()=>LTX.map(v=>[v[0],v[1]])};
+let LT=null;
+const ltStop=()=>{if(LT){clearTimeout(LT.tm);LT.tm=null}};
+function trainIntro(){const lv=ST['train-level']||1,best=ST['train-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-2" aria-label="Back to Unit 2" style="display:grid;place-items:center">←</a><b>Unit 2 · Food</b></div>
+ <div class="uhead" style="--c:#ff9770"><h2>🚂 Lunch Train</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">Choo-choo! The lunch train is here! 🚂<br>1️⃣ Ask your friend: “<b>Do you</b> want eggs?”<br>2️⃣ Listen: “Yes, I do.” or “No, I don't. I want pasta.”<br>3️⃣ Tap the right food on the train to put it on the tray!<br>4️⃣ Tell the cook: “<b>Does she</b> want eggs? No, she <b>doesn't</b>. She <b>wants</b> pasta.”</div>
+ <div class="tip">${lv<2?'Level 2: a faster train, and your friends only talk — listen!':'Level 3: the fastest train, and you build the sentences!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['train-addons']!==false}"><span class="sw2"></span><span>Add-on foods <span class="xw">(rice, noodles, soup, bread)</span><br><small class="note">Purple foods are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">All aboard · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['train-addons']=v;save()};
+ $('#go').onclick=()=>trainStart(lv);if($('#l1'))$('#l1').onclick=()=>trainStart(1)}
+function trainStart(level){ltStop();const foods=[...U[2].words.map(w=>[w[0],w[1]]),...(ST['train-addons']!==false?LTX:[])],n=level>=2?6:5;
+ const rounds=shuffle(LTK).slice(0,n).map(k=>{const [x,y]=shuffle(foods).slice(0,2);return{k,x,y,yes:Math.random()<.5}});
+ LT={level,foods,rounds,ri:0,coins:0,combo:0,first:0,total:0,phase:'ask',trays:[],dur:level>=3?9000:level>=2?12000:16000};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="lq" aria-label="Quit">✕</button><span class="pill">🚂 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="lt-scene"><div class="lt-top"><span class="lt-kid" id="kid"></span><div class="lt-bub" id="bub"></div><div class="lt-tray" id="tray">🍽️</div></div><div class="lt-rail" id="rail"></div></div>
+ <div class="task" id="task"></div></div>`;
+ $('#lq').onclick=()=>{ltStop();LT=null;location.hash='#lunchtrain';route()};nextLunch()}
+function lthud(){$('#coins').textContent='🪙 '+LT.coins;$('#combo').textContent='🔥 '+LT.combo;$('#left').textContent=`🧒 ${Math.min(LT.ri+1,LT.rounds.length)}/${LT.rounds.length}`}
+function runTrain(r){const cars=shuffle([r.x,r.y,...shuffle(LT.foods.filter(f=>f!==r.x&&f!==r.y)).slice(0,LT.level>=3?5:4)]);r.cars=cars;
+ $('#rail').innerHTML=`<div class="lt-train" style="animation-duration:${LT.dur}ms"><span class="lt-eng">🚂</span>${cars.map((f,i)=>`<button class="lt-car${f[2]?' x':''}" data-i="${i}"><span>${f[1]}</span>${LT.level<3?`<small>${esc(f[0])}</small>`:''}</button>`).join('')}</div>`;
+ $('#rail').querySelectorAll('.lt-car').forEach(b=>b.onclick=()=>grab(b,cars[+b.dataset.i]))}
+function nextLunch(){ltStop();if(LT.ri>=LT.rounds.length)return trainEnd();const r=LT.rounds[LT.ri],k=r.k;r.tries=0;LT.phase='ask';lthud();
+ $('#kid').innerHTML=`${k.e}<small>${k.n}</small>`;$('#bub').innerHTML='';$('#tray').innerHTML='🍽️';runTrain(r);
+ const good=`Do you want ${r.x[0]}?`,opts=shuffle([good,`Does you want ${r.x[0]}?`,`Are you want ${r.x[0]}?`].concat(LT.level>=2?[`You want ${r.x[0]} do?`]:[]));
+ $('#task').innerHTML=`<span class="item">🧑‍🍳</span><div class="txt">The cook says: “Ask ${k.n} about the <b>${esc(r.x[0])}</b>!” <span class="cp-ic">${r.x[1]}</span></div><div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;
+ $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(LT.phase!=='ask'||b.classList.contains('wrong'))return;
+  if(b.dataset.a!==good){r.tries++;LT.combo=0;beep(false);b.classList.add('wrong');$('#tip').textContent='Ask “Do you want…?”';lthud();return}
+  b.classList.add('good');beep(true);LT.phase='listen';const ans=r.yes?'Yes, I do.':`No, I don't. I want ${r.y[0]}.`;r.say=ans;
+  $('#bub').innerHTML=`🙋 ${esc(good)}`;speak(good,()=>setTimeout(()=>{if(!LT||LT.rounds[LT.ri]!==r)return;
+   $('#bub').innerHTML=`${k.e} ${LT.level<2?`“${esc(ans)}”${r.yes?` ${r.x[1]}✅`:` ${r.x[1]}❌ ${r.y[1]}✅`}`:'🔊 …'}`;speak(ans);LT.phase='grab';
+   $('#task').innerHTML=`<span class="item">🚂</span><div class="txt">${LT.level<2?'':'Listen! '}Tap the food ${k.n} wants on the lunch train!</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
+   $('#ts').onclick=()=>speak(ans)},250))})}
+function grab(el,f){if(!LT||LT.phase!=='grab')return;const r=LT.rounds[LT.ri],want=r.yes?r.x:r.y;
+ if(f!==want){r.tries++;LT.combo=0;beep(false);el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),500);
+  if(window.GOJU)GOJU.miss(`“${r.say}” — took ${f[0]}`);$('#tip').textContent=r.yes?`${r.k.n} said “Yes, I do.” — so take the ${r.x[0]}!`:`${r.k.n} doesn't want ${r.x[0]}! Listen again.`;lthud();return}
+ LT.phase='report';beep(true);el.classList.add('got');$('#tray').innerHTML=`🍽️${f[1]}`;r.got=f;const L0=LT;LT.tm=setTimeout(()=>{if(LT===L0)report(r)},600)}
+function report(r){const k=r.k,P=cap(k.p),L=LT.level,qt=`Does ${k.p} want ${r.x[0]}?`;
+ const ans=r.yes?`Yes, ${k.p} does.`:`No, ${k.p} doesn't. ${P} wants ${r.y[0]}.`;r.ans=ans;
+ const opts=r.yes?[ans,`Yes, ${k.p} do.`,`No, ${k.p} doesn't.`,`Yes, ${k.p} is.`]:[ans,`No, ${k.p} don't. ${P} wants ${r.y[0]}.`,`No, ${k.p} doesn't. ${P} want ${r.y[0]}.`,`Yes, ${k.p} does.`];
+ const sh=shuffle(L<2?opts.slice(0,3):opts);
+ let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{r.toks=shuffle(ans.split(' ').map(t=>({t})));r.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${r.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">🧑‍🍳</span><div class="txt">The cook asks: <b>${esc(qt)}</b> <span class="cp-ic">${r.x[1]}</span></div>${body}<div class="tip" id="tip"></div>`;speak(qt);
+ const fin=(ok,b,got)=>{if(LT.phase!=='report')return;if(!ok){r.tries++;LT.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} — “${got}” → “${ans}”`);
+   $('#tip').textContent=`${P} → does / doesn't · ${P} wants…`;lthud();return}
+  if(b)b.classList.add('good');beep(true);LT.phase='done';LT.total++;if(r.tries===0){LT.first++;LT.combo++}else LT.combo=0;const gain=(r.tries===0?12+Math.min(LT.combo-1,5)*2:5)+(r.got[2]?5:0);LT.coins+=gain;LT.trays.push(r);lthud();
+  $('#kid').innerHTML=`${k.e}<small>😋</small>`;$('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;const L0=LT;speakThen(ans,()=>{if(LT!==L0)return;LT.ri++;nextLunch()},1300)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=r.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(r.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',r.put.includes(+b.dataset.k)));$('#chk').disabled=r.put.length!==r.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{r.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!r.put.includes(x)){r.put.push(x);draw()}});
+  $('#clr').onclick=()=>{r.put=[];draw()};$('#chk').onclick=()=>{const g=r.put.map(x=>r.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){r.put=[];draw()}};draw()}}
+function trainEnd(){ltStop();LT.phase='end';const p=LT.first/LT.total,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=LT.level;
+ logR('u2-train',s,LT.first,LT.total,lv);if(s>(ST['u2-train']||0))ST['u2-train']=s;const nb=LT.coins>(ST['train-best']||0);if(nb)ST['train-best']=LT.coins;
+ const up=s>=2&&lv>=(ST['train-level']||1)&&lv<3;if(up)ST['train-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Lunch Train · Level ${lv}</div><div class="big">${LT.trays.map(r=>r.k.e+r.got[1]).join(' ')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Super lunch helper! 🚂':s===2?'Yummy lunches!':'Keep practising — you can do it!'}</h2>
+ <p>Perfect lunches (question + food + answer): <b>${LT.first}/${LT.total}</b><br>Coins: <b>🪙 ${LT.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 2</button></div></div></div>`;
+ $('#nl').onclick=()=>trainStart(up?lv+1:lv);$('#bk').onclick=()=>{LT=null;location.hash='#unit-2'}}
 
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
@@ -805,12 +888,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
  if(h==='petshop')return petIntro();
+ if(h==='lunchtrain')return trainIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
