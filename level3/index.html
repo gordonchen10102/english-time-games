@@ -452,6 +452,14 @@ h3{font-size:24px;margin:26px 0 4px}
 @keyframes rago{to{left:78%}}
 .ra-garage{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-top:10px;background:#f1f1f1;border-radius:18px;padding:10px;box-shadow:inset 0 -6px 0 #ddd}
 .ra-v{display:grid;justify-items:center;background:#fff;border:3px solid #ffd670;border-radius:14px;padding:6px;cursor:pointer;color:#1d2433}.ra-v span{font-size:38px;line-height:1.1}.ra-v small{font-weight:800;font-size:12px}.ra-v.x{background:#f1e6ff;border-color:#b48ef0}.ra-v.good{border-color:var(--ok);background:#dcf7e3}
+/* ---- Teddy Clinic ---- */
+.tc-room{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px;border-radius:24px;padding:14px;box-shadow:0 5px 0 var(--line);background:linear-gradient(#e0fbfc,#fff);color:#1d2433}
+.tc-pat{display:grid;justify-items:center;gap:4px;max-width:260px}.tc-face{font-size:70px;line-height:1}.tc-pat b{font:800 18px "Baloo 2",sans-serif}
+.tc-bub{background:#fff;border-radius:18px;padding:8px 14px;font-weight:800;font-size:19px;box-shadow:0 4px 0 #0002;text-align:center}
+.tc-body{position:relative;width:min(280px,80vw);aspect-ratio:2/3}
+.tc-body svg{width:100%;height:100%}
+.tc-spot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px dashed #ff70a6;background:#ffffff88;cursor:pointer;padding:0;font-size:22px;line-height:1}
+.tc-spot:hover{background:#ffd6e8}.tc-spot.band{border:none;background:none;font-size:30px}
 
 </style>
 </head>
@@ -989,6 +997,69 @@ function rideEnd(){raStop();RA.phase='end';const p=RA.first/RA.total,s=p>=.9?3:p
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 4</button></div></div></div>`;
  $('#nl').onclick=()=>rideStart(up?lv+1:lv);$('#bk').onclick=()=>{RA=null;location.hash='#unit-4'}}
 
+/* ---------- Unit 5 feature game: Teddy Clinic ---------- */
+// hotspot positions (% of the body picture) for each part, two sides
+const TCP={eye:[[43,13],[57,13]],ear:[[32,15],[68,15]],arm:[[24,40],[76,40]],hand:[[16,57],[84,57]],finger:[[12,64],[88,64]],leg:[[41,66],[59,66]],knee:[[40.5,82],[59.5,82]],foot:[[38,95],[62,95]]};
+const TCK=[{n:'Leo',e:'👦',poss:'His'},{n:'Mia',e:'👧',poss:'Her'},{n:'Ben',e:'🧒',poss:'His'},{n:'Amy',e:'👩',poss:'Her'},{n:'the twins',e:'👯',poss:'Their',pl:1},{n:'you',e:'🙋',poss:'My',me:1}];
+FEAT[5]={hash:'clinic',key:'u5-clinic',ic:'🩹',name:'Teddy Clinic',d:'Patients tell you what hurts. Put a bandage on the right body part — one or both — then tell the doctor!',xt:'Add-on body words',xs:()=>[['head','🙂'],['nose','👃'],['mouth','👄'],['tooth / teeth','🦷'],['shoulder','🤷']]};
+let TC=null;
+const tcStop=()=>{if(TC){clearTimeout(TC.tm);TC.tm=null}};
+function clinicIntro(){const lv=ST['clinic-level']||1,best=ST['clinic-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-5" aria-label="Back to Unit 5" style="display:grid;place-items:center">←</a><b>Unit 5 · Body Parts</b></div>
+ <div class="uhead" style="--c:#e9ff70"><h2>🩹 Teddy Clinic</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">You're the nurse! 🧑‍⚕️<br>1️⃣ A patient says: “My <b>foot</b> hurts!” (one) or “My <b>feet</b> hurt!” (both)<br>2️⃣ Put a bandage 🩹 on the right place — one bandage for <b>foot</b>, two for <b>feet</b>!<br>3️⃣ Tell the doctor: “<b>His</b> feet hurt.” · “<b>Her</b> hand hurts.” · “<b>Their</b> knees hurt.”</div>
+ <div class="tip">${lv<2?'Level 2: patients only talk — listen for foot or feet! And “My … hurts” is you.':'Level 3: you build the sentences word by word!'}</div></div>
+ <div class="row"><button class="btn" id="go">Open the clinic · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#go').onclick=()=>clinicStart(lv);if($('#l1'))$('#l1').onclick=()=>clinicStart(1)}
+function clinicStart(level){tcStop();const n=level>=2?6:5,pp=level>=2?TCK:TCK.filter(k=>!k.me);
+ const rounds=shuffle(U[5].parts).slice(0,n).map((p,i)=>({p,k:pp[(i+rnd(pp.length))%pp.length],pl:i%2===1}));
+ TC={level,rounds,ri:0,coins:0,combo:0,first:0,total:0,phase:'tap'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="tq" aria-label="Quit">✕</button><span class="pill">🩹 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="tc-room"><div class="tc-pat" id="pat"></div><div class="tc-body" id="body"><svg viewBox="0 0 200 300" aria-hidden="true"><g fill="#ffd6a5" stroke="#e0a878" stroke-width="3"><circle cx="100" cy="42" r="30"/><circle cx="66" cy="45" r="8"/><circle cx="134" cy="45" r="8"/><rect x="70" y="76" width="60" height="96" rx="18"/><path d="M72 90 L44 150" stroke-width="18" stroke-linecap="round" stroke="#ffd6a5"/><path d="M128 90 L156 150" stroke-width="18" stroke-linecap="round" stroke="#ffd6a5"/><circle cx="34" cy="172" r="11"/><circle cx="166" cy="172" r="11"/><path d="M85 168 L80 272" stroke-width="20" stroke-linecap="round" stroke="#ffd6a5"/><path d="M115 168 L120 272" stroke-width="20" stroke-linecap="round" stroke="#ffd6a5"/><ellipse cx="74" cy="284" rx="16" ry="9"/><ellipse cx="126" cy="284" rx="16" ry="9"/></g><circle cx="88" cy="38" r="4" fill="#333"/><circle cx="112" cy="38" r="4" fill="#333"/><path d="M88 54 Q100 62 112 54" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/></svg><div id="spots"></div></div></div>
+ <div class="task" id="task"></div></div>`;
+ $('#tq').onclick=()=>{tcStop();TC=null;location.hash='#clinic';route()};nextPatient()}
+function tchud(){$('#coins').textContent='🪙 '+TC.coins;$('#combo').textContent='🔥 '+TC.combo;$('#left').textContent=`🧸 ${Math.min(TC.ri+1,TC.rounds.length)}/${TC.rounds.length}`}
+function drawSpots(r){const L=TC.level;$('#spots').innerHTML=Object.entries(TCP).flatMap(([part,ps])=>ps.map((xy,s)=>`<button class="tc-spot${r.done&&r.done.includes(part+s)?' band':''}" data-p="${part}" data-s="${s}" style="left:${xy[0]}%;top:${xy[1]}%" aria-label="${part}">${r.done&&r.done.includes(part+s)?'🩹':''}</button>`)).join('');
+ $('#spots').querySelectorAll('.tc-spot').forEach(b=>b.onclick=()=>tapSpot(b.dataset.p,+b.dataset.s,b))}
+function nextPatient(){tcStop();if(TC.ri>=TC.rounds.length)return clinicEnd();const r=TC.rounds[TC.ri],k=r.k;if(k.pl)r.pl=true;r.tries=0;r.done=[];TC.phase='tap';tchud();
+ const noun=r.pl?r.p[1]:r.p[0],say=`My ${noun} ${r.pl?'hurt':'hurts'}!`;r.say=say;r.need=r.pl?2:1;
+ $('#pat').innerHTML=`<span class="tc-face">${k.e}</span><b>${k.me?'You':cap(k.n)}</b><div class="tc-bub">${TC.level<2?`“${esc(k.pl?`Our ${noun} hurt!`:say)}”`:'🔊 …'}</div>`;
+ if(k.pl)r.say=`Our ${noun} hurt!`;drawSpots(r);
+ $('#task').innerHTML=`<span class="item">🩹</span><div class="txt">${TC.level<2?'Read and listen':'Listen'}! Put ${r.pl?'<b>two</b> bandages':'<b>one</b> bandage'} on the right place.${TC.level>=2?'':` <span class="cp-ic">${r.p[2]}</span>`}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(r.say);speak(r.say)}
+function tapSpot(part,s,b){if(!TC||TC.phase!=='tap')return;const r=TC.rounds[TC.ri];if(r.done.includes(part+s))return;
+ if(part!==r.p[0]){r.tries++;TC.combo=0;beep(false);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);if(window.GOJU)GOJU.miss(`“${r.say}” — bandaged the ${part}`);
+  $('#tip').textContent=`That's the ${part}. Listen again!`;tchud();return}
+ beep(true);r.done.push(part+s);drawSpots(r);
+ if(r.done.length<r.need){$('#tip').textContent=`${cap(r.p[1])} — both of them! One more bandage.`;return}
+ TC.phase='say';const T0=TC;TC.tm=setTimeout(()=>{if(TC===T0)tellDoc(r)},500)}
+function tellDoc(r){const k=r.k,L=TC.level,noun=r.pl?r.p[1]:r.p[0],v=r.pl?'hurt':'hurts',ans=`${k.poss} ${noun} ${v}.`;r.ans=ans;
+ const wP={His:'He',Her:'She',Their:'They',My:'I'}[k.poss],other={His:'Her',Her:'His',Their:'His',My:'Your'}[k.poss];
+ const opts=[ans,`${k.poss} ${noun} ${r.pl?'hurts':'hurt'}.`,`${wP} ${noun} ${v}.`,`${k.poss} ${r.pl?r.p[0]:r.p[1]} ${r.pl?'hurts':'hurt'}.`];const sh=shuffle(L<2?opts.slice(0,3):opts);
+ const qt=k.me?`What's wrong with you?`:`What's wrong with ${k.n}?`;
+ let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{r.toks=shuffle(ans.split(' ').map(t=>({t})));r.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${r.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">🧑‍⚕️</span><div class="txt">The doctor asks: <b>${esc(qt)}</b> <span class="cp-ic">${r.p[2]}${r.pl?r.p[2]:''}</span></div>${body}<div class="tip" id="tip"></div>`;speak(qt);
+ const fin=(ok,b,got)=>{if(TC.phase!=='say')return;if(!ok){r.tries++;TC.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} — “${got}” → “${ans}”`);
+   $('#tip').textContent=`${k.poss} … · one ${r.p[0]} hurts · two ${r.p[1]} hurt`;tchud();return}
+  if(b)b.classList.add('good');beep(true);TC.phase='done';TC.total++;if(r.tries===0){TC.first++;TC.combo++}else TC.combo=0;const gain=r.tries===0?12+Math.min(TC.combo-1,5)*2:5;TC.coins+=gain;tchud();
+  $('#pat .tc-face').textContent=k.e;$('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b> Get well soon! 💖`;const T0=TC;speakThen(ans,()=>{if(TC!==T0)return;TC.ri++;nextPatient()},1300)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=r.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(r.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',r.put.includes(+b.dataset.k)));$('#chk').disabled=r.put.length!==r.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{r.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!r.put.includes(x)){r.put.push(x);draw()}});
+  $('#clr').onclick=()=>{r.put=[];draw()};$('#chk').onclick=()=>{const g=r.put.map(x=>r.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){r.put=[];draw()}};draw()}}
+function clinicEnd(){tcStop();TC.phase='end';const p=TC.first/TC.total,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=TC.level;
+ logR('u5-clinic',s,TC.first,TC.total,lv);if(s>(ST['u5-clinic']||0))ST['u5-clinic']=s;const nb=TC.coins>(ST['clinic-best']||0);if(nb)ST['clinic-best']=TC.coins;
+ const up=s>=2&&lv>=(ST['clinic-level']||1)&&lv<3;if(up)ST['clinic-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Teddy Clinic · Level ${lv}</div><div class="big">🩹🧸💖</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Super nurse! 🧑‍⚕️':s===2?'Great care!':'Keep practising — you can do it!'}</h2>
+ <p>Patients helped right the first time: <b>${TC.first}/${TC.total}</b><br>Coins: <b>🪙 ${TC.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 5</button></div></div></div>`;
+ $('#nl').onclick=()=>clinicStart(up?lv+1:lv);$('#bk').onclick=()=>{TC=null;location.hash='#unit-5'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1052,12 +1123,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='lunchtrain')return trainIntro();
  if(h==='dayhouse')return dayIntro();
  if(h==='ridealong')return rideIntro();
+ if(h==='clinic')return clinicIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
