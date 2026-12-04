@@ -534,6 +534,21 @@ h3{font-size:24px;margin:26px 0 4px}
 .ss-z{display:grid;gap:4px;min-height:90px;border-radius:18px;border:3px dashed;padding:10px;cursor:pointer;align-content:start;background:#fff}
 .ss-z b{font:800 22px "Baloo 2",sans-serif}.ss-z span{font-size:30px}.ss-z.y{border-color:var(--ok);background:#effbf2}.ss-z.n{border-color:var(--bad);background:#fff1f1}
 @media (max-width:560px){.ss-tree{font-size:64px}.ss-kid{font-size:40px;left:34%}.ss-wl{font-size:24px}.ss-wl small{font-size:10px}.ss-card{min-width:90px}}
+/* ---- Ocean Race ---- */
+.or-sea{position:relative;margin-top:10px;border-radius:24px;overflow:hidden;padding:14px 12px;box-shadow:0 5px 0 var(--line);background:linear-gradient(#48cae4,#0077b6);min-height:220px}
+.or-finish{position:absolute;right:10px;top:6px;bottom:6px;width:28px;display:grid;place-items:center;font-size:26px;background:repeating-linear-gradient(#fff 0 12px,#1d2433 12px 24px);border-radius:6px;opacity:.9}
+.or-lane{position:relative;height:72px;margin:6px 46px 6px 0;border-bottom:3px dashed #ffffff66}
+.or-lane small{position:absolute;left:4px;bottom:-2px;color:#fff;font-weight:800;font-size:13px}
+.or-an{position:absolute;left:0;top:2px;font-size:52px;line-height:1}.or-an.x{filter:drop-shadow(0 0 6px #d0b3ff)}.or-an.run{left:calc(100% - 56px)}
+.or-win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:18px;padding:8px 18px;font:800 24px "Baloo 2",sans-serif;box-shadow:0 6px 0 #0003;animation:popin .4s}
+@keyframes popin{from{transform:translate(-50%,-50%) scale(.3)}}
+.or-line{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:12px}
+.or-slot{height:70px;border-radius:14px;border:3px dashed #ffffffaa;display:grid;place-items:center;font-size:40px}.or-slot.on{background:#ffffff33;border-style:solid}
+.or-line::before{content:'BIG ➜ small';position:absolute;left:14px;top:-2px;color:#fff;font-weight:800;font-size:12px}
+.or-pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.or-card{display:grid;justify-items:center;align-content:end;min-width:92px;min-height:96px;background:#fff;border:3px solid #ade8f4;border-radius:16px;padding:6px;cursor:pointer}
+.or-card small{font-weight:800}.or-card span{line-height:1}.or-card.x{background:#f1e6ff;border-color:#b48ef0}.or-card.used{opacity:.3}
+@media (max-width:560px){.or-an{font-size:40px}.or-slot{height:54px;font-size:30px}.or-card{min-width:70px}}
 
 </style>
 </head>
@@ -1416,6 +1431,88 @@ function seasonsEnd(){ssStop();SS.phase='end';const p=(SS.first+SS.qOk)/(SS.tota
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 6</button></div></div></div>`;
  $('#nl').onclick=()=>seasonsStart(up?lv+1:lv);$('#bk').onclick=()=>{SS=null;location.hash='#unit-6'}}
 
+/* ---------- Unit 7 feature game: Ocean Race ---------- */
+const ORX=[['seal','🦭',3.5,3.5,1],['jellyfish','🪼',2.5,0.5,1]];
+const ORA=()=>[...U[7].words.map(w=>[w[0],w[1],U[7].size[w[0]],U[7].speed[w[0]]]),...(ST['ocean-addons']!==false?ORX:[])];
+const CMPW={bigger:['biger','more big','biggest'],smaller:['smallest','more small','smaler'],faster:['fastest','more fast','fastter'],slower:['slowest','more slow','slowwer']};
+FEAT[7]={hash:'ocean',key:'u7-ocean',ic:'🏁',name:'Ocean Race',d:'Guess who is faster, watch the sea animals race, then line them up from biggest to smallest!',xt:'Add-on sea animals',xs:()=>ORX.map(v=>[v[0],v[1]])};
+let OR=null;
+const orStop=()=>{if(OR){clearTimeout(OR.tm);OR.tm=null}};
+function oceanIntro(){const lv=ST['ocean-level']||1,best=ST['ocean-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-7" aria-label="Back to Unit 7" style="display:grid;place-items:center">←</a><b>Unit 7 · Sea Animals</b></div>
+ <div class="uhead" style="--c:#277da1"><h2>🏁 Ocean Race</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">1️⃣ <b>Race day!</b> Before each race, choose the true sentence: “The dolphin is <b>faster than</b> the crab.” Then watch them race! 🏁<br>2️⃣ <b>Size line-up:</b> put the animals in order from biggest to smallest.<br>3️⃣ Compare them: “The whale is <b>bigger than</b> the shark.”</div>
+ <div class="tip">${lv<2?'Level 2: “slower” and “smaller” sentences too, and longer line-ups!':'Level 3: three animals in a race, and you build the sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['ocean-addons']!==false}"><span class="sw2"></span><span>Add-on sea animals <span class="xw">(seal, jellyfish)</span><br><small class="note">Purple animals are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start the race · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['ocean-addons']=v;save()};
+ $('#go').onclick=()=>oceanStart(lv);if($('#l1'))$('#l1').onclick=()=>oceanStart(1)}
+function oceanStart(level){orStop();const an_=ORA();
+ const races=[];for(let i=0;i<(level>=2?5:4);i++){const g=shuffle(an_).slice(0,level>=3?3:2);races.push({g,slow:level>=2&&Math.random()<.45})}
+ OR={level,an_,races,ri:0,coins:0,combo:0,first:0,total:0,qOk:0,qN:0,phase:'bet'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="oq" aria-label="Quit">✕</button><span class="pill">🏁 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="or-sea" id="sea"></div><div class="task" id="task"></div></div>`;
+ $('#oq').onclick=()=>{orStop();OR=null;location.hash='#ocean';route()};nextRace()}
+function orhud(){$('#coins').textContent='🪙 '+OR.coins;$('#combo').textContent='🔥 '+OR.combo;$('#left').textContent=OR.phase==='bet'||OR.phase==='race'?`🏁 ${Math.min(OR.ri+1,OR.races.length)}/${OR.races.length}`:`📏 ${OR.qi!=null?Math.min(OR.qi+1,OR.qs.length)+'/'+OR.qs.length:''}`}
+const cmpSent=(a,b,w)=>`The ${a[0]} is ${w} than the ${b[0]}.`;
+function nextRace(){orStop();if(OR.ri>=OR.races.length)return lineUp();const r=OR.races[OR.ri];OR.phase='bet';r.tries=0;orhud();
+ $('#sea').innerHTML=`<div class="or-finish">🏁</div>${r.g.map((a,i)=>`<div class="or-lane"><span class="or-an${a[4]?' x':''}" id="ra${i}">${a[1]}</span><small>${esc(a[0])}</small></div>`).join('')}`;
+ const s=[...r.g].sort((x,y)=>y[3]-x[3]),[A,B]=r.slow?[s.at(-1),s[0]]:[s[0],s.at(-1)],w=r.slow?'slower':'faster',opp=r.slow?'faster':'slower';
+ r.ans=cmpSent(A,B,w);const opts=shuffle([r.ans,cmpSent(B,A,w),cmpSent(A,B,CMPW[w][1]),cmpSent(A,B,CMPW[w][0])]);
+ let body;if(OR.level<3)body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{r.toks=shuffle(r.ans.split(' ').map(t=>({t})));r.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${r.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Ready, set, go!</button></div>`}
+ $('#task').innerHTML=`<span class="item">🤔</span><div class="txt">Who is ${w}? Choose the true sentence, then watch the race!${OR.level>=3?`<br><small>Use: ${A[1]} ${B[1]} · ${w} · than</small>`:''}</div>${body}<div class="tip" id="tip"></div>`;
+ const go=(ok,b,got)=>{if(OR.phase!=='bet')return;OR.phase='race';if(b)b.classList.add(ok?'good':'wrong');r.ok=ok;
+  if(!ok&&window.GOJU)GOJU.miss(`Race ${r.g.map(a=>a[0]).join(' vs ')} — chose “${got}” → “${r.ans}”`);
+  $('#task').querySelectorAll('.opt').forEach(x=>{if(x.dataset.a===r.ans)x.classList.add('good')});runRace(r)};
+ if(OR.level<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>go(b.dataset.a===r.ans,b,b.dataset.a));
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=r.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(r.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',r.put.includes(+b.dataset.k)));$('#chk').disabled=r.put.length!==r.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{r.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!r.put.includes(k)){r.put.push(k);draw()}});
+  $('#clr').onclick=()=>{r.put=[];draw()};$('#chk').onclick=()=>{const g=r.put.map(k=>r.toks[k].t).join(' ');go(g===r.ans,null,g)};draw()}}
+function runRace(r){$('#tip').innerHTML='3… 2… 1… <b>Go!</b> 🏁';tnClick(880);
+ const dur=a=>Math.round(5200/(a[3]+1.2));r.g.forEach((a,i)=>{const e=$('#ra'+i);e.style.transition=`left ${dur(a)}ms cubic-bezier(.3,.1,.7,1)`;requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('run')))});
+ const longest=Math.max(...r.g.map(dur)),O0=OR;
+ OR.tm=setTimeout(()=>{if(OR!==O0)return;OR.total++;if(r.ok){OR.first++;OR.combo++}else OR.combo=0;const gain=r.ok?12+Math.min(OR.combo-1,5)*2+r.g.filter(a=>a[4]).length*5:0;OR.coins+=gain;beep(r.ok);orhud();
+  const win=[...r.g].sort((x,y)=>y[3]-x[3])[0];$('#sea').insertAdjacentHTML('beforeend',`<div class="or-win">🏆 ${win[1]} ${esc(win[0])} wins!</div>`);
+  $('#tip').innerHTML=`${r.ok?`✅ Right! <b>+${gain} 🪙</b>`:'❌ Not quite.'} ${esc(r.ans)} <button class="btn" id="nx" style="margin-left:8px">Next race →</button>`;speak(r.ans);
+  $('#nx').onclick=()=>{OR.ri++;nextRace()}},longest+400)}
+function lineUp(){orStop();OR.phase='line';const n=OR.level>=2?5:4,g=shuffle(OR.an_).slice(0,n);OR.lg=g;OR.order=[];OR.ltries=0;orhud();
+ const mx=Math.max(...g.map(a=>a[2]));
+ $('#sea').innerHTML=`<div class="or-line" id="line">${g.map(()=>'<span class="or-slot"></span>').join('')}</div><div class="or-pool">${g.map((a,i)=>`<button class="or-card${a[4]?' x':''}" data-i="${i}"><span style="font-size:${22+Math.round(a[2]/mx*40)}px">${a[1]}</span><small>${esc(a[0])}</small></button>`).join('')}</div>`;
+ $('#task').innerHTML=`<span class="item">📏</span><div class="txt">Size line-up! Tap the animals from the <b>biggest</b> to the <b>smallest</b>.</div><div class="tip" id="tip"></div>`;
+ speak('Line them up from the biggest to the smallest!');
+ $('#sea').querySelectorAll('.or-card').forEach(b=>b.onclick=()=>{if(OR.phase!=='line'||b.disabled)return;const a=g[+b.dataset.i],left=g.filter(x=>!OR.order.includes(x)),big=left.sort((x,y)=>y[2]-x[2])[0];
+  if(a!==big){OR.ltries++;beep(false);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);$('#tip').textContent=`Is the ${a[0]} bigger than the ${big[0]}? Look again!`;if(window.GOJU)GOJU.miss(`Size line-up — picked ${a[0]} before ${big[0]}`);return}
+  OR.order.push(a);b.disabled=true;b.classList.add('used');beep(true);const sl=$('#line').children[OR.order.length-1];sl.innerHTML=a[1];sl.classList.add('on');
+  if(OR.order.length===g.length){OR.total++;if(OR.ltries===0){OR.first++;OR.combo++}else OR.combo=0;const gain=OR.ltries===0?20:8;OR.coins+=gain;orhud();
+   $('#tip').innerHTML=`✅ Biggest → smallest! <b>+${gain} 🪙</b>`;speak('Great line-up!');const O0=OR;OR.tm=setTimeout(()=>{if(OR===O0)sizeQs()},1500)}})}
+function sizeQs(){OR.phase='size';const g=OR.order,qs=[];for(let k=0;k<(OR.level>=2?4:3);k++){let [a,b]=shuffle(g).slice(0,2);const w=a[2]>b[2]?'bigger':'smaller';qs.push({a,b,w})}OR.qs=qs;OR.qi=0;askSize()}
+function askSize(){const q=OR.qs[OR.qi],ans=cmpSent(q.a,q.b,q.w);q.ans=ans;q.tries=0;orhud();
+ const opp=q.w==='bigger'?'smaller':'bigger',L=OR.level;
+ let body;if(L<3){const opts=shuffle([q.w,opp,...CMPW[q.w].slice(0,2)]);body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
+ else{q.toks=shuffle(ans.split(' ').map(t=>({t})));q.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${q.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${q.a[1]}</span><div class="txt">${L<3?`The ${esc(q.a[0])} is <span class="blank">?</span> than the ${esc(q.b[0])}.`:`Compare the ${esc(q.a[0])} ${q.a[1]} with the ${esc(q.b[0])} ${q.b[1]}. Is it bigger or smaller?`}</div>${body}<div class="tip" id="tip">Look at your line-up! ⬆️</div>`;
+ const fin=(ok,b,got)=>{if(OR.phase!=='size')return;if(!ok){q.tries++;OR.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`The ${q.a[0]} is ___ than the ${q.b[0]} — “${got}” → “${q.w}”`);$('#tip').textContent=`Look at the line-up: which one comes first?`;orhud();return}
+  if(b)b.classList.add('good');beep(true);OR.phase='sized';OR.qN++;if(q.tries===0){OR.qOk++;OR.combo++}else OR.combo=0;OR.coins+=15;orhud();$('#tip').innerHTML=`✅ ${esc(ans)} <b>+15 🪙</b>`;const O0=OR;
+  speakThen(ans,()=>{if(OR!==O0)return;OR.qi++;if(OR.qi>=OR.qs.length)oceanEnd();else{OR.phase='size';askSize()}},1400)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===q.w,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=q.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(q.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',q.put.includes(+b.dataset.k)));$('#chk').disabled=q.put.length!==q.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{q.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!q.put.includes(k)){q.put.push(k);draw()}});
+  $('#clr').onclick=()=>{q.put=[];draw()};$('#chk').onclick=()=>{const g=q.put.map(k=>q.toks[k].t).join(' ');fin(g===ans,null,g);if(g!==ans){q.put=[];draw()}};draw()}}
+function oceanEnd(){orStop();OR.phase='end';const p=(OR.first+OR.qOk)/(OR.total+OR.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=OR.level;
+ logR('u7-ocean',s,OR.first+OR.qOk,OR.total+OR.qN,lv);if(s>(ST['u7-ocean']||0))ST['u7-ocean']=s;const nb=OR.coins>(ST['ocean-best']||0);if(nb)ST['ocean-best']=OR.coins;
+ const up=s>=2&&lv>=(ST['ocean-level']||1)&&lv<3;if(up)ST['ocean-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Ocean Race · Level ${lv}</div><div class="big">🐬🏁🐋</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Ocean champion! 🌊':s===2?'Great racing!':'Keep practising — you can do it!'}</h2>
+ <p>Races and line-up right the first time: <b>${OR.first}/${OR.total}</b> · Size sentences: <b>${OR.qOk}/${OR.qN}</b><br>Coins: <b>🪙 ${OR.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 7</button></div></div></div>`;
+ $('#nl').onclick=()=>oceanStart(up?lv+1:lv);$('#bk').onclick=()=>{OR=null;location.hash='#unit-7'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1481,12 +1578,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='errands')return errandsIntro();
  if(h==='truck')return truckIntro();
  if(h==='seasons')return seasonsIntro();
+ if(h==='ocean')return oceanIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});
 }
 </script>
 </body>
