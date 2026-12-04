@@ -487,6 +487,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .fs-pot small{font-weight:800;font-size:13px}.fs-pot.x{border-color:#c8a8f0}.fs-pot.x small{color:#7b2cbf}
 .fs-pot.on{border-color:#1d2433;transform:translateY(-4px);box-shadow:0 4px 0 #0003}
 @media(max-width:560px){.fs-f{width:32px;height:52px}.fs-shelf,.fs-counter{gap:10px}.fs-me{display:none}}
+/* U7 Mystery Zoom */
+.mz-store{position:relative;max-width:640px;margin:10px auto;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 var(--line);background:linear-gradient(#f8edeb 0 50%,#e0c3a0 50%);min-height:300px;color:#1d2433}
+.mz-far{height:130px;display:flex;justify-content:center;align-items:center;border-bottom:8px solid #a47148}
+.mz-far .mz-cam{transform:scale(.62)}
+.mz-near{height:170px;display:flex;justify-content:center;align-items:center}
+.mz-me{position:absolute;left:14px;bottom:6px;font-size:50px}
+.mz-cam{position:relative;width:170px;height:150px;border-radius:14px;border:8px solid #333;background:#fff;overflow:hidden;box-shadow:0 6px 0 #0003}
+.mz-z{position:absolute;inset:0;display:grid;place-items:center;transform:scale(5.5) translate(6%,4%);filter:blur(5px)}
+.mz-z span{font-size:56px;line-height:1;white-space:nowrap}
+.mz-z.go{animation:mzOut linear forwards}@keyframes mzOut{to{transform:none;filter:none}}
+.mz-rec{position:absolute;left:6px;top:4px;color:#e63946;font:800 11px monospace;font-style:normal;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
 
 </style>
 </head>
@@ -1032,6 +1044,33 @@ function paintSpot(i){const S=FS;if(!S||S.phase!=='paint')return;if(!S.pick){$('
   sayQ(S,{ans,opts:[ans,...shuffle(wrongD).slice(0,2),fl?`${q.d} ${c} ${q.pl?'flower':'flowers'}.`:`${q.d} ${pick(S.cols.filter(x=>x!==c))}.`],label:`I painted the ${q.near?'near':'far'} flower${q.pl?'s':''} ✨ Tell the customer about ${q.pl?'them':'it'}:`,em:q.near?'👉':'👉➖➖',ctx:`${q.id} ${c}`,
    tip:`${q.near?'near':'far'} + ${q.pl?'more than one':'one'} → ${q.d}`,done:()=>{S.ri++;nextFlower()}})},800)}
 
+/* ---------- Unit 7 feature game: Mystery Zoom ---------- */
+const MZX=[['hats','🧢',1],['gloves','🧤',1]];
+FEAT[7]={hash:'zoom',key:'u7-zoom',ic:'🔍',name:'Mystery Zoom',d:'The store camera is zoomed in too close! Ask “What are these?” or “What are those?” and guess the clothes before the picture zooms out!',xt:'Add-on clothes',xs:()=>MZX.map(v=>[v[0],v[1]])};
+let MZ=null;
+const mzStop=()=>{if(MZ){clearTimeout(MZ.tm);MZ.tm=null}};
+const mzO={k:'zoom',ic:'🔍',name:'Mystery Zoom',go:'Start zooming',xt:'Add-on clothes',xs:'hats, gloves',
+ how:'Welcome to the department store! 🏬 The camera is zoomed in too close…<br>1️⃣ Near you? Ask “What are <b>these</b>?” · Far away? Ask “What are <b>those</b>?”<br>2️⃣ The picture slowly zooms out. Guess early: “<b>They\'re</b> shoes.” = more 🪙!',
+ l2:'Level 2: the picture zooms out faster — and more choices!',l3:'Level 3: you build the question, then guess fast!',
+ big:'🔍👕',w3:'Super spotter! 🕵️',w2:'Sharp eyes!',start:l=>zoomStart(l)};
+function zoomIntro(){featIntro(7,mzO)}
+function zoomStart(level){mzStop();const its=[...U[7].words.map(w=>[w[0],w[1],0]),...(addOn('zoom')?MZX:[])],n=level<2?6:7;
+ const S={level,its,n,ri:0,seq:Array.from({length:n},(_,i)=>({c:null,near:Math.random()<.5})),coins:0,combo:0,ok:0,total:0,phase:'ask'};
+ let pool=[];S.seq.forEach(r=>{if(!pool.length)pool=shuffle(its);r.c=pool.pop()});S.alive=()=>MZ===S;MZ=S;
+ app.innerHTML=`<div class="town">${featHud(S,'🔍',()=>`🛍️ ${Math.min(S.ri+1,S.n)}/${S.n}`)}
+ <div class="mz-store"><div class="mz-far" id="far"></div><div class="mz-near" id="near"></div><span class="mz-me">🙋</span></div><div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{mzStop();MZ=null;location.hash='#zoom';route()};nextZoom()}
+function nextZoom(){const S=MZ;mzStop();if(S.ri>=S.n)return featEnd(7,S,mzO);const r=S.seq[S.ri],d=r.near?'these':'those';S.hud();
+ const box=`<div class="mz-cam"><div class="mz-z" id="zz"><span>${r.c[1]}${r.c[1]}</span></div><i class="mz-rec">● REC</i></div>`;
+ $('#far').innerHTML=r.near?'':box;$('#near').innerHTML=r.near?box:'';
+ const q=`What are ${d}?`;
+ sayQ(S,{ans:q,opts:[q,`What are ${r.near?'those':'these'}?`,`What is ${r.near?'this':'that'}?`,`What ${d}?`],label:`The mystery clothes are <b>${r.near?'near you 👉':'far away 👉➖➖'}</b>. Ask!`,em:r.near?'👉':'🔭',ctx:`ask (${r.near?'near':'far'})`,tip:r.near?'Near + more than one → these':'Far + more than one → those',coins:8,done:()=>guess(r)})}
+function guess(r){const S=MZ,ans=`They're ${r.c[0]}.`,dur=S.level<2?10:7,others=shuffle(S.its.filter(x=>x!==r.c));
+ const z=$('#zz');z.style.animationDuration=dur+'s';z.classList.add('go');const t0=Date.now();
+ sayQ(S,{ans,opts:[ans,...others.slice(0,2).map(x=>`They're ${x[0]}.`),`It's ${r.c[0]}.`],mc:true,label:'Look closely… what are they? Guess fast!',em:'🔍',ctx:r.c[0],tip:'Look again — the picture is getting bigger!',coins:10+(r.c[2]?5:0),
+  done:first=>{const sec=(Date.now()-t0)/1000,bonus=first?Math.max(0,Math.round((dur-sec)*2)):0;z.style.animationDuration='.4s';if(bonus){S.coins+=bonus;S.hud();$('#tip').innerHTML+=` · ⚡ speed bonus +${bonus} 🪙`}
+   S.tm=setTimeout(()=>{if(S.alive()){S.ri++;nextZoom()}},900)}})}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1091,13 +1130,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro(); if(h==='zoom')return zoomIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null;mzStop();MZ=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS});Object.defineProperty(window,'__MZ',{get:()=>MZ}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
