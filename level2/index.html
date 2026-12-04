@@ -471,6 +471,22 @@ h3{font-size:24px;margin:26px 0 4px}
 .ap-g.wrong{background:#e63946;opacity:.6}.ap-g.good{background:#2a9d8f}
 .ap-plane{font-size:54px;animation:apF 1.5s ease-in-out infinite alternate}@keyframes apF{to{transform:translate(30px,-10px)}}
 @media(max-width:560px){.ap-clk{width:140px;height:140px}.ap-g b{font-size:30px}}
+/* U6 Flower Shop Painter */
+.fs-shop{max-width:640px;margin:10px auto;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 var(--line);background:linear-gradient(#fde2e4 0 45%,#fff1e6 45%);color:#1d2433}
+.fs-shelf,.fs-counter{position:relative;display:flex;justify-content:center;gap:24px;align-items:flex-end;padding:22px 10px 10px}
+.fs-shelf{border-bottom:10px solid #bc6c25}.fs-shelf .fs-spot{transform:scale(.7);transform-origin:bottom}
+.fs-counter{background:#e9c46a;border-top:8px solid #bc6c25;padding-top:10px}
+.fs-lab{position:absolute;left:10px;top:4px;font-weight:800;font-size:13px;background:#fff;border-radius:8px;padding:0 6px}
+.fs-spot{display:flex;align-items:flex-end;background:#fff8;border:3px dashed #0002;border-radius:14px;padding:4px 8px;cursor:pointer;min-width:70px;justify-content:center}
+.fs-spot.hi{border:3px solid #ffb703;box-shadow:0 0 0 5px #ffb70366}
+.fs-f{width:44px;height:70px}
+.fs-me{font-size:44px;position:absolute;right:10px;bottom:6px}
+.fs-pots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:680px;margin:0 auto 10px}
+.fs-pot{display:grid;justify-items:center;background:#fff;border:3px solid #e2e8f0;border-radius:12px;padding:6px 8px;cursor:pointer;color:#1d2433}
+.fs-pot i{width:34px;height:26px;border-radius:0 0 10px 10px;background:var(--p);border:2px solid #0003}
+.fs-pot small{font-weight:800;font-size:13px}.fs-pot.x{border-color:#c8a8f0}.fs-pot.x small{color:#7b2cbf}
+.fs-pot.on{border-color:#1d2433;transform:translateY(-4px);box-shadow:0 4px 0 #0003}
+@media(max-width:560px){.fs-f{width:32px;height:52px}.fs-shelf,.fs-counter{gap:10px}.fs-me{display:none}}
 
 </style>
 </head>
@@ -975,6 +991,47 @@ function gates(){const S=AP;S.phase='gate';S.tries=0;const gs=shuffle([S.gate,..
    $('#stage').innerHTML=`<div class="ap-plane">🛫</div><div class="ap-set">${apClock(h,m[0],false)}</div>`;
    sayQ(S,{ans,opts:[ans,`It's ${hw[h-1]} ${o[1]}.`,`It's ${hw[h%12]} ${m[1]}.`,`It ${hw[h-1]} ${m[1]}.`],label:'You\'re on the plane! The pilot asks: “What time is it?”',em:'👨‍✈️',ctx:clockT(h,m[0]),tip:'🔴 short hand = hour · 🔵 long hand = minutes',done:()=>{S.ri++;nextFlight()}})},600)})}
 
+/* ---------- Unit 6 feature game: Flower Shop Painter ---------- */
+const FSC={red:'#e63946',yellow:'#ffd23f',blue:'#3a86ff',green:'#52b788',orange:'#fb8500',brown:'#8d5524',white:'#ffffff',black:'#222222',pink:'#ff8fab',purple:'#9b5de5'};
+const FSX=[['pink','🩷'],['purple','🟣']];
+const FSP=[{id:'this',near:1,pl:0,d:'This is',d2:"This is"},{id:'these',near:1,pl:1,d:'These are'},{id:'that',near:0,pl:0,d:"That's"},{id:'those',near:0,pl:1,d:'Those are'}];
+FEAT[6]={hash:'flowers',key:'u6-flowers',ic:'🌷',name:'Flower Shop Painter',d:'Customers point at flowers near and far. Paint the right ones the right color, then tell the customer about them!',xt:'Add-on colors',xs:()=>FSX};
+let FS=null;
+const fsStop=()=>{if(FS){clearTimeout(FS.tm);FS.tm=null}};
+const fsO={k:'flowers',ic:'🌷',name:'Flower Shop Painter',go:'Open the shop',xt:'Add-on colors',xs:'pink, purple',
+ how:'You work in a flower shop! 💐<br>👉 <b>this / these</b> = near (on the counter) · 👉➖➖ <b>that / those</b> = far (on the shelf)<br>1️⃣ Listen: “<b>Those are</b> blue flowers.” Pick the blue paint, then tap those flowers!<br>2️⃣ Then tell the customer: “<b>This is</b> a red flower.”',
+ l2:'Level 2: you only hear the customer — listen carefully!',l3:'Level 3: you build the sentences!',
+ big:'💐🎨',w3:'Master florist! 💐',w2:'Beautiful flowers!',start:l=>flowerStart(l)};
+function flowerIntro(){featIntro(6,fsO)}
+const fsFlower=c=>`<svg viewBox="0 0 40 64" class="fs-f" aria-hidden="true"><path d="M20 30 V62" stroke="#2d6a4f" stroke-width="4"/><path d="M20 48 q10 -8 14 -2 q-6 6 -14 2" fill="#52b788"/><g fill="${c?FSC[c]:'#f1f1f1'}" stroke="${c==='white'||!c?'#bbb':'#0002'}" stroke-width="1.5">${[0,72,144,216,288].map(a=>`<circle cx="${20+9*Math.sin(a*Math.PI/180)}" cy="${18-9*Math.cos(a*Math.PI/180)}" r="7.5"/>`).join('')}</g><circle cx="20" cy="18" r="5" fill="${c==='yellow'?'#fb8500':'#ffd23f'}"/></svg>`;
+function flowerStart(level){fsStop();const cols=[...U[6].words.map(w=>w[0]),...(addOn('flowers')?FSX.map(x=>x[0]):[])],n=level<2?5:6;
+ const S={level,cols,n,ri:0,col:FSP.map(()=>null),pick:null,coins:0,combo:0,ok:0,total:0,phase:'paint'};S.alive=()=>FS===S;FS=S;
+ app.innerHTML=`<div class="town">${featHud(S,'🌷',()=>`💐 ${Math.min(S.ri+1,S.n)}/${S.n}`)}
+ <div class="fs-shop"><div class="fs-shelf"><span class="fs-lab">far 👉➖➖</span><button class="fs-spot" data-s="2"></button><button class="fs-spot" data-s="3"></button></div>
+ <div class="fs-counter"><span class="fs-lab">near 👉</span><button class="fs-spot near" data-s="0"></button><button class="fs-spot near" data-s="1"></button><span class="fs-me">🧑‍🌾</span></div></div>
+ <div class="fs-pots" id="pots">${cols.map(c=>`<button class="fs-pot${FSX.some(x=>x[0]===c)?' x':''}" data-c="${c}" style="--p:${FSC[c]}"><i></i><small>${c}</small></button>`).join('')}</div>
+ <div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{fsStop();FS=null;location.hash='#flowers';route()};
+ $('#pots').querySelectorAll('.fs-pot').forEach(b=>b.onclick=()=>{if(S.phase!=='paint')return;S.pick=b.dataset.c;$('#pots').querySelectorAll('.fs-pot').forEach(x=>x.classList.toggle('on',x===b));tnClick(600);speak(S.pick)});
+ app.querySelectorAll('.fs-spot').forEach(b=>b.onclick=()=>paintSpot(+b.dataset.s));fsDraw();nextFlower()}
+function fsDraw(hi){FS.col.forEach((c,i)=>{const p=FSP[i],e=$(`.fs-spot[data-s="${i}"]`);e.innerHTML=(p.pl?fsFlower(c)+fsFlower(c)+fsFlower(c):fsFlower(c));e.classList.toggle('hi',hi===i)})}
+const fsSent=(p,c,fl)=>fl?`${p.d} ${p.pl?'':an(c)+' '}${c} ${p.pl?'flowers':'flower'}.`:`${p.d} ${c}.`;
+function nextFlower(){const S=FS;fsStop();if(S.ri>=S.n)return featEnd(6,S,fsO);S.phase='paint';S.tries=0;S.pick=null;S.col=FSP.map(()=>null);fsDraw();
+ $('#pots').querySelectorAll('.fs-pot').forEach(x=>x.classList.remove('on'));S.t=rnd(4);S.c=pick(S.cols);S.fl=Math.random()<.6;S.hud();
+ const say=fsSent(FSP[S.t],S.c,S.fl);S.say=say;
+ $('#task').innerHTML=`<span class="item">🧕</span><div class="txt">Customer: ${S.level<2?`“${esc(say)}” Paint them!`:'Listen! 👂 Pick a paint, then tap the flowers.'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip">near = this / these · far = that / those</div>`;
+ $('#ts').onclick=()=>speak(say);speak(say)}
+function paintSpot(i){const S=FS;if(!S||S.phase!=='paint')return;if(!S.pick){$('#tip').textContent='First pick a paint color! 🎨';return}
+ S.col[i]=S.pick;fsDraw();tnClick(800);const p=FSP[i];
+ if(i!==S.t||S.pick!==S.c){S.tries++;S.combo=0;beep(false);if(window.GOJU)GOJU.miss(`“${S.say}” — painted ${p.id} ${S.pick}`);
+  $('#tip').textContent=i!==S.t?`You tapped “${p.id}” (${p.near?'near':'far'}${p.pl?', more than one':', just one'}). Listen again!`:`Wrong color! Listen again.`;
+  const k=S.ri;setTimeout(()=>{if(FS===S&&S.ri===k&&S.phase==='paint'){S.col[i]=null;fsDraw()}},700);S.hud();return}
+ beep(true);confetti();S.total++;if(!S.tries){S.ok++;S.combo++;S.coins+=10+(FSX.some(x=>x[0]===S.c)?5:0)}else{S.combo=0;S.coins+=4}S.hud();S.phase='painted';
+ S.tm=setTimeout(()=>{if(!S.alive())return;const j=pick([0,1,2,3].filter(x=>x!==S.t)),c=pick(S.cols.filter(x=>x!==S.c)),q=FSP[j],fl=Math.random()<.5;S.col[j]=c;fsDraw(j);
+  const ans=fsSent(q,c,fl),wrongD=FSP.filter(x=>x!==q).map(x=>fsSent(x,c,fl));
+  sayQ(S,{ans,opts:[ans,...shuffle(wrongD).slice(0,2),fl?`${q.d} ${c} ${q.pl?'flower':'flowers'}.`:`${q.d} ${pick(S.cols.filter(x=>x!==c))}.`],label:`I painted the ${q.near?'near':'far'} flower${q.pl?'s':''} ✨ Tell the customer about ${q.pl?'them':'it'}:`,em:q.near?'👉':'👉➖➖',ctx:`${q.id} ${c}`,
+   tip:`${q.near?'near':'far'} + ${q.pl?'more than one':'one'} → ${q.d}`,done:()=>{S.ri++;nextFlower()}})},800)}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1034,13 +1091,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
