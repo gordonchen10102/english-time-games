@@ -404,6 +404,33 @@ h3{font-size:24px;margin:26px 0 4px}
 .ph-b span{font-size:48px;line-height:1}.ph-b b{font:800 24px "Baloo 2",sans-serif}.ph-b.good{border-color:var(--ok);background:light-dark(#dcf7e3,#1b4029)}
 .cp-task .slots,.cp-task .bank,.cp-task .row,.cp-task .ans{flex-basis:100%}
 .cp-k.me.on{background:#ffd23f;color:#3d2a00}
+/* ---- Flashlight Detective ---- */
+.fd-scene{position:relative;height:340px;border-radius:24px;overflow:hidden;margin-top:10px;background:linear-gradient(#22406e,#2f5a8a 34%,#4b7d3a 34%,#3b6a2d);box-shadow:0 5px 0 var(--line);touch-action:none;--x:50%;--y:50%;--rad:100px;cursor:crosshair}
+.fd-moon{position:absolute;top:10px;right:18px;font-size:36px}
+.fd-tent{position:absolute;font-size:58px}.fd-tent.a{left:3%;top:74px}.fd-tent.b{right:22%;top:68px;font-size:46px}
+.fd-tree{position:absolute;font-size:54px}.fd-tree.a{left:24%;top:46px}.fd-tree.b{right:4%;top:60px}.fd-tree.c{left:46%;top:38px;font-size:40px}
+.fd-fire{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:58px;animation:fl 1s ease-in-out infinite alternate;z-index:3;filter:drop-shadow(0 0 16px #ff9f1c)}
+@keyframes fl{to{transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}}
+.fd-clue{position:absolute;transform:rotate(var(--r));display:grid;place-items:center;width:62px;height:62px;border-radius:16px;background:#fff8e7;border:3px solid #e6d2a1;box-shadow:0 4px 0 #0003;cursor:pointer;padding:0}
+.fd-clue .ce{font-size:36px;line-height:1}.fd-clue .tag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);color:#fff;border-radius:999px;padding:0 7px;font:800 12px/18px Nunito,sans-serif;border:2px solid #fff;box-shadow:0 2px 0 #0003;white-space:nowrap}
+.fd-clue.x{background:#f1e6ff;border-color:#b48ef0}
+.fd-clue.found,.fd-clue.peek{z-index:6;outline:4px solid #ffd23f;transform:rotate(0) scale(1.15)}
+.fd-clue.glow{z-index:6;animation:glw .9s ease-in-out infinite alternate}@keyframes glw{to{box-shadow:0 0 0 8px #ffd23f,0 0 30px #ffd23f}}
+.fd-dark{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle var(--rad) at var(--x) var(--y),transparent 0,transparent 70%,rgba(4,8,22,.97) 100%);transition:opacity .6s}
+.fd-scene.lit .fd-dark{opacity:0}
+.fd-bub{position:absolute;left:10px;top:10px;z-index:7;pointer-events:none;max-width:min(80%,440px);background:#fff;color:#1d2433;border-radius:18px;padding:8px 14px;font-weight:800;font-size:18px;box-shadow:0 4px 0 #0003;opacity:0;transition:opacity .2s}.fd-bub.on{opacity:1}
+.fd-tagbig{display:inline-block;color:#fff;border:3px solid #fff;box-shadow:0 2px 0 #0002;border-radius:999px;padding:0 12px;font-weight:800}
+@media (max-width:560px){.fd-clue{width:46px;height:46px;border-radius:12px}.fd-clue .ce{font-size:26px}.fd-scene{height:360px}}
+.stop.rev .dot .fe{width:34px;height:34px}
+/* ---- Level 4 look: Treasure Island ---- */
+:root{--sky:light-dark(#4cc9f0,#0b2545);--sky2:light-dark(#b8f0ff,#13315c);--bg:light-dark(#fff3d6,#1d1810);--line:light-dark(#efdcae,#3b3121);--grass:light-dark(#7ccf6a,#1f4a33)}
+.hero{background:linear-gradient(var(--sky),var(--sky2))}
+.isl-deco span{position:absolute;z-index:1;line-height:1}.isl-deco .i1{right:7%;bottom:30px;font-size:64px}.isl-deco .i2{left:58%;bottom:40px;font-size:40px;animation:sail 6s ease-in-out infinite alternate}.isl-deco .i3{left:30%;bottom:24px;font-size:30px;animation:jump 3s ease-in-out infinite}.isl-deco .i4{right:5%;top:16px;font-size:44px}
+@keyframes sail{to{transform:translateX(-60px) rotate(-3deg)}}@keyframes jump{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-16px) rotate(-20deg)}}
+.trail::before{border-left:10px dashed light-dark(#c08a4b,#6b4d2c)}
+.stop .dot{border:5px solid #fff;box-shadow:0 7px 0 rgba(120,80,20,.3),inset 0 -6px 0 rgba(0,0,0,.12)}
+.stop.rev .dot{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd166,#e09f3e);color:#5a3200}
+.stop .lab{box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
 
 </style>
 </head>
@@ -608,12 +635,12 @@ const app=$('#app');
 const ORDER=[1,2,3,'r1',4,5,6,'r2',7,8,9,'r3',10,11,12,'r4'];
 function home(){
  const tot=ORDER.reduce((s,k)=>s+(typeof k==='number'?uStars(k):(ST['r'+k.slice(1)]||0)),0),max=U.reduce((s,u,i)=>s+(u?uMax(i):0),0)+REV.length*3;
- app.innerHTML=`<header class="hero">${whoBar()}<h1>English Time 4 Quest</h1><p>Play each unit, then beat the review gate.</p>
+ app.innerHTML=`<header class="hero">${whoBar()}<h1>English Time 4 Quest</h1><p>Sail from island to island, then open each treasure gate!</p>
  <div class="meter"><span>★</span><div class="bar"><i style="width:${tot/max*100}%"></i></div><span>${tot}/${max}</span></div>
- <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><circle cx="880" cy="30" r="26" fill="#ffc93c"/><path d="M0 80 Q160 20 330 70 T650 60 T1000 50 V120 H0Z" fill="var(--grass)"/><path d="M0 100 Q250 60 520 95 T1000 85 V120 H0Z" fill="var(--grass2)"/></svg></header>
+ <span class="isl-deco" aria-hidden="true"><span class="i1">🏝️</span><span class="i2">⛵</span><span class="i3">🐬</span><span class="i4">☀️</span></span><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62 Q60 48 120 62 T240 62 T360 62 T480 62 T600 62 T720 62 T840 62 T960 62 T1080 62 V120 H0Z" fill="#48cae4"/><path d="M0 80 Q70 66 140 80 T280 80 T420 80 T560 80 T700 80 T840 80 T980 80 T1120 80 V120 H0Z" fill="#90e0ef"/><path d="M0 100 Q250 84 520 98 T1000 94 V120 H0Z" fill="var(--bg)"/></svg></header>
  <section class="trail">${ORDER.map((k,i)=>{const o=Math.round(Math.sin(i*1.1)*70)+'px';
   if(typeof k==='number'){const u=U[k];return`<a class="stop l" style="--o:${o};--c:${u.c}" href="#unit-${k}"><span class="dot">${k}</span><span class="lab">${esc(u.t)}<small>${esc(u.g)}</small><span class="stars">${starsTxt(uStars(k),uMax(k))}</span></span></a>`}
-  const r=REV[+k.slice(1)-1];return`<a class="stop l rev" style="--o:${o}" href="#review-${r.id}"><span class="dot">🏰<br>R${r.id}</span><span class="lab">${r.name}<small>15 questions · 5 hearts</small><span class="stars">${starsTxt(ST['r'+r.id]||0,3)}</span></span></a>`}).join('')}</section>`;
+  const r=REV[+k.slice(1)-1];return`<a class="stop l rev" style="--o:${o}" href="#review-${r.id}"><span class="dot">🗝️<br>R${r.id}</span><span class="lab">${r.name}<small>15 questions · 5 hearts</small><span class="stars">${starsTxt(ST['r'+r.id]||0,3)}</span></span></a>`}).join('')}</section>`;
 }
 function unit(n){const u=U[n];
  app.innerHTML=`<div class="wrap"><div class="top"><a class="back" href="#" aria-label="Back to trail" style="display:grid;place-items:center">←</a><b>Level 4 · Unit ${n}</b></div>
@@ -696,83 +723,97 @@ function results(){const n=G.qs.length,p=G.ok/n,fail=G.hearts===0;let s=fail?0:p
  $('#bk').onclick=()=>{G=null;route()};
 }
 function confetti(){for(let i=0;i<26;i++){const s=document.createElement('span');s.className='cf';s.textContent=pick(['🎉','⭐','🪙','🎊']);s.style.left=rnd(100)+'vw';s.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
-/* ---------- Unit 1 feature game: Campfire Night ---------- */
-const CPX=[['roast marshmallows','roasted marshmallows','🍡',1],['sing songs','sang songs','🎶',1],['paddle a canoe','paddled a canoe','🛶',1],['go hiking','went hiking','🥾',1],['look at the stars','looked at the stars','🌌',1],['build a campfire','built a campfire','🪵',1]];
-const CPK=[{n:'Leo',e:'👦'},{n:'Mia',e:'👧'},{n:'Sam',e:'🧑'},{n:'Amy',e:'👩'}];
-FEAT[1]={hash:'camp',key:'u1-camp',ic:'🔥',name:'Campfire Night',d:'Ask the campers about their day, then tell the leader about yours!',xt:'Add-on camp activities',xs:()=>CPX.map(v=>[v[0],v[2]])};
+/* ---------- Unit 1 feature game: Flashlight Detective ---------- */
+const CPX=[['roast marshmallows','roasted marshmallows','🍡',1],['sing songs','sang songs','🎶',1],['paddle a canoe','paddled a canoe','🛶',1],['go hiking','went hiking','🥾',1],['look at the stars','looked at the stars','🔭',1],['build a campfire','built a campfire','🪵',1]];
+const CPK=[{n:'Leo',e:'👦',h:'He',c:'#3a86ff'},{n:'Mia',e:'👧',h:'She',c:'#e63973'},{n:'Sam',e:'🧑',h:'He',c:'#2a9d8f'},{n:'Amy',e:'👩',h:'She',c:'#f3722c'}];
+const ME={n:'You',e:'🙋',h:'You',c:'#7b2cbf'};
+const tagH=o=>`<span class="tag" style="background:${o.c}">${o.n}</span>`;
+FEAT[1]={hash:'flashlight',key:'u1-flash',ic:'🔦',name:'Flashlight Detective',d:'Something happened at camp! Ask the campers, then search the dark campsite for clues. Who is fibbing?',xt:'Add-on camp activities',xs:()=>CPX.map(v=>[v[0],v[2]])};
 let CP=null;
 const cpStop=()=>{if(CP&&CP.tm){clearTimeout(CP.tm);CP.tm=null}};
 const wrongQ=v=>{const w=v[0].split(' '),p=v[1].split(' ');return`Did you ${[p[0],...w.slice(1)].join(' ')}?`};
-function campIntro(){const lv=ST['camp-level']||1,best=ST['camp-best']||0;
+function campIntro(){const lv=ST['flash-level']||1,best=ST['flash-best']||0;
  app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-1" aria-label="Back to Unit 1" style="display:grid;place-items:center">←</a><b>Unit 1 · Camping</b></div>
- <div class="uhead" style="--c:#2a9d8f"><h2>🔥 Campfire Night</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
- <div class="task"><div class="txt" style="font-size:20px">1️⃣ Ask the campers: tap the right question — “<b>Did you</b> cook breakfast?” — then listen to the answer and stamp ✅ or ❌. If they say “No, I didn't. I played cards.”, tap what they did instead!<br>2️⃣ Your turn: look at your camp photos 📷, then answer the leader: “Yes, I did.” or “No, I didn't. I…”</div>
- <div class="tip">Every right answer roasts a marshmallow 🍡. Right the first time = 🔥 combo. ${lv<2?'Level 2: the campers answer out loud only — listen carefully!':'Level 3: build your answers word by word!'}</div></div>
- <button class="tog" id="xo" aria-pressed="${ST['camp-addons']!==false}"><span class="sw2"></span><span>Add-on activities <span class="xw">(roast marshmallows, sing songs, paddle a canoe…)</span><br><small class="note">Purple activities are bonus words. +5 🪙 each.</small></span></button>
- <div class="row"><button class="btn" id="go">Light the campfire · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
- $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['camp-addons']=v;save()};
+ <div class="uhead" style="--c:#1d3557"><h2>🔦 Flashlight Detective</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">🌙 It's night at camp and the leader needs a detective!<br>1️⃣ Ask a camper the right question: “<b>Did you</b> play cards?”<br>2️⃣ Listen: “No, I didn't. I cooked breakfast.”<br>3️⃣ Move your 🔦 flashlight around the dark camp and find the clue. Whose name tag is on it? Decide: ✅ <b>true</b> or 🤥 <b>fib</b>!<br>4️⃣ In the morning, the leader asks about <b>your</b> day. Did you spot the clues with your “You” tag?</div>
+ <div class="tip">Catch every fibber for a 🏅 badge. ${lv<2?'Level 2: smaller flashlight, and the campers only talk — listen carefully!':'Level 3: tiny flashlight, and you build your answers word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['flash-addons']!==false}"><span class="sw2"></span><span>Add-on activities <span class="xw">(roast marshmallows, sing songs, paddle a canoe…)</span><br><small class="note">Purple clues are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Switch on the flashlight · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['flash-addons']=v;save()};
  $('#go').onclick=()=>campStart(lv);if($('#l1'))$('#l1').onclick=()=>campStart(1)}
-function campStart(level){cpStop();const add=ST['camp-addons']!==false,acts=[...U[1].vp,...(add?CPX:[])];
- const per=level>=2?2:2,campers=shuffle(CPK).slice(0,level>=2?4:3),tasks=[];
- campers.forEach(c=>{const mine=shuffle(acts).slice(0,per);mine.forEach(v=>{const yes=Math.random()<.45,o=pick(acts.filter(x=>x!==v));tasks.push({c,v,yes,o})})});
- CP={level,acts,campers,tasks:shuffle(tasks),k:0,coins:0,combo:0,mallows:0,first:0,total:0,qOk:0,qN:0,phase:'ask',log:[]};
- app.innerHTML=`<div class="town cpn"><div class="hud"><button class="back" id="cq" aria-label="Quit">✕</button><span class="pill">🔥 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="mal">🍡 0</span><span class="pill" id="left"></span></div>
- <div class="cp-scene" id="scene"></div><div class="task cp-task" id="task"></div></div>`;
- $('#cq').onclick=()=>{cpStop();CP=null;location.hash='#camp';route()};
+function campStart(level){cpStop();const add=ST['flash-addons']!==false,acts=shuffle([...U[1].vp,...(add?CPX:[])]);
+ const campers=shuffle(CPK).slice(0,level>=2?4:3),nCase=level>=2?6:5,nMine=Math.min(3,acts.length-nCase);
+ const pool=[...acts],cases=[],clues=[];
+ for(let i=0;i<nCase;i++){const c=campers[i%campers.length],yes=Math.random()<.45,truth=Math.random()<.68;
+  const claim=pool.shift(),asked=yes?claim:pick(acts.filter(a=>a!==claim));
+  const owner=truth?c:pick(campers.filter(x=>x!==c));clues.push({v:claim,o:owner});cases.push({c,v:asked,yes,claim,truth,clue:clues.length-1})}
+ while(cases.filter(c=>!c.truth).length<2){const c=pick(cases.filter(c=>c.truth));c.truth=false;clues[c.clue].o=pick(campers.filter(x=>x!==c.c))}
+ const mine=pool.splice(0,nMine);mine.forEach(v=>clues.push({v,o:ME}));
+ const decoy=pool.splice(0,level>=3?3:2);decoy.forEach(v=>clues.push({v,o:pick(campers)}));
+ // spread the clues over the camp: a jittered grid that keeps away from the campfire
+ const cells=shuffle([...Array(18).keys()].filter(k=>k!==8&&k!==9)).slice(0,clues.length);
+ clues.forEach((cl,i)=>{const k=cells[i],r=Math.floor(k/6),cc=k%6;cl.x=4+cc*16+Math.random()*5;cl.y=10+r*29+Math.random()*8;cl.rot=Math.round(Math.random()*30-15)});
+ CP={level,acts,campers,cases:shuffle(cases),clues,mine,k:0,coins:0,combo:0,first:0,total:0,qOk:0,qN:0,caught:0,phase:'ask',rad:level>=3?62:level>=2?78:100};
+ CP.fibs=CP.cases.filter(c=>!c.truth).length;
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="cq" aria-label="Quit">✕</button><span class="pill">🔦 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="fib">🤥 0/${CP.fibs}</span><span class="pill" id="left"></span></div>
+ <div class="fd-scene" id="scene"><span class="fd-moon">🌙</span><span class="fd-tent a">⛺</span><span class="fd-tent b">⛺</span><span class="fd-tree a">🌲</span><span class="fd-tree b">🌲</span><span class="fd-tree c">🌲</span><span class="fd-fire">🔥</span>
+ ${CP.clues.map((c,i)=>`<button class="fd-clue${c.v[3]?' x':''}" data-i="${i}" style="left:${c.x}%;top:${c.y}%;--r:${c.rot}deg" aria-label="clue"><span class="ce">${c.v[2]}</span>${tagH(c.o)}</button>`).join('')}
+ <div class="fd-dark"></div><div class="fd-bub" id="bub"></div></div>
+ <div class="task cp-task" id="task"></div></div>`;
+ $('#cq').onclick=()=>{cpStop();CP=null;location.hash='#flashlight';route()};
+ const sc=$('#scene'),mv=e=>{const r=sc.getBoundingClientRect();sc.style.setProperty('--x',(e.clientX-r.left)+'px');sc.style.setProperty('--y',(e.clientY-r.top)+'px')};
+ sc.style.setProperty('--rad',CP.rad+'px');sc.addEventListener('pointermove',mv);sc.addEventListener('pointerdown',mv);
+ sc.querySelectorAll('.fd-clue').forEach(b=>b.onclick=()=>tapClue(+b.dataset.i,b));
  nextCamp()}
-function cphud(){$('#coins').textContent='🪙 '+CP.coins;$('#combo').textContent='🔥 '+CP.combo;$('#mal').textContent='🍡 '+CP.mallows;$('#left').textContent=CP.phase==='ask'?`🏕️ ${Math.min(CP.k+1,CP.tasks.length)}/${CP.tasks.length}`:CP.phase==='mine'?`📷 ${Math.min(CP.qi+1,CP.qs.length)}/${CP.qs.length}`:'📷'}
-function drawScene(who,bubble,qb){const big=Math.min(1.6,1+CP.mallows*.05);
- $('#scene').innerHTML=`<span class="cp-moon">🌙</span><span class="cp-st s1">✨</span><span class="cp-st s2">✨</span><span class="cp-st s3">✨</span><span class="cp-tent">⛺</span><span class="cp-tree t1">🌲</span><span class="cp-tree t2">🌲</span>
- <div class="cp-fire" style="font-size:${Math.round(64*big)}px">🔥</div>
- <div class="cp-ring">${CP.campers.map(c=>`<div class="cp-k${who===c?' on':''}"><span>${c.e}</span><small>${c.n}</small></div>`).join('')}<div class="cp-k me${who==='me'?' on':''}"><span>🙋</span><small>You</small></div></div>
- ${qb?`<div class="cp-bub q">${qb}</div>`:''}${bubble?`<div class="cp-bub a">${bubble}</div>`:''}`}
-function nextCamp(){cpStop();if(CP.k>=CP.tasks.length)return campDone();
- const t=CP.tasks[CP.k];t.tries=0;t.step='q';CP.cur=t;
+function cphud(){$('#coins').textContent='🪙 '+CP.coins;$('#combo').textContent='🔥 '+CP.combo;$('#fib').textContent=`🤥 ${CP.caught}/${CP.fibs}`;$('#left').textContent=CP.phase==='ask'?`🕵️ ${Math.min(CP.k+1,CP.cases.length)}/${CP.cases.length}`:CP.phase==='mine'?`☀️ ${Math.min(CP.qi+1,CP.qs.length)}/${CP.qs.length}`:'☀️'}
+const bub=h=>{const b=$('#bub');if(!b)return;b.innerHTML=h;b.classList.toggle('on',!!h)};
+function nextCamp(){cpStop();if(CP.k>=CP.cases.length)return nightDone();
+ const t=CP.cases[CP.k];t.tries=0;t.step='q';CP.cur=t;bub('');
  const good=`Did you ${t.v[0]}?`,opts=[good,`Do you ${t.v[0]}?`,wrongQ(t.v)];if(CP.level>=2)opts.push(`You did ${t.v[0]}?`);t.qopts=shuffle(opts);
- drawScene(t.c,'','');cphud();
- $('#task').innerHTML=`<span class="item">📋</span><div class="txt">Find out: did <b>${t.c.n}</b> ${esc(t.v[0])}? <span class="cp-ic">${t.v[2]}</span>${t.v[3]?'<span class="nwtag">NEW</span>':''}</div><div class="qlab" style="flex-basis:100%">Tap the right question to ask ${t.c.n}:</div>
+ cphud();
+ $('#task').innerHTML=`<span class="item">${t.c.e}</span><div class="txt">The leader wants to know: did <b>${t.c.n}</b> ${esc(t.v[0])}? <span class="cp-ic">${t.v[2]}</span>${t.v[3]?'<span class="nwtag">NEW</span>':''}</div><div class="qlab" style="flex-basis:100%">Tap the right question to ask ${t.c.n}:</div>
  <div class="ans">${t.qopts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;
  $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>askCamper(b,good))}
 function askCamper(b,good){const t=CP.cur;if(!t||t.step!=='q'||CP.lock)return;
- if(b.dataset.a!==good){t.tries++;CP.combo=0;beep(false);b.classList.add('wrong');$('#tip').textContent=t.tries>1?`Use “Did you” + the plain verb: “${good}”`:`Hmm… for yesterday we ask “Did you…?” and keep the verb plain.`;cphud();
+ if(b.dataset.a!==good){t.tries++;CP.combo=0;beep(false);b.classList.add('wrong');$('#tip').textContent=t.tries>1?`Use “Did you” + the plain verb: “${good}”`:`Hmm… to ask about yesterday we say “Did you…?” and keep the verb plain.`;cphud();
   if(t.tries>1)$('#task').querySelectorAll('.opt').forEach(x=>{if(x.dataset.a===good)x.classList.add('hint')});return}
- b.classList.add('good');beep(true);t.step='listen';CP.lock=1;
- const ans=t.yes?'Yes, I did.':`No, I didn't. I ${t.o[1]}.`,show=CP.level<2;t.ans=ans;
- drawScene(t.c,'',esc(good));speak(good,()=>setTimeout(()=>{if(!CP||CP.cur!==t)return;
-  drawScene(t.c,show?`${esc(ans)}${t.yes?'':` <span class="cp-ic">${t.o[2]}</span>`}`:'🔊 …',esc(good));speak(ans);CP.lock=0;stampUI()},250))}
-function stampUI(){const t=CP.cur;
- $('#task').innerHTML=`<span class="item">${t.c.e}</span><div class="txt">Did ${t.c.n} ${esc(t.v[0])}? Stamp the checklist!</div><button class="back" id="rp" aria-label="Hear it again">🔊</button>
- <div class="cp-stamps"><button class="cp-sb y" data-y="1">✅<small>Yes, ${t.c.n} did.</small></button><button class="cp-sb n" data-y="0">❌<small>No, ${t.c.n} didn't.</small></button></div><div class="tip" id="tip">${CP.level<2?'':'Listen! Tap 🔊 to hear it again.'}</div>`;
- $('#rp').onclick=()=>speak(t.ans);
- $('#task').querySelectorAll('.cp-sb').forEach(b=>b.onclick=()=>{if(t.step!=='listen')return;const y=b.dataset.y==='1';
-  if(y!==t.yes){if(window.GOJU)GOJU.miss(`${t.c.n} said “${t.ans}” — stamped ${y?'✅ yes':'❌ no'}`);t.tries++;CP.combo=0;beep(false);b.classList.add('shake');$('#tip').textContent=`Listen again: “${t.yes?'Yes, I did.':"No, I didn't…"}”`;speak(t.ans);cphud();return}
-  beep(true);if(t.yes)return taskOk();t.step='instead';
-  const ch=shuffle([t.o,...shuffle(CP.acts.filter(x=>x!==t.o&&x!==t.v)).slice(0,CP.level>=3?5:3)]);
-  $('#task').innerHTML=`<span class="item">❌</span><div class="txt">${t.c.n} didn't ${esc(t.v[0])}. What did ${t.c.n} do instead?</div><button class="back" id="rp" aria-label="Hear it again">🔊</button>
-  <div class="cp-photos">${ch.map((v,i)=>`<button class="cp-ph${v[3]?' x':''}" data-i="${i}"><span>${v[2]}</span><small>${esc(v[1])}</small></button>`).join('')}</div><div class="tip" id="tip"></div>`;
-  $('#rp').onclick=()=>speak(t.ans);
-  $('#task').querySelectorAll('.cp-ph').forEach(p=>p.onclick=()=>{if(t.step!=='instead')return;const v=ch[+p.dataset.i];
-   if(v!==t.o){if(window.GOJU)GOJU.miss(`${t.c.n} said “${t.ans}” — chose “${v[1]}”`);t.tries++;CP.combo=0;beep(false);p.classList.add('shake');$('#tip').textContent=`Listen: “No, I didn't. I ${t.o[1]}.”`;speak(t.ans);cphud();return}
-   beep(true);taskOk()})})}
-function taskOk(){const t=CP.cur;t.step='done';CP.total++;if(t.tries===0){CP.first++;CP.combo++}else CP.combo=0;CP.mallows++;
- const gain=(t.tries===0?10+Math.min(CP.combo-1,5)*2:4)+(t.v[3]||(!t.yes&&t.o[3])?5:0);CP.coins+=gain;
- const sent=t.yes?`${t.c.n} ${t.v[1]}.`:`${t.c.n} didn't ${t.v[0]}. ${t.c.n==='Leo'||t.c.n==='Sam'?'He':'She'} ${t.o[1]}.`;CP.log.push({t,sent});
- drawScene(t.c,`${esc(t.ans)}`,'');cphud();
- $('#task').innerHTML=`<span class="item">🍡</span><div class="txt">✅ ${esc(sent)} <b>+${gain} 🪙</b></div>`;
+ b.classList.add('good');beep(true);CP.lock=1;
+ const ans=t.yes?'Yes, I did.':`No, I didn't. I ${t.claim[1]}.`;t.ans=ans;
+ bub(`🕵️ ${esc(good)}`);speak(good,()=>setTimeout(()=>{if(!CP||CP.cur!==t)return;
+  bub(`${t.c.e} ${CP.level<2?esc(ans):'🔊 …'}`);speak(ans);CP.lock=0;t.step='search';searchUI()},250))}
+function searchUI(){const t=CP.cur;
+ $('#task').innerHTML=`<span class="item">🔦</span><div class="txt">${t.c.n} says: “${CP.level<2?esc(t.ans):'…'}”<br>Check it! Find the clue for <b>${esc(t.claim[0])}</b>${CP.level<3?` <span class="cp-ic">${t.claim[2]}</span>`:''} — move your flashlight over the dark camp.</div><button class="back" id="rp" aria-label="Hear it again">🔊</button><div class="tip" id="tip">${CP.level<2?'':'Tap 🔊 to hear the answer again.'}</div>`;
+ $('#rp').onclick=()=>speak(t.ans)}
+function tapClue(i,el){if(!CP)return;const t=CP.cur,cl=CP.clues[i];
+ if(CP.phase!=='ask'||!t||t.step!=='search'){el.classList.add('peek');setTimeout(()=>el.classList.remove('peek'),900);return}
+ if(i!==t.clue){t.tries++;CP.combo=0;beep(false);el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),500);
+  if(window.GOJU)GOJU.miss(`${t.c.n}: “${t.ans}” — searched “${cl.v[0]}” instead of “${t.claim[0]}”`);
+  $('#tip').textContent=`That's a clue for “${cl.v[0]}”. Keep looking!`;cphud();
+  if(t.tries>1){const g=$(`.fd-clue[data-i="${t.clue}"]`);if(g)g.classList.add('glow')}return}
+ beep(true);t.step='judge';el.classList.add('found');t.foundEl=el;
+ $('#task').innerHTML=`<span class="item">${cl.v[2]}</span><div class="txt">You found it! The name tag says: <span class="fd-tagbig" style="background:${cl.o.c}">${cl.o.n}</span><br>${t.c.n} said: “${esc(t.ans)}” Is that true?</div>
+ <div class="cp-stamps"><button class="cp-sb y" data-y="1">✅<small>True!</small></button><button class="cp-sb n" data-y="0">🤥<small>Fib!</small></button></div><div class="tip" id="tip"></div>`;
+ $('#task').querySelectorAll('.cp-sb').forEach(b=>b.onclick=()=>{if(t.step!=='judge')return;const y=b.dataset.y==='1';
+  if(y!==t.truth){if(window.GOJU)GOJU.miss(`${t.c.n}: “${t.ans}” — the clue had ${cl.o.n}'s tag, chose ${y?'true':'fib'}`);t.tries++;CP.combo=0;beep(false);b.classList.add('shake');
+   $('#tip').textContent=t.truth?`Look at the tag: it's ${t.c.n}'s! So ${t.c.n} is telling the truth.`:`Look at the tag: it's ${cl.o.n}'s, not ${t.c.n}'s!`;cphud();return}
+  caseOk(cl)})}
+function caseOk(cl){const t=CP.cur;t.step='done';CP.total++;if(t.tries===0){CP.first++;CP.combo++}else CP.combo=0;if(!t.truth)CP.caught++;
+ if(t.foundEl)t.foundEl.classList.remove('found');
+ const gain=(t.tries===0?10+Math.min(CP.combo-1,5)*2:4)+(t.claim[3]?5:0)+(t.truth?0:5);CP.coins+=gain;
+ const sent=t.truth?(t.yes?`${t.c.n} ${t.v[1]}.`:`${t.c.n} didn't ${t.v[0]}. ${t.c.h} ${t.claim[1]}.`):`${t.c.n} fibbed! ${cl.o.n} ${t.claim[1]}.`;
+ cphud();bub(t.truth?`✅ ${t.c.e} told the truth!`:`🤥 ${t.c.e} fibbed!`);
+ $('#task').innerHTML=`<span class="item">${t.truth?'✅':'🤥'}</span><div class="txt">${esc(sent)} <b>+${gain} 🪙</b></div>`;
  CP.k++;const C0=CP;speakThen(sent,()=>{if(CP===C0&&CP.phase==='ask')nextCamp()},1500)}
-function campDone(){CP.phase='photos';confetti();beep(true);
- const mine=shuffle(CP.acts).slice(0,4);CP.mine=mine;
- const others=CP.acts.filter(v=>!mine.includes(v)),qs=[];
- shuffle(mine).slice(0,3).forEach(v=>qs.push({v,yes:true}));
- shuffle(others).slice(0,CP.level>=3?4:3).forEach(v=>qs.push({v,yes:false,o:pick(mine)}));
- CP.qs=shuffle(qs);CP.qi=0;drawScene('me','','');cphud();
- const sec=CP.level>=3?7:CP.level>=2?9:11;
- $('#task').innerHTML=`<span class="item">📷</span><div class="txt">Great asking! Now it's <b>your</b> turn. These are <b>your</b> camp photos from today — remember them!</div>
- <div class="cp-photos mine" id="roll">${mine.map(v=>`<div class="cp-ph${v[3]?' x':''}"><span>${v[2]}</span><small>I ${esc(v[1])}.</small></div>`).join('')}</div><div class="tip" id="tip">The photos will close in <b id="cd">${sec}</b>…</div>`;
- speak("Now it's your turn. Remember your photos!");
- let s=sec;const tick=()=>{if(!CP||CP.phase!=='photos')return;const e=$('#cd');if(e)e.textContent=s;if(s--<=0){CP.phase='mine';askMine()}else CP.tm=setTimeout(tick,1000)};tick()}
+function nightDone(){CP.phase='night';confetti();beep(true);bub('');$('#scene').classList.add('lit');
+ CP.badge=CP.caught===CP.fibs&&CP.fibs>0;cphud();const sec=CP.level>=3?8:11;
+ $('#task').innerHTML=`<span class="item">${CP.badge?'🏅':'☀️'}</span><div class="txt">${CP.badge?'You caught every fibber! 🏅':'Case closed!'} The sun is coming up… Find all the clues with the <span class="fd-tagbig" style="background:#7b2cbf">You</span> tag. The leader will ask about <b>your</b> day!</div><div class="tip">It gets dark again in <b id="cd">${sec}</b>…</div>`;
+ speak(CP.badge?'You caught every fibber!':'Case closed!');
+ let s=sec;const tick=()=>{if(!CP||CP.phase!=='night')return;const e=$('#cd');if(e)e.textContent=s;if(s--<=0){$('#scene').classList.remove('lit');morning()}else CP.tm=setTimeout(tick,1000)};tick()}
+function morning(){CP.phase='mine';const qs=[],others=CP.acts.filter(v=>!CP.mine.includes(v));
+ shuffle(CP.mine).forEach(v=>qs.push({v,yes:true}));shuffle(others).slice(0,CP.level>=3?4:3).forEach(v=>qs.push({v,yes:false,o:pick(CP.mine)}));
+ CP.qs=shuffle(qs);CP.qi=0;askMine()}
 function askMine(){cpStop();const q=CP.qs[CP.qi],L=CP.level,qt=`Did you ${q.v[0]}?`;
- const ans=q.yes?'Yes, I did.':`No, I didn't. I ${q.o[1]}.`;q.ans=ans;drawScene('me','',`🧑‍🏫 ${esc(qt)}`);cphud();
+ const ans=q.yes?'Yes, I did.':`No, I didn't. I ${q.o[1]}.`;q.ans=ans;bub(`🧑‍🏫 ${esc(qt)}`);cphud();
  let body;
  if(L<2){q.mode='yn';q.opts=shuffle(['Yes, I did.',"No, I didn't.",'Yes, I do.',"No, I don't."]);q.key=q.yes?'Yes, I did.':"No, I didn't."}
  else if(L<3){q.mode='full';const notMine=pick(CP.acts.filter(v=>!CP.mine.includes(v)&&v!==q.v)),base=(q.o||pick(CP.mine))[0];
@@ -780,10 +821,10 @@ function askMine(){cpStop();const q=CP.qs[CP.qi],L=CP.level,qt=`Did you ${q.v[0]
  else{q.mode='build';q.key=ans}
  if(q.mode!=='build')body=`<div class="ans">${q.opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
  else{q.toks=shuffle(ans.split(' ').map((t,i)=>({t,i})));q.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${q.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Answer</button></div>`}
- $('#task').innerHTML=`<span class="item">🧑‍🏫</span><div class="txt">${esc(qt)} <span class="cp-ic">${q.v[2]}</span></div><button class="back" id="ts" aria-label="Hear it">🔊</button>${body}
- <div class="tip" id="tip">Question ${CP.qi+1} of ${CP.qs.length} · <button class="chip" id="peek" style="min-height:36px;padding:4px 10px">📷 Peek for 🪙 15</button></div>`;
+ $('#task').innerHTML=`<span class="item">🧑‍🏫</span><div class="txt">Good morning, detective! ${esc(qt)} <span class="cp-ic">${q.v[2]}</span></div><button class="back" id="ts" aria-label="Hear it">🔊</button>${body}
+ <div class="tip" id="tip">Question ${CP.qi+1} of ${CP.qs.length} · <button class="chip" id="peek" style="min-height:36px;padding:4px 10px">☀️ Light up the camp for 🪙 15</button></div>`;
  $('#ts').onclick=()=>speak(qt);speak(qt);
- $('#peek').onclick=()=>{if(CP.coins<15){$('#peek').textContent='Not enough coins!';return}CP.coins-=15;cphud();const t=$('#tip');t.insertAdjacentHTML('beforebegin',`<div class="cp-photos mine peek" id="pk">${CP.mine.map(v=>`<div class="cp-ph"><span>${v[2]}</span></div>`).join('')}</div>`);setTimeout(()=>{const p=$('#pk');if(p)p.remove()},2500)};
+ $('#peek').onclick=()=>{if(CP.coins<15){$('#peek').textContent='Not enough coins!';return}CP.coins-=15;cphud();$('#scene').classList.add('lit');setTimeout(()=>{if(CP&&CP.phase==='mine')$('#scene').classList.remove('lit')},2500)};
  if(q.mode!=='build')$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>mineAns(b.dataset.a===q.key,b));
  else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=q.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(q.toks[k].t)}</button>`).join('');
    bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',q.put.includes(+b.dataset.k)));$('#chk').disabled=q.put.length!==q.toks.length;
@@ -791,17 +832,17 @@ function askMine(){cpStop();const q=CP.qs[CP.qi],L=CP.level,qt=`Did you ${q.v[0]
   bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{if(CP.lock)return;const k=+b.dataset.k;if(!q.put.includes(k)){q.put.push(k);draw()}});
   $('#clr').onclick=()=>{if(CP.lock)return;q.put=[];draw()};
   $('#chk').onclick=()=>{const s=q.put.map(k=>q.toks[k].t).join(' ');if(s!==q.key&&window.GOJU)GOJU.miss(`${qt} — built “${s}” → “${q.key}”`);mineAns(s===q.key,null)};draw()}}
-function mineAns(ok,b){if(CP.lock)return;CP.lock=1;const q=CP.qs[CP.qi];CP.qN++;if(ok){CP.qOk++;CP.coins+=15;CP.combo++;CP.mallows++}else CP.combo=0;beep(ok);cphud();
+function mineAns(ok,b){if(CP.lock)return;CP.lock=1;const q=CP.qs[CP.qi];CP.qN++;if(ok){CP.qOk++;CP.coins+=15;CP.combo++}else CP.combo=0;beep(ok);cphud();
  if(b){$('#task').querySelectorAll('.opt').forEach(x=>{if(x.dataset.a===q.key)x.classList.add('good')});if(!ok)b.classList.add('wrong')}
- drawScene('me',esc(q.ans),'');speak(q.ans);
- $('#tip').innerHTML=`<b>${ok?'Correct! +15 🪙 🍡':'Oops!'}</b> ${esc(q.ans)} <small>(${q.yes?'It was in your photos.':`It wasn't in your photos — you ${esc(q.o[1])}.`})</small> <button class="btn" id="nx" style="margin-left:8px">${CP.qi===CP.qs.length-1?'Finish':'Next →'}</button>`;
+ bub(`🙋 ${esc(q.ans)}`);speak(q.ans);
+ $('#tip').innerHTML=`<b>${ok?'Correct! +15 🪙':'Oops!'}</b> ${esc(q.ans)} <small>(${q.yes?'That clue had your “You” tag.':`No “You” tag on that one — you ${esc(q.o[1])}.`})</small> <button class="btn" id="nx" style="margin-left:8px">${CP.qi===CP.qs.length-1?'Finish':'Next →'}</button>`;
  $('#nx').onclick=()=>{CP.lock=0;CP.qi++;if(CP.qi>=CP.qs.length)campEnd();else askMine()}}
 function campEnd(){cpStop();CP.phase='end';const p=(CP.first+CP.qOk)/(CP.total+CP.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=CP.level;
- logR('u1-camp',s,CP.first+CP.qOk,CP.total+CP.qN,lv);if(s>(ST['u1-camp']||0))ST['u1-camp']=s;const nb=CP.coins>(ST['camp-best']||0);if(nb)ST['camp-best']=CP.coins;
- const up=s>=2&&lv>=(ST['camp-level']||1)&&lv<3;if(up)ST['camp-level']=lv+1;save();if(s>=2)confetti();
- app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Campfire Night · Level ${lv}</div><div class="big">${'🍡'.repeat(Math.min(CP.mallows,12))}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super camper! 🏕️':s===2?'Great campfire night!':'Keep practising — you can do it!'}</h2>
- <p>Campers asked on the first try: <b>${CP.first}/${CP.total}</b> · Your answers: <b>${CP.qOk}/${CP.qN}</b><br>Marshmallows roasted: <b>🍡 ${CP.mallows}</b> · Coins: <b>🪙 ${CP.coins}</b>${nb?' — new best! 🏆':''}</p>
+ logR('u1-flash',s,CP.first+CP.qOk,CP.total+CP.qN,lv);if(s>(ST['u1-flash']||0))ST['u1-flash']=s;const nb=CP.coins>(ST['flash-best']||0);if(nb)ST['flash-best']=CP.coins;
+ const up=s>=2&&lv>=(ST['flash-level']||1)&&lv<3;if(up)ST['flash-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Flashlight Detective · Level ${lv}</div><div class="big">${CP.badge?'🏅':'🔦'}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Super detective! 🕵️':s===2?'Great detective work!':'Keep practising — you can do it!'}</h2>
+ <p>Cases solved on the first try: <b>${CP.first}/${CP.total}</b> · Fibbers caught: <b>🤥 ${CP.caught}/${CP.fibs}</b> · Morning answers: <b>${CP.qOk}/${CP.qN}</b><br>Coins: <b>🪙 ${CP.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 1</button></div></div></div>`;
  $('#nl').onclick=()=>campStart(up?lv+1:lv);$('#bk').onclick=()=>{CP=null;location.hash='#unit-1'}}
@@ -865,7 +906,7 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='camp')return campIntro();
+ if(h==='flashlight')return campIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
