@@ -515,6 +515,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .pb-plate{min-height:150px;border-radius:50%;background:radial-gradient(#fff 55%,#e2e8f0 56% 62%,#fff 63%);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;color:#64748b;padding:14px}
 .pb-p{font-size:34px;animation:npIn .4s}
 @media(max-width:560px){.pb-scene{grid-template-columns:1fr 1fr;padding:10px}.pb-plate{grid-column:1/3;min-height:90px;border-radius:60px}.pb-body{font-size:110px}.pb-basket{height:150px}.pb-lid{top:40px}}
+/* U10 Town Memory Walk */
+.tw-map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:720px;margin:10px auto;padding:14px;border-radius:18px;background:#adb5bd;background-image:linear-gradient(90deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(#6c757d,#6c757d);background-size:40px 6px,100% 100%;background-repeat:repeat-x,no-repeat;background-position:0 50%,0 0;transition:filter .3s}
+.tw-map.fog{filter:blur(4px) brightness(1.2)}
+.tw-b{position:relative;background:#fff;color:#1d2433;border-radius:12px;padding:8px 4px;text-align:center;border:3px solid #fff;transition:transform .2s,border-color .2s}
+.tw-b .tw-ic{font-size:36px;display:block}.tw-b small{font-weight:700;font-size:13px;display:block;line-height:1.1}
+.tw-b.x{border-color:#c8a8f0}.tw-b.x small{color:#7b2cbf}
+.tw-b.on{border-color:#70d6ff;transform:scale(1.08);background:#e0f7ff}
+.tw-b.ask{border-color:#ffb703;transform:scale(1.1);box-shadow:0 0 0 5px #ffb70366;animation:twP 1s infinite alternate}
+.tw-b.yes{border-color:#2a9d8f;background:#d8f3dc}.tw-b.no{border-color:#e63946;background:#ffe5e5}
+.tw-mk{position:absolute;top:-12px;right:-8px;font-size:26px}
+@keyframes twP{to{box-shadow:0 0 0 10px #ffb70322}}
+@media(max-width:560px){.tw-map{grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}.tw-b .tw-ic{font-size:28px}.tw-b small{font-size:11px}}
 
 </style>
 </head>
@@ -1369,6 +1381,65 @@ function picnicEnd(){pbStop();PB.phase='end';const p=PB.ok/Math.max(1,PB.total),
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 9</button></div></div></div>`;
  $('#nl').onclick=()=>picnicStart(up?lv+1:lv);$('#bk').onclick=()=>{PB=null;location.hash='#unit-9'}}
 
+/* ---------- Unit 10 feature game: Town Memory Walk ---------- */
+const TWX=[['post office','🏤',1],['bank','🏦',1]];
+const TWS=[['I','🙋','was',"wasn't"],['He','👦','was',"wasn't"],['She','👧','was',"wasn't"],['We','🧑‍🤝‍🧑','were',"weren't"],['They','👨‍👩‍👧','were',"weren't"]];
+FEAT[10]={hash:'townwalk',key:'u10-town',ic:'🗺️',name:'Town Memory Walk',d:'Watch where everyone went yesterday — then remember: was she at the bakery? Say it right!',xt:'Add-on buildings',xs:()=>TWX.map(v=>[v[0],v[1]])};
+let TW=null;
+const twStop=()=>{if(TW){clearTimeout(TW.tm);TW.tm=null}};
+const twS=(s,b,y)=>`${s[0]} ${y?s[2]:s[3]} at the ${b[0]}.`;
+function townIntro(){const lv=ST['town-level']||1,best=ST['town-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-10" aria-label="Back to Unit 10" style="display:grid;place-items:center">←</a><b>Unit 10 · Public Buildings</b></div>
+ <div class="uhead" style="--c:#70d6ff"><h2>🗺️ Town Memory Walk</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">Yesterday everyone went into town! 🏙️<br>1️⃣ Watch the walk: 👣 shows where they <b>were</b>.<br>2️⃣ The footprints disappear… can you remember?<br>3️⃣ Say it: “She <b>was</b> at the bakery.” · “They <b>weren't</b> at the hospital.”</div>
+ <div class="tip">${lv<2?'Level 2: longer walks, and the walk is silent — watch carefully!':'Level 3: four stops, and you build the sentences!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['town-addons']!==false}"><span class="sw2"></span><span>Add-on buildings <span class="xw">(post office, bank)</span><br><small class="note">Purple buildings are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start walking · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['town-addons']=v;save()};
+ $('#go').onclick=()=>townStart(lv);if($('#l1'))$('#l1').onclick=()=>townStart(1)}
+function townStart(level){twStop();const bs=[...U[10].words.map(w=>[w[0],w[1],0]),...(ST['town-addons']!==false?TWX:[])];
+ const walks=shuffle(TWS).slice(0,level>=2?4:3).map(s=>{const v=shuffle(bs).slice(0,level>=3?4:level>=2?3:2),not=shuffle(bs.filter(b=>!v.includes(b))).slice(0,2);return{s,v,qs:shuffle([...shuffle(v).slice(0,2).map(b=>[b,1]),...not.slice(0,level>=3?2:1).map(b=>[b,0])]),qi:0}});
+ TW={level,bs,walks,wi:0,coins:0,combo:0,ok:0,total:0,phase:'watch'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="tq" aria-label="Quit">✕</button><span class="pill">🗺️ Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="tw-map" id="map">${bs.map((b,i)=>`<div class="tw-b${b[2]?' x':''}" data-i="${i}"><span class="tw-ic">${b[1]}</span><small>${esc(b[0])}</small><span class="tw-mk"></span></div>`).join('')}</div>
+ <div class="task" id="task"></div></div>`;
+ $('#tq').onclick=()=>{twStop();TW=null;location.hash='#townwalk';route()};nextWalk()}
+function twhud(){$('#coins').textContent='🪙 '+TW.coins;$('#combo').textContent='🔥 '+TW.combo;$('#left').textContent=`👣 ${Math.min(TW.wi+1,TW.walks.length)}/${TW.walks.length}`}
+const twCell=b=>$(`#map .tw-b[data-i="${TW.bs.indexOf(b)}"]`);
+function twClear(){$('#map').querySelectorAll('.tw-b').forEach(e=>{e.classList.remove('on','ask','yes','no');e.querySelector('.tw-mk').textContent=''})}
+function nextWalk(){twStop();const w=TW.walks[TW.wi];if(!w)return townEnd();TW.phase='watch';twhud();twClear();
+ $('#task').innerHTML=`<span class="item">${w.s[1]}</span><div class="txt" id="wt">Yesterday… where ${w.s[2]} ${w.s[0]==='I'?'I':w.s[0].toLowerCase()}? 👀 Watch!</div><div class="tip" id="tip"></div>`;
+ let k=0;const T0=TW,step=()=>{if(TW!==T0)return;if(k>=w.v.length){TW.tm=setTimeout(()=>{if(TW!==T0)return;twClear();$('#map').classList.add('fog');TW.tm=setTimeout(()=>{if(TW!==T0)return;$('#map').classList.remove('fog');ask10(w)},700)},1300);return}
+  const b=w.v[k],c=twCell(b);$('#map').querySelectorAll('.tw-b.on').forEach(e=>e.querySelector('.tw-mk').textContent='👣');c.classList.add('on');c.querySelector('.tw-mk').textContent=w.s[1];tnClick(600+k*80);
+  if(TW.level<2){const t=twS(w.s,b,1);$('#wt').textContent=t;speak(t)}k++;TW.tm=setTimeout(step,TW.level<2?2300:1400)};TW.tm=setTimeout(step,700)}
+function ask10(w){if(w.qi>=w.qs.length){TW.wi++;confetti();const T0=TW;TW.tm=setTimeout(()=>{if(TW===T0)nextWalk()},900);return}
+ const [b,y]=w.qs[w.qi],L=TW.level,ans=twS(w.s,b,y),q={tries:0},s=w.s;TW.phase='say';TW.ans=ans;twClear();twCell(b).classList.add('ask');
+ const wrongBe=s[2]==='was'?['were',"weren't"]:['was',"wasn't"];
+ const opts=[ans,twS(w.s,b,!y),`${s[0]} ${y?wrongBe[0]:wrongBe[1]} at the ${b[0]}.`,`${s[0]} ${y?wrongBe[1]:wrongBe[0]} at the ${b[0]}.`];
+ let body;if(L<3)body=`<div class="ans">${shuffle(L<2?opts.slice(0,3):opts).map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{q.toks=shuffle(ans.split(' ').map(t=>({t})));q.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${q.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${s[1]}</span><div class="txt">${s[0]==='I'?'Were you':(s[2]==='was'?'Was ':'Were ')+(s[0]==='I'?'':s[0].toLowerCase())} at the ${b[1]} <b>${esc(b[0])}</b> yesterday?</div>${body}<div class="tip" id="tip"></div>`;
+ const fin=(ok,el,got)=>{if(TW.phase!=='say')return;if(!ok){q.tries++;TW.combo=0;beep(false);if(el)el.classList.add('wrong');if(window.GOJU)GOJU.miss(`${s[0]} @ ${b[0]} ${y?'✅':'❌'}: “${got}” → “${ans}”`);
+   $('#tip').textContent=`${s[0]==='I'||s[2]==='was'?`${s[0]} → was / wasn't`:`${s[0]} → were / weren't`} · Think: 👣 or not?`;twhud();return}
+  if(el)el.classList.add('good');beep(true);TW.phase='said';TW.total++;if(q.tries===0){TW.ok++;TW.combo++;TW.coins+=10+(b[2]?5:0)}else{TW.combo=0;TW.coins+=4}twhud();
+  const c=twCell(b);c.classList.remove('ask');c.classList.add(y?'yes':'no');c.querySelector('.tw-mk').textContent=y?'👣':'❌';
+  $('#tip').innerHTML=`✅ ${esc(ans)}`;const T0=TW;speakThen(ans,()=>{if(TW!==T0)return;w.qi++;ask10(w)},1300)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(el=>el.onclick=()=>{if(!el.classList.contains('wrong'))fin(el.dataset.a===ans,el,el.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=q.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(q.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(e=>e.classList.toggle('used',q.put.includes(+e.dataset.k)));$('#chk').disabled=q.put.length!==q.toks.length;
+   sl.querySelectorAll('.tok').forEach(e=>e.onclick=()=>{q.put.splice(+e.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(e=>e.onclick=()=>{const x=+e.dataset.k;if(!q.put.includes(x)){q.put.push(x);draw()}});
+  $('#clr').onclick=()=>{q.put=[];draw()};$('#chk').onclick=()=>{const g=q.put.map(x=>q.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){q.put=[];draw()}};draw()}}
+function townEnd(){twStop();TW.phase='end';const p=TW.ok/Math.max(1,TW.total),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=TW.level;
+ logR('u10-town',s,TW.ok,TW.total,lv);if(s>(ST['u10-town']||0))ST['u10-town']=s;const nb=TW.coins>(ST['town-best']||0);if(nb)ST['town-best']=TW.coins;
+ const up=s>=2&&lv>=(ST['town-level']||1)&&lv<3;if(up)ST['town-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Town Memory Walk · Level ${lv}</div><div class="big">🗺️👣</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Super memory! 🧠':s===2?'Great remembering!':'Keep practising — you can do it!'}</h2>
+ <p>Right the first time: <b>${TW.ok}/${TW.total}</b><br>Coins: <b>🪙 ${TW.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 10</button></div></div></div>`;
+ $('#nl').onclick=()=>townStart(up?lv+1:lv);$('#bk').onclick=()=>{TW=null;location.hash='#unit-10'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1434,13 +1505,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='ridealong')return rideIntro();
  if(h==='clinic')return clinicIntro();
  if(h==='lostfound')return lostIntro();
- if(h==='cabinet')return cabinetIntro(); if(h==='painter')return painterIntro(); if(h==='picnic')return picnicIntro();
+ if(h==='cabinet')return cabinetIntro(); if(h==='painter')return painterIntro(); if(h==='picnic')return picnicIntro(); if(h==='townwalk')return townIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;ccStop();CC=null;npStop();NP=null;pbStop();PB=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;ccStop();CC=null;npStop();NP=null;pbStop();PB=null;twStop();TW=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__CC',{get:()=>CC});Object.defineProperty(window,'__NP',{get:()=>NP});Object.defineProperty(window,'__PB',{get:()=>PB});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__CC',{get:()=>CC});Object.defineProperty(window,'__NP',{get:()=>NP});Object.defineProperty(window,'__PB',{get:()=>PB});Object.defineProperty(window,'__TW',{get:()=>TW});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
