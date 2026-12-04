@@ -496,6 +496,25 @@ h3{font-size:24px;margin:26px 0 4px}
 .np-sk.x{border-color:#c8a8f0}.np-sk.x small{color:#7b2cbf}
 .np-sk.on{border-color:#70e000;background:#ecfccb;transform:translateY(-3px)}
 @media(max-width:500px){.np-canvas{height:220px}.np-sk{min-width:64px}.np-sk span{font-size:24px}}
+/* U9 Picnic Basket */
+.pb-scene{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:12px;align-items:center;max-width:720px;margin:10px auto;padding:14px;border-radius:18px;background:repeating-conic-gradient(#ef476f 0 25%,#fff 0 50%) 0 0/48px 48px}
+.pb-card{background:#fffbea;color:#1d2433;border-radius:14px;padding:10px;box-shadow:0 4px 0 #e9c46a;display:flex;flex-direction:column;gap:6px}
+.pb-o{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:10px;border:2px dashed transparent}
+.pb-o span{font-size:26px}.pb-o small{font-weight:700;font-size:15px}.pb-o.x small{color:#7b2cbf}
+.pb-o.cur{border-color:#ff9770;background:#fff1e6}.pb-o.got{opacity:.85}.pb-o.got::after{content:'✅';margin-left:auto}
+.pb-o.no{opacity:.45;text-decoration:line-through}.pb-o.no::after{content:'❌';margin-left:auto}
+.pb-basket{position:relative;height:190px;display:grid;place-items:end center}
+.pb-body{font-size:150px;line-height:1}
+.pb-lid{position:absolute;left:18%;right:18%;top:52px;height:22px;border-radius:12px;background:#c9844b;box-shadow:0 4px 0 #8b5a2b;transform-origin:left bottom;transition:transform .45s;z-index:2}
+.pb-lid.open{transform:translate(-55%,40px) rotate(-12deg)}
+.pb-in{position:absolute;top:0;left:0;right:0;text-align:center;z-index:3}
+.pb-pop{display:inline-block;font-size:58px;animation:pbUp .5s ease-out both}
+.pb-pop.no{opacity:0}
+.pb-in:has(.no)::after{content:'🤷 empty';display:block;font-weight:800;color:#1d2433;background:#fff;border-radius:10px;padding:4px 8px;width:max-content;margin:auto}
+@keyframes pbUp{from{transform:translateY(60px) scale(.3)}to{transform:none}}
+.pb-plate{min-height:150px;border-radius:50%;background:radial-gradient(#fff 55%,#e2e8f0 56% 62%,#fff 63%);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;color:#64748b;padding:14px}
+.pb-p{font-size:34px;animation:npIn .4s}
+@media(max-width:560px){.pb-scene{grid-template-columns:1fr 1fr;padding:10px}.pb-plate{grid-column:1/3;min-height:90px;border-radius:60px}.pb-body{font-size:110px}.pb-basket{height:150px}.pb-lid{top:40px}}
 
 </style>
 </head>
@@ -1288,6 +1307,68 @@ function paintEnd(){npStop();NP.phase='end';const qa=NP.qOk||0,qn=NP.qN||0,p=(NP
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 8</button></div></div></div>`;
  $('#nl').onclick=()=>paintStart(up?lv+1:lv);$('#bk').onclick=()=>{NP=null;location.hash='#unit-8'}}
 
+/* ---------- Unit 9 feature game: Picnic Basket ---------- */
+// [word, picture, plural?, add-on]
+const PBX=[['honey','🍯',0,1],['olives','🫒',1,1]];
+FEAT[9]={hash:'picnic',key:'u9-picnic',ic:'🧺',name:'Picnic Basket',d:'Ask what\'s in the picnic basket, peek inside and answer — then make the picnic plate!',xt:'Add-on food words',xs:()=>PBX.map(v=>[v[0],v[1]])};
+let PB=null;
+const pbStop=()=>{if(PB){clearTimeout(PB.tm);PB.tm=null}};
+const pbQ=it=>`${it[2]?'Are':'Is'} there any ${it[0]}?`;
+const pbA=(it,y)=>`${y?'Yes':'No'}, there ${it[2]?(y?'are':"aren't"):(y?'is':"isn't")}.`;
+function picnicIntro(){const lv=ST['pic-level']||1,best=ST['pic-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-9" aria-label="Back to Unit 9" style="display:grid;place-items:center">←</a><b>Unit 9 · Food and Condiments</b></div>
+ <div class="uhead" style="--c:#ff9770"><h2>🧺 Picnic Basket</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">Picnic time! 🧺<br>1️⃣ Look at the order card and ask: “<b>Is there any</b> salt?” · “<b>Are there any</b> pickles?”<br>2️⃣ Peek in the basket and answer: “Yes, there <b>is</b>.” · “No, there <b>aren't</b>.”<br>3️⃣ Everything you find goes on the picnic plate!</div>
+ <div class="tip">${lv<2?'Level 2: the food names are hidden — look at the pictures!':'Level 3: you build the questions and answers!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['pic-addons']!==false}"><span class="sw2"></span><span>Add-on food words <span class="xw">(honey, olives)</span><br><small class="note">Purple foods are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start the picnic · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['pic-addons']=v;save()};
+ $('#go').onclick=()=>picnicStart(lv);if($('#l1'))$('#l1').onclick=()=>picnicStart(1)}
+function picnicStart(level){pbStop();const its=[...U[9].con.map(c=>[c[0],c[1],c[2],0]),...(ST['pic-addons']!==false?PBX:[])],nb=level>=2?3:2,per=level>=3?4:3;
+ const baskets=[];for(let i=0;i<nb;i++){const sel=shuffle(its).slice(0,per);const yes=new Set(shuffle(sel).slice(0,Math.max(1,per-1-rnd(2))));baskets.push({order:sel,yes,qi:0,plate:[]})}
+ PB={level,baskets,bi:0,coins:0,combo:0,ok:0,total:0,phase:'ask'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="pq" aria-label="Quit">✕</button><span class="pill">🧺 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="pb-scene"><div class="pb-card" id="card"></div><div class="pb-basket" id="basket"><div class="pb-lid" id="lid"></div><div class="pb-in" id="inside"></div><span class="pb-body">🧺</span></div><div class="pb-plate" id="plate"></div></div>
+ <div class="task" id="task"></div></div>`;
+ $('#pq').onclick=()=>{pbStop();PB=null;location.hash='#picnic';route()};nextItem()}
+function pbhud(){$('#coins').textContent='🪙 '+PB.coins;$('#combo').textContent='🔥 '+PB.combo;$('#left').textContent=`🧺 ${Math.min(PB.bi+1,PB.baskets.length)}/${PB.baskets.length}`}
+function pbDraw(){const b=PB.baskets[PB.bi],hide=PB.level===2;
+ $('#card').innerHTML=`<b>📝 Order</b>`+b.order.map((it,i)=>`<div class="pb-o${i<b.qi?(b.yes.has(it)?' got':' no'):i===b.qi?' cur':''}${it[3]?' x':''}"><span>${it[1]}</span>${hide&&i>=b.qi?'<small>?</small>':`<small>${esc(it[0])}</small>`}</div>`).join('');
+ $('#plate').innerHTML=b.plate.length?b.plate.map(it=>`<span class="pb-p">${it[1]}</span>`).join(''):'<small>🍽️ Picnic plate</small>'}
+function nextItem(){pbStop();const b=PB.baskets[PB.bi];if(!b)return picnicEnd();
+ if(b.qi>=b.order.length){PB.bi++;confetti();beep(true);if(PB.bi>=PB.baskets.length){PB.tm=setTimeout(picnicEnd,900);return}
+  $('#task').innerHTML=`<span class="item">🧺</span><div class="txt">Yum! Picnic plate ready! 🍽️ Here comes another basket…</div>`;const P0=PB;PB.tm=setTimeout(()=>{if(PB===P0){$('#lid').classList.remove('open');nextItem()}},1400);return}
+ const it=b.order[b.qi];PB.phase='ask';pbhud();pbDraw();$('#lid').classList.remove('open');$('#inside').innerHTML='';
+ const ans=pbQ(it),wr=it[2]?`Is there any ${it[0]}?`:`Are there any ${it[0]}?`,wr2=it[2]?`Are there some ${it[0]}?`:`Is there some ${it[0]}?`,wr3=it[2]?`Is there some ${it[0]}?`:`Are there some ${it[0]}?`;
+ ask(it,ans,PB.level<2?[ans,wr,wr2]:[ans,wr,wr2,wr3],'Ask your friend:',()=>peek(it))}
+function ask(it,ans,opts,label,done){const L=PB.level,q={tries:0};const ph=PB.phase;
+ let body;if(L<3)body=`<div class="ans">${shuffle(opts).map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{q.toks=shuffle(ans.split(' ').map(t=>({t})));q.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${q.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${it[1]}</span><div class="txt">${label}</div>${body}<div class="tip" id="tip"></div>`;PB.ans=ans;
+ const fin=(ok,b,got)=>{if(PB.phase!==ph)return;if(!ok){q.tries++;PB.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${it[0]}: “${got}” → “${ans}”`);
+   $('#tip').textContent=it[2]?'More than one (pickles, cookies…) → are / aren\'t':'Salt, butter, hot sauce… → is / isn\'t';pbhud();return}
+  if(b)b.classList.add('good');beep(true);PB.phase=ph+'-ok';PB.total++;if(q.tries===0){PB.ok++;PB.combo++;PB.coins+=10+(it[3]?5:0)}else{PB.combo=0;PB.coins+=4}pbhud();
+  $('#tip').innerHTML=`✅ ${esc(ans)}`;const P0=PB;speakThen(ans,()=>{if(PB===P0)done()},1100)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=q.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(q.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',q.put.includes(+b.dataset.k)));$('#chk').disabled=q.put.length!==q.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{q.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!q.put.includes(x)){q.put.push(x);draw()}});
+  $('#clr').onclick=()=>{q.put=[];draw()};$('#chk').onclick=()=>{const g=q.put.map(x=>q.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){q.put=[];draw()}};draw()}}
+function peek(it){const b=PB.baskets[PB.bi],y=b.yes.has(it);PB.phase='answer';$('#lid').classList.add('open');tnClick(500);
+ $('#inside').innerHTML=y?`<span class="pb-pop">${it[1]}</span>`:`<span class="pb-pop no">${it[1]}</span>`;
+ const ans=pbA(it,y),all=[pbA(it,!y),`${y?'Yes':'No'}, there ${it[2]?(y?'is':"isn't"):(y?'are':"aren't")}.`,`${y?'No':'Yes'}, there ${it[2]?(y?"isn't":'is'):(y?'are':"aren't")}.`];
+ ask(it,ans,PB.level<2?[ans,all[0],all[1]]:[ans,...all],y?'You see it! Answer:':'It\'s not there! Answer:',()=>{if(y)b.plate.push(it);b.qi++;nextItem()})}
+function picnicEnd(){pbStop();PB.phase='end';const p=PB.ok/Math.max(1,PB.total),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=PB.level;
+ logR('u9-picnic',s,PB.ok,PB.total,lv);if(s>(ST['u9-picnic']||0))ST['u9-picnic']=s;const nb=PB.coins>(ST['pic-best']||0);if(nb)ST['pic-best']=PB.coins;
+ const up=s>=2&&lv>=(ST['pic-level']||1)&&lv<3;if(up)ST['pic-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Picnic Basket · Level ${lv}</div><div class="big">🧺🍽️</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Perfect picnic! 🧺':s===2?'Yummy work!':'Keep practising — you can do it!'}</h2>
+ <p>Right the first time: <b>${PB.ok}/${PB.total}</b><br>Coins: <b>🪙 ${PB.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 9</button></div></div></div>`;
+ $('#nl').onclick=()=>picnicStart(up?lv+1:lv);$('#bk').onclick=()=>{PB=null;location.hash='#unit-9'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1353,13 +1434,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='ridealong')return rideIntro();
  if(h==='clinic')return clinicIntro();
  if(h==='lostfound')return lostIntro();
- if(h==='cabinet')return cabinetIntro(); if(h==='painter')return painterIntro();
+ if(h==='cabinet')return cabinetIntro(); if(h==='painter')return painterIntro(); if(h==='picnic')return picnicIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;ccStop();CC=null;npStop();NP=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;ccStop();CC=null;npStop();NP=null;pbStop();PB=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__CC',{get:()=>CC});Object.defineProperty(window,'__NP',{get:()=>NP});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__CC',{get:()=>CC});Object.defineProperty(window,'__NP',{get:()=>NP});Object.defineProperty(window,'__PB',{get:()=>PB});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
