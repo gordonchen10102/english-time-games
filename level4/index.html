@@ -552,6 +552,23 @@ h3{font-size:24px;margin:26px 0 4px}
 /* light cards keep dark text, also when the device is in dark mode */
 .ar-att,.ar-kid,.ar-prize,.ar-shelf,.ar-word,.ar-map,.cp-bub,.cp-ph,.fd-bub,.fd-clue,.ft-cust,.ft-food,.ft-mi,.ft-need,.ft-tray,.or-card,.or-win,.sp-chart,.sp-slot,.sp-who,.sp-st,.ss-card,.ss-z,.tn-b,.tn-plan,.tn-pi,.tn-me .kid,.phx,.isl-deco{color:#1d2433}
 .ss-z.y b{color:#1b7a3a}.ss-z.n b{color:#c0392b}
+/* ---- Safari Snap ---- */
+.sf-sav{position:relative;height:320px;margin-top:10px;border-radius:24px;overflow:hidden;box-shadow:0 5px 0 var(--line);background:linear-gradient(#ffd8a8,#ffe8c2 48%,#e9c46a 48%,#d4a84a)}
+.sf-sun{position:absolute;right:20px;top:12px;font-size:44px}.sf-tree{position:absolute;font-size:70px;top:62px}.sf-tree.a{left:6%}.sf-tree.b{right:18%;font-size:56px;top:74px}
+.sf-group{position:absolute;left:10px;top:10px;right:80px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fffffff0;color:#1d2433;border-radius:16px;padding:4px 10px;font-size:14px;z-index:3}
+.sf-group span{display:inline-grid;justify-items:center;font-size:26px;line-height:1;background:#fff8e7;border-radius:10px;padding:2px 6px}.sf-group span small{font-size:10px;font-weight:800}.sf-group span.x{background:#f1e6ff}
+.sf-path{position:absolute;left:0;right:0;bottom:40px;height:170px}
+.sf-an{position:absolute;bottom:0;left:100%;display:grid;justify-items:center;background:none;border:none;padding:0;cursor:pointer;animation:sfwalk linear forwards;color:#1d2433}
+.sf-an span{font-size:var(--sz);line-height:1;filter:drop-shadow(0 4px 0 #0002)}.sf-an small{font-weight:800;font-size:12px;background:#ffffffcc;border-radius:8px;padding:0 6px}.sf-an.x small{background:#f1e6ff}
+.sf-an.miss span{filter:grayscale(1)}
+@keyframes sfwalk{from{left:100%}to{left:-140px}}
+.sf-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}.sf-flash.on{animation:flash .35s}
+@keyframes flash{20%{opacity:.85}}
+.sf-jeep{position:absolute;left:12px;bottom:6px;font-size:40px;z-index:2}
+.sf-photo{display:grid;justify-items:center;background:#fff;color:#1d2433;padding:8px 10px 6px;border-radius:6px;box-shadow:0 4px 10px #0003;transform:rotate(-3deg);width:max-content;margin:12px auto}
+.sf-photo span{font-size:64px;line-height:1.1}.sf-photo small{font-weight:800}
+.sf-album{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sf-album .sf-photo{margin:4px}.sf-album .sf-photo span{font-size:40px}.sf-album .sf-photo:nth-child(even){transform:rotate(3deg)}
+@media (max-width:560px){.sf-sav{height:340px}.sf-group{right:10px}}
 
 </style>
 </head>
@@ -1516,6 +1533,73 @@ function oceanEnd(){orStop();OR.phase='end';const p=(OR.first+OR.qOk)/(OR.total+
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 7</button></div></div></div>`;
  $('#nl').onclick=()=>oceanStart(up?lv+1:lv);$('#bk').onclick=()=>{OR=null;location.hash='#unit-7'}}
 
+/* ---------- Unit 8 feature game: Safari Snap ---------- */
+// [name, picture, height, weight, speed, add-on]
+const SFA=[['giraffe','🦒',6,5,5],['elephant','🐘',5,6,3],['chimpanzee','🐒',4,3,4],['cheetah','🐆',3,2,6],['snake','🐍',2,1,2],['turtle','🐢',1,1.5,1]];
+const SFX=[['zebra','🦓',3.6,3.4,5.5,1],['hippo','🦛',2.6,5.5,2.5,1]];
+// [adjective, superlative, data index, +1 = most / -1 = least, wrong forms]
+const SFQ=[['tall','tallest',2,1,['taller','most tall','talest']],['short','shortest',2,-1,['shorter','most short','shortist']],['fat','fattest',3,1,['fatter','most fat','fatest']],['thin','thinnest',3,-1,['thinner','most thin','thinest']],['fast','fastest',4,1,['faster','most fast','fastist']],['slow','slowest',4,-1,['slower','most slow','slowist']]];
+FEAT[8]={hash:'safari',key:'u8-safari',ic:'📸',name:'Safari Snap',d:'Ride the jeep and snap a photo of the tallest, fastest or thinnest animal!',xt:'Add-on animals',xs:()=>SFX.map(v=>[v[0],v[1]])};
+let SF=null;
+const sfStop=()=>{if(SF){clearTimeout(SF.tm);clearInterval(SF.sp);SF.tm=SF.sp=null}};
+function safariIntro(){const lv=ST['safari-level']||1,best=ST['safari-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-8" aria-label="Back to Unit 8" style="display:grid;place-items:center">←</a><b>Unit 8 · Land Animals</b></div>
+ <div class="uhead" style="--c:#c77d1a"><h2>📸 Safari Snap</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">You're the safari photographer! 🚙<br>1️⃣ Read the photo contest: “Which one is the <b>tallest</b>?”<br>2️⃣ The animals walk past — tap to snap a photo 📸 of the right one!<br>3️⃣ Answer: “The giraffe is <b>the tallest</b>.” (not taller, not most tall!)</div>
+ <div class="tip">${lv<2?'Level 2: bigger groups, faster animals, and the contest is spoken only!':'Level 3: the fastest animals of all, and you build the sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['safari-addons']!==false}"><span class="sw2"></span><span>Add-on animals <span class="xw">(zebra, hippo)</span><br><small class="note">Purple animals are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start the safari · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['safari-addons']=v;save()};
+ $('#go').onclick=()=>safariStart(lv);if($('#l1'))$('#l1').onclick=()=>safariStart(1)}
+function safariStart(level){sfStop();const all=[...SFA,...(ST['safari-addons']!==false?SFX:[])],n=level>=2?4:3;
+ const cs=[];const qs=shuffle(SFQ);for(let i=0;i<(level>=2?6:5);i++){const q=qs[i%qs.length];let g;
+  for(let t=0;t<30;t++){g=shuffle(all).slice(0,n);const v=g.map(a=>a[q[2]]),best=q[3]>0?Math.max(...v):Math.min(...v);if(v.filter(x=>x===best).length===1)break}
+  const win=[...g].sort((a,b)=>(b[q[2]]-a[q[2]])*q[3])[0];cs.push({q,g,win})}
+ SF={level,cs,ci:0,coins:0,combo:0,first:0,total:0,qOk:0,qN:0,album:[],phase:'snap',walk:level>=3?4200:level>=2?5200:6500};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="fq" aria-label="Quit">✕</button><span class="pill">📸 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="sf-sav" id="sav"><span class="sf-sun">☀️</span><span class="sf-tree a">🌳</span><span class="sf-tree b">🌴</span><div class="sf-group" id="grp"></div><div class="sf-path" id="path"></div><div class="sf-flash" id="flash"></div><span class="sf-jeep">🚙</span></div>
+ <div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{sfStop();SF=null;location.hash='#safari';route()};nextContest()}
+function sfhud(){$('#coins').textContent='🪙 '+SF.coins;$('#combo').textContent='🔥 '+SF.combo;$('#left').textContent=`📸 ${Math.min(SF.ci+1,SF.cs.length)}/${SF.cs.length}`}
+function nextContest(){sfStop();if(SF.ci>=SF.cs.length)return safariEnd();const c=SF.cs[SF.ci];c.tries=0;SF.phase='snap';sfhud();
+ const q=`Which one is the ${c.q[1]}?`;c.say=q;
+ $('#grp').innerHTML=`<b>Today's group:</b> ${c.g.map(a=>`<span class="${a[5]?'x':''}">${a[1]}<small>${esc(a[0])}</small></span>`).join('')}`;$('#path').innerHTML='';
+ $('#task').innerHTML=`<span class="item">📸</span><div class="txt">Photo contest: <b>${SF.level<2?esc(q):'listen!'}</b><br><small>Snap a photo of the right animal as it walks past.</small></div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(q);speak(q);
+ let k=0;const order=shuffle([...c.g]);const spawn=()=>{if(!SF||SF.phase!=='snap'||SF.cs[SF.ci]!==c)return;const a=order[k%order.length];k++;if(k%order.length===0)order.splice(0,order.length,...shuffle(c.g));
+  const el=document.createElement('button');el.className='sf-an'+(a[5]?' x':'');el.innerHTML=`<span>${a[1]}</span><small>${esc(a[0])}</small>`;el.style.animationDuration=SF.walk+'ms';el.style.setProperty('--sz',(36+a[2]*6)+'px');
+  el.onclick=()=>snap(el,a,c);$('#path').appendChild(el);setTimeout(()=>el.remove(),SF.walk+80)};
+ spawn();SF.sp=setInterval(spawn,Math.round(SF.walk/(c.g.length+.5)))}
+function snap(el,a,c){if(!SF||SF.phase!=='snap')return;const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');tnClick(1200);
+ if(a!==c.win){c.tries++;SF.combo=0;beep(false);el.classList.add('miss');const adj=c.q;
+  if(window.GOJU)GOJU.miss(`${c.say} — snapped the ${a[0]}, not the ${c.win[0]}`);
+  $('#tip').textContent=`That's the ${a[0]}. Is it the ${adj[1]} in the group? Look again!`;sfhud();return}
+ SF.phase='say';sfStop();el.classList.add('snapped');beep(true);SF.album.push(c);$('#path').innerHTML=`<div class="sf-photo"><span>${a[1]}</span><small>the ${c.q[1]}!</small></div>`;sayContest(c)}
+function sayContest(c){const ans=`The ${c.win[0]} is the ${c.q[1]}.`,L=SF.level,other=pick(c.g.filter(a=>a!==c.win));c.ans=ans;
+ const opts=shuffle([ans,`The ${c.win[0]} is the ${c.q[4][0]}.`,`The ${c.win[0]} is the ${c.q[4][1]}.`,`The ${other[0]} is the ${c.q[1]}.`]);
+ let body;if(L<3)body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{c.toks=shuffle(ans.split(' ').map(t=>({t})));c.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${c.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${c.win[1]}</span><div class="txt">📸 Click! Great photo!<br><b>${esc(c.say)}</b></div>${body}<div class="tip" id="tip"></div>`;
+ const fin=(ok,b,got)=>{if(SF.phase!=='say')return;if(!ok){c.tries++;SF.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${c.say} — “${got}” → “${ans}”`);$('#tip').textContent=`Use “the” + -est: the ${c.q[1]}.`;sfhud();return}
+  if(b)b.classList.add('good');beep(true);SF.phase='said';SF.total++;if(c.tries===0){SF.first++;SF.combo++}else SF.combo=0;const gain=(c.tries===0?14+Math.min(SF.combo-1,5)*2:5)+(c.win[5]?5:0);SF.coins+=gain;sfhud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;const S0=SF;speakThen(ans,()=>{if(SF!==S0)return;SF.ci++;nextContest()},1400)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=c.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(c.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',c.put.includes(+b.dataset.k)));$('#chk').disabled=c.put.length!==c.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{c.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!c.put.includes(k)){c.put.push(k);draw()}});
+  $('#clr').onclick=()=>{c.put=[];draw()};$('#chk').onclick=()=>{const g=c.put.map(k=>c.toks[k].t).join(' ');fin(g===ans,null,g);if(g!==ans){c.put=[];draw()}};draw()}}
+function safariEnd(){sfStop();SF.phase='end';const p=SF.first/SF.total,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=SF.level;
+ logR('u8-safari',s,SF.first,SF.total,lv);if(s>(ST['u8-safari']||0))ST['u8-safari']=s;const nb=SF.coins>(ST['safari-best']||0);if(nb)ST['safari-best']=SF.coins;
+ const up=s>=2&&lv>=(ST['safari-level']||1)&&lv<3;if(up)ST['safari-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Safari Snap · Level ${lv}</div>
+ <div class="sf-album">${SF.album.map(c=>`<div class="sf-photo"><span>${c.win[1]}</span><small>the ${c.q[1]}</small></div>`).join('')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Super photographer! 📸':s===2?'Great safari!':'Keep practising — you can do it!'}</h2>
+ <p>Perfect photos (right animal + right sentence): <b>${SF.first}/${SF.total}</b><br>Coins: <b>🪙 ${SF.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 8</button></div></div></div>`;
+ $('#nl').onclick=()=>safariStart(up?lv+1:lv);$('#bk').onclick=()=>{SF=null;location.hash='#unit-8'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1582,12 +1666,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='truck')return truckIntro();
  if(h==='seasons')return seasonsIntro();
  if(h==='ocean')return oceanIntro();
+ if(h==='safari')return safariIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;sfStop();SF=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});
 }
 </script>
 </body>
