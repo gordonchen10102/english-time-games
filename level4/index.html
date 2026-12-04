@@ -511,6 +511,29 @@ h3{font-size:24px;margin:26px 0 4px}
 .ft-mi{display:grid;justify-items:center;background:#fff;border:3px solid #ffd23f;border-radius:16px;padding:8px;cursor:pointer}.ft-mi span{font-size:38px;line-height:1.1}.ft-mi small{font-weight:800}.ft-mi.x{background:#f1e6ff;border-color:#b48ef0}
 @media (max-width:560px){.ft-food{width:56px;height:56px;font-size:36px}}
 .ft-ghost{opacity:.3;font-style:normal;filter:grayscale(1)}
+/* ---- Season Spinner ---- */
+.ss-scene{position:relative;height:300px;margin-top:10px;border-radius:24px;overflow:hidden;background:var(--bg2,var(--bg));box-shadow:0 5px 0 var(--line);background:linear-gradient(var(--bg,#e8f6ff),#fff);transition:background .8s}
+.ss-scene{--bg:#e8f6ff}
+.ss-ground{position:absolute;left:0;right:0;bottom:0;height:70px;background:#8fd16f;transition:background .8s}
+.ss-scene[data-s=fall] .ss-ground{background:#d9a35b}.ss-scene[data-s=winter] .ss-ground{background:#f4f8ff;box-shadow:inset 0 6px 0 #dfe9fb}.ss-scene[data-s=spring] .ss-ground{background:#9be07c}
+.ss-sun{position:absolute;left:18px;top:14px;font-size:46px}
+.ss-tree{position:absolute;left:12%;bottom:52px;font-size:92px;line-height:1;transition:transform .4s}
+.ss-kid{position:absolute;left:30%;bottom:58px;font-size:56px}
+.ss-fx{position:absolute;inset:0;pointer-events:none;z-index:3}
+.ss-p{position:absolute;top:-30px;font-size:24px;animation:sfall linear forwards}
+@keyframes sfall{to{transform:translate(40px,340px) rotate(300deg)}}
+.ss-wheelbox{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:min(220px,46%);aspect-ratio:1;z-index:2}
+.ss-ptr{position:absolute;left:50%;top:-14px;transform:translateX(-50%);color:#e63973;font-size:28px;z-index:3;text-shadow:0 2px 0 #fff}
+.ss-wheel{position:absolute;inset:0;border-radius:50%;border:6px solid #fff;box-shadow:0 6px 0 #0002;background:conic-gradient(#ffb3d1 0 90deg,#7fd3ff 90deg 180deg,#ffb26b 180deg 270deg,#cfe0ff 270deg 360deg);transition:transform 2.2s cubic-bezier(.2,.8,.2,1)}
+.ss-wl{position:absolute;left:50%;top:50%;font-size:38px;line-height:1;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-150%)}
+.ss-wl small{font:800 13px Nunito,sans-serif;color:#1d2433}
+.ss-cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;flex-basis:100%}
+.ss-card{display:grid;justify-items:center;min-width:110px;background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px;cursor:pointer}.ss-card span{font-size:38px;line-height:1.1}.ss-card small{font-weight:800;font-size:14px}
+.ss-card.x{background:#f1e6ff;border-color:#b48ef0}.ss-card.sel{outline:4px solid #ffd23f;transform:translateY(-4px)}
+.ss-zones{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex-basis:100%}
+.ss-z{display:grid;gap:4px;min-height:90px;border-radius:18px;border:3px dashed;padding:10px;cursor:pointer;align-content:start;background:#fff}
+.ss-z b{font:800 22px "Baloo 2",sans-serif}.ss-z span{font-size:30px}.ss-z.y{border-color:var(--ok);background:#effbf2}.ss-z.n{border-color:var(--bad);background:#fff1f1}
+@media (max-width:560px){.ss-tree{font-size:64px}.ss-kid{font-size:40px;left:34%}.ss-wl{font-size:24px}.ss-wl small{font-size:10px}.ss-card{min-width:90px}}
 
 </style>
 </head>
@@ -1320,6 +1343,79 @@ function truckEnd(){ftStop();FT.phase='end';const p=(FT.first+FT.qOk)/(FT.total+
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 5</button></div></div></div>`;
  $('#nl').onclick=()=>truckStart(up?lv+1:lv);$('#bk').onclick=()=>{FT=null;location.hash='#unit-5'}}
 
+/* ---------- Unit 6 feature game: Season Spinner ---------- */
+const SSN=[['spring','🌸','#ffd6e8','🌷'],['summer','☀️','#bdeaff','🌳'],['fall','🍁','#ffe0b8','🍂'],['winter','❄️','#e6f0ff','🌲']];
+const SSX=[['go swimming','🏊','summer',1],['fly a kite','🪁','spring',1],['go ice skating','⛸️','winter',1],['eat watermelon','🍉','summer',1],['rake the leaves','🧹','fall',1],['see the cherry blossoms','🌸','spring',1]];
+FEAT[6]={hash:'seasons',key:'u6-seasons',ic:'🎡',name:'Season Spinner',d:'Spin the season wheel and watch the weather change — what will you do, and what won\'t you do?',xt:'Add-on activities',xs:()=>SSX.map(v=>[v[0],v[1]])};
+let SS=null;
+const ssStop=()=>{if(SS){clearTimeout(SS.tm);clearInterval(SS.fx);SS.tm=SS.fx=null}};
+function seasonsIntro(){const lv=ST['seasons-level']||1,best=ST['seasons-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-6" aria-label="Back to Unit 6" style="display:grid;place-items:center">←</a><b>Unit 6 · Seasons</b></div>
+ <div class="uhead" style="--c:#43aa8b"><h2>🎡 Season Spinner</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">1️⃣ Spin the wheel to choose a season — watch the weather change! ❄️🌸☀️🍁<br>2️⃣ Sort the activity cards: ✅ <b>I'll</b> do it this season, or ❌ <b>I won't</b>.<br>3️⃣ Say it: “I'll build a snowman in the winter.” “I won't go to the beach in the winter.”</div>
+ <div class="tip">${lv<2?'Level 2: “we” plans too, and the sentences are spoken only — listen!':'Level 3: more cards, and you build the sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['seasons-addons']!==false}"><span class="sw2"></span><span>Add-on activities <span class="xw">(go swimming, fly a kite, go ice skating…)</span><br><small class="note">Purple cards are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start spinning · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['seasons-addons']=v;save()};
+ $('#go').onclick=()=>seasonsStart(lv);if($('#l1'))$('#l1').onclick=()=>seasonsStart(1)}
+function seasonsStart(level){ssStop();const add=ST['seasons-addons']!==false,acts=[...U[6].vp.map(v=>[v[0],v[1],v[2]]),...(add?SSX:[])];
+ SS={level,acts,order:shuffle([0,1,2,3]),r:0,rot:0,coins:0,combo:0,first:0,total:0,qOk:0,qN:0,phase:'spin'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="xq" aria-label="Quit">✕</button><span class="pill">🎡 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="ss-scene" id="scene"><div class="ss-fx" id="fx"></div><span class="ss-sun" id="sun"></span><span class="ss-tree" id="tree">🌳</span><span class="ss-kid">🧒</span><div class="ss-ground"></div>
+ <div class="ss-wheelbox"><div class="ss-ptr">▼</div><div class="ss-wheel" id="wheel">${SSN.map((s,i)=>`<span class="ss-wl" style="--a:${45+90*i}deg">${s[1]}</span>`).join('')}</div></div></div>
+ <div class="task" id="task"></div></div>`;
+ $('#xq').onclick=()=>{ssStop();SS=null;location.hash='#seasons';route()};spinUI()}
+function sshud(){$('#coins').textContent='🪙 '+SS.coins;$('#combo').textContent='🔥 '+SS.combo;$('#left').textContent=`🎡 ${Math.min(SS.r+1,4)}/4`}
+function spinUI(){ssStop();if(SS.r>=4)return seasonsEnd();SS.phase='spin';sshud();
+ $('#task').innerHTML=`<span class="item">🎡</span><div class="txt">Spin the wheel! Which season will it be?</div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="spin">Spin! 🎡</button></div>`;
+ $('#spin').onclick=()=>{if(SS.phase!=='spin')return;SS.phase='spinning';tnClick(600);const i=SS.order[SS.r];SS.rot+=1080+((360-(45+90*i))-(SS.rot%360)+360)%360;$('#wheel').style.transform=`rotate(${SS.rot}deg)`;
+  SS.tm=setTimeout(()=>{setSeason(i);beep(true);sortUI(i)},2300)}}
+function setSeason(i){const s=SSN[i],sc=$('#scene');SS.season=s;sc.style.setProperty('--bg',s[2]);sc.dataset.s=s[0];$('#tree').textContent=s[3];$('#sun').textContent=s[0]==='summer'?'☀️':s[0]==='winter'?'☁️':s[0]==='spring'?'🌤️':'🌥️';
+ clearInterval(SS.fx);const fx=$('#fx');fx.innerHTML='';const P={spring:'🌸',summer:'',fall:'🍂',winter:'❄️'}[s[0]];
+ if(P)SS.fx=setInterval(()=>{if(!fx.isConnected)return;const e=document.createElement('span');e.className='ss-p';e.textContent=P;e.style.left=Math.random()*100+'%';e.style.animationDuration=(3+Math.random()*3)+'s';fx.appendChild(e);setTimeout(()=>e.remove(),6000)},450);
+ speak(`It's ${s[0]}!`)}
+function sortUI(i){const s=SSN[i],L=SS.level,n=L>=3?5:4;const fit=shuffle(SS.acts.filter(a=>a[2]===s[0])),no=shuffle(SS.acts.filter(a=>a[2]!==s[0]));
+ const k=Math.min(fit.length,L>=3?2:Math.max(1,Math.min(2,fit.length)));SS.cards=shuffle([...fit.slice(0,k),...no.slice(0,n-k)]).map(a=>({a,ok:a[2]===s[0],done:0,tries:0}));SS.sel=null;SS.phase='sort';sshud();drawSort()}
+function drawSort(){const s=SS.season;
+ $('#task').innerHTML=`<span class="item">${s[1]}</span><div class="txt">It's <b>${s[0]}</b>! Tap a card, then tap ✅ <b>I'll</b> or ❌ <b>I won't</b>.</div>
+ <div class="ss-cards">${SS.cards.map((c,j)=>c.done?'':`<button class="ss-card${c.a[3]?' x':''}${SS.sel===j?' sel':''}" data-j="${j}"><span>${c.a[1]}</span><small>${esc(c.a[0])}</small></button>`).join('')}</div>
+ <div class="ss-zones"><button class="ss-z y" data-z="1"><b>✅ I'll…</b><span>${SS.cards.filter(c=>c.done&&c.ok).map(c=>c.a[1]).join(' ')}</span></button><button class="ss-z n" data-z="0"><b>❌ I won't…</b><span>${SS.cards.filter(c=>c.done&&!c.ok).map(c=>c.a[1]).join(' ')}</span></button></div><div class="tip" id="tip"></div>`;
+ $('#task').querySelectorAll('.ss-card').forEach(b=>b.onclick=()=>{SS.sel=+b.dataset.j;speak(SS.cards[SS.sel].a[0]);drawSort()});
+ $('#task').querySelectorAll('.ss-z').forEach(b=>b.onclick=()=>sortTo(b.dataset.z==='1',b))}
+function sortTo(y,b){if(SS.phase!=='sort')return;if(SS.sel==null){$('#tip').textContent='👆 First tap a card!';return}const c=SS.cards[SS.sel],s=SS.season;
+ if(y!==c.ok){c.tries++;SS.combo=0;beep(false);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);
+  if(window.GOJU)GOJU.miss(`${s[0]}: ${c.a[0]} — sorted into ${y?"I'll":"I won't"}`);
+  $('#tip').textContent=y?`Hmm… can you ${c.a[0]} in the ${s[0]}? ${c.a[1]} is for the ${c.a[2]}!`:`Think again — ${c.a[0]} is great in the ${s[0]}!`;sshud();return}
+ c.done=1;SS.total++;if(c.tries===0){SS.first++;SS.combo++}else SS.combo=0;const gain=(c.tries===0?8+Math.min(SS.combo-1,5)*2:3)+(c.a[3]?5:0);SS.coins+=gain;beep(true);SS.sel=null;sshud();
+ const sent=c.ok?`I'll ${c.a[0]} in the ${s[0]}.`:`I won't ${c.a[0]} in the ${s[0]}.`;speak(sent);drawSort();$('#tip').innerHTML=`${c.ok?'✅':'❌'} ${esc(sent)} <b>+${gain} 🪙</b>`;
+ if(SS.cards.every(c=>c.done)){SS.phase='say';const S0=SS;SS.tm=setTimeout(()=>{if(SS===S0)sayUI()},1600)}}
+function sayUI(){const s=SS.season,L=SS.level,c=pick(SS.cards.filter(x=>L<2?true:Math.random()<.5||!x.ok)),we=L>=2&&Math.random()<.4;
+ const S=we?['We','We\'ll','We won\'t','We willn\'t']:['I','I\'ll','I won\'t','I willn\'t'],ans=`${c.ok?S[1]:S[2]} ${c.a[0]} in the ${s[0]}.`,b=c.a[0].split(' '),bad=[b[0]+(b[0].endsWith('e')?'':'')+'ing',...b.slice(1)].join(' ');
+ const opts=shuffle([...new Set([ans,`${c.ok?S[2]:S[1]} ${c.a[0]} in the ${s[0]}.`,`${c.ok?S[1]:S[3]} ${c.ok?bad:c.a[0]} in the ${s[0]}.`,`${S[0]} will to ${c.a[0]} in the ${s[0]}.`])]);
+ SS.q={c,ans,tries:0};sshud();
+ let body;if(L<3)body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{SS.q.toks=shuffle(ans.split(' ').map(t=>({t})));SS.q.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${SS.q.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${c.a[1]}</span><div class="txt">${s[1]} ${s[0]} + ${c.a[1]} ${esc(c.a[0])} ${c.ok?'✅':'❌'}<br>${we?'<b>We</b> make plans together!':'Say it!'}</div>${L>=2?'<button class="back" id="ts" aria-label="Hear it">🔊</button>':''}${body}<div class="tip" id="tip"></div>`;
+ if($('#ts'))$('#ts').onclick=()=>speak(`${c.a[0]} in the ${s[0]}`);
+ const fin=(ok,b,got)=>{const q=SS.q;if(SS.phase!=='say')return;if(!ok){q.tries++;SS.combo=0;beep(false);if(b)b.classList.add('wrong');else if(window.GOJU)GOJU.miss(`${s[0]} + ${c.a[0]} — built “${got}” → “${ans}”`);$('#tip').textContent=`${c.ok?'✅ = will → “'+S[1]+'”':'❌ = will not → “'+S[2]+'”'} + the plain verb.`;sshud();return}
+  if(b)b.classList.add('good');beep(true);SS.phase='said';SS.qN++;if(q.tries===0){SS.qOk++;SS.combo++}else SS.combo=0;SS.coins+=15;sshud();$('#tip').innerHTML=`✅ ${esc(ans)} <b>+15 🪙</b>`;
+  const S0=SS;speakThen(ans,()=>{if(SS!==S0)return;SS.r++;spinUI()},1500)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b)});
+ else{const q=SS.q,sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=q.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(q.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',q.put.includes(+b.dataset.k)));$('#chk').disabled=q.put.length!==q.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{q.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!q.put.includes(k)){q.put.push(k);draw()}});
+  $('#clr').onclick=()=>{q.put=[];draw()};$('#chk').onclick=()=>{const g=q.put.map(k=>q.toks[k].t).join(' ');fin(g===ans,null,g);if(g!==ans){q.put=[];draw()}};draw()}}
+function seasonsEnd(){ssStop();SS.phase='end';const p=(SS.first+SS.qOk)/(SS.total+SS.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=SS.level;
+ logR('u6-seasons',s,SS.first+SS.qOk,SS.total+SS.qN,lv);if(s>(ST['u6-seasons']||0))ST['u6-seasons']=s;const nb=SS.coins>(ST['seasons-best']||0);if(nb)ST['seasons-best']=SS.coins;
+ const up=s>=2&&lv>=(ST['seasons-level']||1)&&lv<3;if(up)ST['seasons-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Season Spinner · Level ${lv}</div><div class="big">🌸☀️🍁❄️</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Season master! 🎡':s===2?'Great planning!':'Keep practising — you can do it!'}</h2>
+ <p>Cards sorted on the first try: <b>${SS.first}/${SS.total}</b> · Sentences: <b>${SS.qOk}/${SS.qN}</b><br>Coins: <b>🪙 ${SS.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 6</button></div></div></div>`;
+ $('#nl').onclick=()=>seasonsStart(up?lv+1:lv);$('#bk').onclick=()=>{SS=null;location.hash='#unit-6'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1384,12 +1480,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='tidy')return tidyIntro();
  if(h==='errands')return errandsIntro();
  if(h==='truck')return truckIntro();
+ if(h==='seasons')return seasonsIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});
 }
 </script>
 </body>
