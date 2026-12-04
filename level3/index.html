@@ -470,6 +470,20 @@ h3{font-size:24px;margin:26px 0 4px}
 .lf-it.on{border-color:#ffd23f;transform:translateY(-6px) scale(1.1);box-shadow:0 0 0 4px #ffd23f55}.lf-it.x{background:#f1e6ff}
 .lf-owners{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
 .lf-own{display:grid;justify-items:center;gap:3px;background:#fff;border-radius:14px;padding:6px}.lf-own>span:first-child{font-size:34px;line-height:1}.lf-bag{font-size:20px;line-height:1.2;text-align:center}
+/* ---- Cabinet Check ---- */
+.cc-room{margin-top:10px;border-radius:24px;padding:14px;box-shadow:0 5px 0 var(--line);background:repeating-linear-gradient(0deg,#e0f7fa 0 30px,#f0fbfc 30px 60px);color:#1d2433}
+.cc-owner{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:10px}.cc-owner span{font-size:44px;line-height:1}.cc-owner b{font:800 20px "Baloo 2",sans-serif;background:#fff;border-radius:999px;padding:0 14px}
+.cc-cab{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;background:#f4e1c1;border:6px solid #c9a37a;border-radius:16px;padding:10px}
+.cc-door{min-height:130px;border-radius:10px;border:3px solid #c9a37a;background:linear-gradient(90deg,#fff 0 88%,#e8d5b5 88%);cursor:pointer;display:grid;place-items:center;color:#1d2433;position:relative}
+.cc-door::after{content:'';position:absolute;right:16%;top:50%;width:8px;height:22px;border-radius:4px;background:#c9a37a}
+.cc-door .lab{display:grid;justify-items:center;font-size:34px;line-height:1.1;opacity:.85}.cc-door .lab small{font-size:13px;font-weight:800}
+.cc-door.open{background:#fffdf5;box-shadow:inset 0 0 0 4px #f4e1c1}.cc-door.open::after{display:none}.cc-door .in{font-size:56px;animation:popin2 .4s}.cc-door.x{border-color:#b48ef0}
+.cc-store{background:#fff;border-radius:16px;overflow:hidden}.cc-sign{text-align:center;font:800 20px "Baloo 2",sans-serif;color:#fff;background:#2a9d8f;padding:4px}
+.cc-shelf{display:flex;gap:14px;justify-content:center;padding:16px;flex-wrap:wrap}.cc-prod{position:relative;font-size:46px;line-height:1;padding:8px;border-radius:12px;background:#f7f7f7}
+.cc-prod i{position:absolute;right:-10px;top:-8px;background:#ffd23f;font:800 14px Nunito,sans-serif;font-style:normal;border-radius:8px;padding:0 6px;transform:rotate(8deg)}
+.cc-prod.on{outline:4px solid #ffd23f}.cc-prod.sold{opacity:.35}
+.cc-pay{display:flex;align-items:center;gap:10px;flex-basis:100%;justify-content:center;flex-wrap:wrap}.cc-bill{font-size:24px;font-weight:800;border-radius:14px;border:3px solid #70e000;background:#e9ffd6;padding:8px 16px;cursor:pointer}
+.cc-paid{font:800 26px "Baloo 2",sans-serif;min-width:70px;text-align:center}
 
 </style>
 </head>
@@ -1131,6 +1145,75 @@ function lostEnd(){lfStop();LF.phase='end';const p=LF.first/LF.total,s=p>=.9?3:p
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 6</button></div></div></div>`;
  $('#nl').onclick=()=>lostStart(up?lv+1:lv);$('#bk').onclick=()=>{LF=null;location.hash='#unit-6'}}
 
+/* ---------- Unit 7 feature game: Cabinet Check ---------- */
+const CCX=[['bandages','🩹',1],['tissues','🧻',1],['comb','🪮',1],['mouthwash','🫧',1]];
+const CCP=[{n:'you',e:'🙋',s:'I',has:'have',neg:"don't"},{n:'Leo',e:'👦',s:'He',has:'has',neg:"doesn't"},{n:'Mia',e:'👧',s:'She',has:'has',neg:"doesn't"},{n:'Grandpa',e:'👴',s:'He',has:'has',neg:"doesn't"}];
+const NUMW3=['zero','one','two','three','four','five'];
+FEAT[7]={hash:'cabinet',key:'u7-cabinet',ic:'🧴',name:'Cabinet Check',d:'Open the bathroom cabinets — what do they have? Then buy what\'s missing at the drugstore!',xt:'Add-on drugstore things',xs:()=>CCX.map(v=>[v[0],v[1]])};
+let CC=null;
+const ccStop=()=>{if(CC){clearTimeout(CC.tm);CC.tm=null}};
+function cabinetIntro(){const lv=ST['cab-level']||1,best=ST['cab-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-7" aria-label="Back to Unit 7" style="display:grid;place-items:center">←</a><b>Unit 7 · Items in a Drugstore</b></div>
+ <div class="uhead" style="--c:#ff70a6"><h2>🧴 Cabinet Check</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">1️⃣ Open each bathroom cabinet door. Is it there — or empty? 🚪<br>2️⃣ Say it: “He <b>has some</b> soap.” · “He <b>doesn't have any</b> shampoo.” · “I <b>have some</b>…” · “I <b>don't have any</b>…”<br>3️⃣ Go to the drugstore and buy what's missing: “How much is it?” “It's three dollars.” Pay with 💵!</div>
+ <div class="tip">${lv<2?'Level 2: three doors in every cabinet!':'Level 3: build the sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['cab-addons']!==false}"><span class="sw2"></span><span>Add-on things <span class="xw">(bandages, tissues, comb, mouthwash)</span><br><small class="note">Purple things are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Open the cabinets · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['cab-addons']=v;save()};
+ $('#go').onclick=()=>cabStart(lv);if($('#l1'))$('#l1').onclick=()=>cabStart(1)}
+function cabStart(level){ccStop();const its=[...U[7].words.filter(w=>w[0]!=='money'),...(ST['cab-addons']!==false?CCX:[])],d=level>=2?3:2;
+ const ppl=shuffle(CCP.filter(p=>p.n!=='you')).slice(0,2);ppl.unshift(CCP[0]);
+ const cabs=ppl.map(p=>{const doors=shuffle(its).slice(0,d).map((it,i)=>({it,has:i===0?true:i===1?false:Math.random()<.5}));return{p,doors:shuffle(doors)}});
+ CC={level,cabs,ci:0,coins:0,combo:0,first:0,total:0,phase:'open',miss:[]};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="cq" aria-label="Quit">✕</button><span class="pill">🧴 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="cc-room" id="room"></div><div class="task" id="task"></div></div>`;
+ $('#cq').onclick=()=>{ccStop();CC=null;location.hash='#cabinet';route()};nextCab()}
+function cchud(){$('#coins').textContent='🪙 '+CC.coins;$('#combo').textContent='🔥 '+CC.combo;$('#left').textContent=CC.phase==='shop'||CC.phase==='pay'?'🛒 shop':`🚪 ${Math.min(CC.ci+1,CC.cabs.length)}/${CC.cabs.length}`}
+function drawCab(c){$('#room').innerHTML=`<div class="cc-owner"><span>${c.p.e}</span><b>${c.p.n==='you'?'Your':c.p.n+"'s"} cabinet</b></div><div class="cc-cab">${c.doors.map((d,i)=>`<button class="cc-door${d.open?' open':''}${d.it[2]?' x':''}" data-i="${i}">${d.open?`<span class="in">${d.has?d.it[1]:'🕸️'}</span>`:`<span class="lab">${d.it[1]}<small>${esc(d.it[0])}?</small></span>`}</button>`).join('')}</div>`;
+ $('#room').querySelectorAll('.cc-door').forEach(b=>b.onclick=()=>openDoor(c,+b.dataset.i))}
+function nextCab(){ccStop();if(CC.ci>=CC.cabs.length)return goShop();const c=CC.cabs[CC.ci];CC.phase='open';cchud();drawCab(c);
+ $('#task').innerHTML=`<span class="item">🚪</span><div class="txt">Open a door! Does ${c.p.n==='you'?'<b>your</b>':`<b>${c.p.n}'s</b>`} cabinet have it?</div><div class="tip" id="tip"></div>`;speak(c.p.n==='you'?'Open your cabinet!':`Open ${c.p.n}'s cabinet!`)}
+function openDoor(c,i){if(CC.phase!=='open')return;const d=c.doors[i];if(d.open)return;d.open=1;d.tries=0;tnClick(500);drawCab(c);CC.phase='say';
+ const p=c.p,yes=`${p.s} ${p.has} some ${d.it[0]}.`,no=`${p.s} ${p.neg} have any ${d.it[0]}.`,ans=d.has?yes:no;d.ans=ans;if(!d.has)CC.miss.push(d.it);
+ const opts=d.has?[yes,`${p.s} ${p.has} any ${d.it[0]}.`,`${p.s} ${p.s==='I'?'has':'have'} some ${d.it[0]}.`,no]:[no,`${p.s} ${p.neg} have some ${d.it[0]}.`,`${p.s} ${p.s==='I'?"doesn't":"don't"} have any ${d.it[0]}.`,yes];
+ const sh=shuffle(CC.level<2?opts.slice(0,3):opts),L=CC.level;
+ let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{d.toks=shuffle(ans.split(' ').map(t=>({t})));d.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${d.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${d.has?d.it[1]:'🕸️'}</span><div class="txt">${d.has?`There it is! ${d.it[1]}`:`It's empty! No ${esc(d.it[0])}.`} Say it:</div>${body}<div class="tip" id="tip"></div>`;
+ const fin=(ok,b,got)=>{if(CC.phase!=='say')return;if(!ok){d.tries++;CC.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${p.n} ${d.has?'has':'has no'} ${d.it[0]} — “${got}” → “${ans}”`);
+   $('#tip').textContent=d.has?`${p.s} ${p.has} some…`:`${p.s} ${p.neg} have any…`;cchud();return}
+  if(b)b.classList.add('good');beep(true);CC.total++;if(d.tries===0){CC.first++;CC.combo++}else CC.combo=0;const gain=(d.tries===0?10+Math.min(CC.combo-1,5)*2:4)+(d.it[2]?5:0);CC.coins+=gain;cchud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;CC.phase='said';const C0=CC;
+  speakThen(ans,()=>{if(CC!==C0)return;if(c.doors.every(x=>x.open)){CC.ci++;nextCab()}else{CC.phase='open';$('#task').innerHTML=`<span class="item">🚪</span><div class="txt">Open the next door!</div><div class="tip" id="tip"></div>`}},1200)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=d.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(d.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',d.put.includes(+b.dataset.k)));$('#chk').disabled=d.put.length!==d.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{d.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!d.put.includes(x)){d.put.push(x);draw()}});
+  $('#clr').onclick=()=>{d.put=[];draw()};$('#chk').onclick=()=>{const g=d.put.map(x=>d.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){d.put=[];draw()}};draw()}}
+function goShop(){CC.phase='shop';const list=[...new Map(CC.miss.map(m=>[m[0],m])).values()].slice(0,3).map(it=>({it,price:1+rnd(5)}));CC.list=list;CC.si=0;cchud();shopItem()}
+function shopItem(){if(CC.si>=CC.list.length)return cabEnd();const s=CC.list[CC.si];s.tries=0;CC.phase='shop';cchud();
+ $('#room').innerHTML=`<div class="cc-store"><div class="cc-sign">💊 DRUGSTORE 💊</div><div class="cc-shelf">${CC.list.map((x,i)=>`<span class="cc-prod${i===CC.si?' on':''}${i<CC.si?' sold':''}">${x.it[1]}<i>$${x.price}</i></span>`).join('')}</div></div>`;
+ const qt=`How much is the ${s.it[0]}?`,ans=`It's ${NUMW3[s.price]} dollar${s.price>1?'s':''}.`;s.ans=ans;
+ const opts=shuffle([...new Set([ans,`It's ${NUMW3[s.price]} dollar${s.price>1?'':'s'}.`,`It's ${NUMW3[s.price%5+1]} dollar${s.price%5+1>1?'s':''}.`])]);
+ $('#task').innerHTML=`<span class="item">🧑‍💼</span><div class="txt">You need ${esc(s.it[0])}! <b>${esc(qt)}</b> Look at the price tag 🏷️</div><div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;speak(qt);
+ $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(CC.phase!=='shop'||b.classList.contains('wrong'))return;
+  if(b.dataset.a!==ans){s.tries++;beep(false);b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} ($${s.price}) — “${b.dataset.a}”`);$('#tip').textContent=`Look at the tag: $${s.price}`;return}
+  b.classList.add('good');beep(true);speak(ans);CC.phase='pay';payUI(s)})}
+function payUI(s){let paid=0;$('#task').innerHTML=`<span class="item">💵</span><div class="txt">Pay <b>${s.price} dollar${s.price>1?'s':''}</b>! Tap the dollars.</div><div class="cc-pay"><button class="cc-bill" id="bill">💵 +1</button><span class="cc-paid" id="paid">0</span><button class="btn alt" id="undo">↺</button><button class="btn" id="pay">Pay</button></div><div class="tip" id="tip"></div>`;
+ $('#bill').onclick=()=>{paid++;tnClick(600+paid*60);$('#paid').textContent=paid+' 💵'};$('#undo').onclick=()=>{paid=0;$('#paid').textContent='0'};
+ $('#pay').onclick=()=>{if(CC.phase!=='pay')return;if(paid!==s.price){s.tries++;beep(false);$('#tip').textContent=paid<s.price?'Not enough! Add more.':'Too much! Tap ↺ and count again.';return}
+  CC.phase='paid';beep(true);CC.qN=(CC.qN||0)+1;if(s.tries===0)CC.qOk=(CC.qOk||0)+1;CC.coins+=10;cchud();$('#tip').innerHTML=`✅ Thank you! Here's your ${esc(s.it[0])}. <b>+10 🪙</b>`;const C0=CC;speakThen(`Thank you! Here's your ${s.it[0]}.`,()=>{if(CC!==C0)return;CC.si++;shopItem()},1200)}}
+function cabEnd(){ccStop();CC.phase='end';const qa=(CC.qOk||0),qn=(CC.qN||0),p=(CC.first+qa)/(CC.total+qn),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=CC.level;
+ logR('u7-cabinet',s,CC.first+qa,CC.total+qn,lv);if(s>(ST['u7-cabinet']||0))ST['u7-cabinet']=s;const nb=CC.coins>(ST['cab-best']||0);if(nb)ST['cab-best']=CC.coins;
+ const up=s>=2&&lv>=(ST['cab-level']||1)&&lv<3;if(up)ST['cab-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Cabinet Check · Level ${lv}</div><div class="big">🛍️${(CC.list||[]).map(x=>x.it[1]).join('')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Super shopper! 🛍️':s===2?'Great checking!':'Keep practising — you can do it!'}</h2>
+ <p>Sentences right the first time: <b>${CC.first}/${CC.total}</b> · Shopping: <b>${qa}/${qn}</b><br>Coins: <b>🪙 ${CC.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 7</button></div></div></div>`;
+ $('#nl').onclick=()=>cabStart(up?lv+1:lv);$('#bk').onclick=()=>{CC=null;location.hash='#unit-7'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1196,12 +1279,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='ridealong')return rideIntro();
  if(h==='clinic')return clinicIntro();
  if(h==='lostfound')return lostIntro();
+ if(h==='cabinet')return cabinetIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;ccStop();CC=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__CC',{get:()=>CC});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
