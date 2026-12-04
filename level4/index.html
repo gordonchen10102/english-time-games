@@ -476,6 +476,25 @@ h3{font-size:24px;margin:26px 0 4px}
 .sp-pe{display:grid;justify-items:center;font-size:36px;line-height:1;min-width:72px}.sp-pe small{font-size:14px;font-weight:800}
 .sp-ch{display:flex;flex-wrap:wrap;gap:8px}.sp-st{display:grid;justify-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 8px;font-size:26px}.sp-st small{font-size:12px;font-weight:800}.sp-st.x{background:#f1e6ff}
 @media (max-width:640px){.sp-rooms{grid-template-columns:1fr}.sp-slot{height:62px}.sp-pic{font-size:26px}}
+/* ---- Errand Run ---- */
+.tn-wrap{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:12px;margin-top:10px;align-items:start}
+.tn-plan{background:#fff8e7;border-radius:18px;padding:10px;box-shadow:0 5px 0 var(--line)}
+.tn-ph{font:800 18px "Baloo 2",sans-serif;margin-bottom:4px}
+.tn-pi{display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;font-weight:800;font-size:14px;line-height:1.2}
+.tn-pi .pe{font-size:24px}.tn-pi.on{background:#ffd23f55;outline:3px solid #ffd23f}.tn-pi.done{opacity:.45}.tn-pi.x .pt{color:#7b2cbf}
+.tn-map{position:relative;aspect-ratio:1;width:100%;max-width:440px;justify-self:center;border-radius:20px;background:#9ed98a;box-shadow:0 5px 0 var(--line);overflow:hidden}
+.tn-st{position:absolute;background:#7a8592}.tn-st.h{left:6%;right:6%;height:7%;transform:translateY(-50%)}.tn-st.v{top:6%;bottom:6%;width:7%;transform:translateX(-50%)}
+.tn-st.h::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:2px dashed #fff9}.tn-st.v::after{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed #fff9}
+.tn-b{position:absolute;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:14px;background:#fff;border:3px solid #e3d5b3;display:grid;place-items:center;align-content:center;gap:0;padding:2px;cursor:pointer;z-index:2}
+.tn-b span{font-size:clamp(20px,5vw,32px);line-height:1}.tn-b small{font-size:clamp(8px,1.8vw,11px);font-weight:800;line-height:1.05;text-align:center}
+.tn-b.x{background:#f1e6ff;border-color:#b48ef0}.tn-b.pop{outline:5px solid var(--ok)}
+.tn-home{position:absolute;transform:translate(-50%,0);font-size:26px;z-index:1}
+.tn-me{position:absolute;transform:translate(-50%,-50%);z-index:4;display:grid;place-items:center;transition:left .35s,top .35s}
+.tn-me .kid{font-size:30px;line-height:1;background:#fff;border-radius:50%;padding:2px;box-shadow:0 2px 0 #0003}
+.tn-me .ar{position:absolute;color:#e63973;font-size:22px;transform:rotate(var(--rot)) translateY(-30px);transition:transform .3s;text-shadow:0 0 3px #fff}
+.tn-pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;flex-basis:100%}
+.tn-ic{font-size:22px;letter-spacing:2px}
+@media (max-width:640px){.tn-wrap{grid-template-columns:1fr}.tn-plan{display:flex;flex-wrap:wrap;gap:4px}.tn-ph{flex-basis:100%}.tn-pi{font-size:12px;padding:3px 6px}.tn-pi .pe{font-size:18px}}
 
 </style>
 </head>
@@ -1088,6 +1107,113 @@ function tidyEnd(){spStop();SP.phase='end';const p=(SP.first+SP.qOk)/(SP.total+S
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 3</button></div></div></div>`;
  $('#nl').onclick=()=>tidyStart(up?lv+1:lv);$('#bk').onclick=()=>{SP=null;location.hash='#unit-3'}}
 
+/* ---------- Unit 4 feature game: Errand Run ---------- */
+// [activity, place, picture, add-on]
+const TNP=[['see a movie','movie theater','🎬'],['rent a DVD','video store','📀'],['ride the bus','bus stop','🚏'],['visit a friend',"friend's house",'🏡'],['buy a donut','donut shop','🍩'],['mail a letter','post office','🏤'],['get a haircut','barbershop','💈'],['take a taxi','taxi stand','🚕']];
+const TNX=[['go to the library','library','📚',1],['buy some flowers','flower shop','💐',1],['go to the park','park','🌳',1],['visit the zoo','zoo','🦁',1]];
+FEAT[4]={hash:'errands',key:'u4-errands',ic:'🗺️',name:'Errand Run',d:'Read the Saturday plans, then follow the directions around town!',xt:'Add-on places',xs:()=>TNX.map(v=>[v[0],v[2]])};
+let TN=null;
+const tnStop=()=>{if(TN){clearTimeout(TN.tm);TN.tm=null}};
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];// N E S W
+const tnClick=f=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.09);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.1)}catch(e){}};
+const NUMW=['','one','two','three','four'];
+// the block cell beside a street segment, on the walker's left or right
+const sideCell=(x,y,d,side)=>{const nx=x+DIRS[d][0],ny=y+DIRS[d][1];
+ if(d===0)return side==='left'?[x-1,ny]:[x,ny];if(d===2)return side==='left'?[x,y]:[x-1,y];
+ if(d===1)return side==='left'?[x,y-1]:[x,y];return side==='left'?[nx,y]:[nx,y-1]};
+function tnRoutes(turns){const out=[],inb=(x,y)=>x>=0&&x<=4&&y>=0&&y<=4,S={x:2,y:4,d:0};
+ const walk=(st,n)=>{let {x,y,d}=st,ok=true;for(let i=0;i<n;i++){x+=DIRS[d][0];y+=DIRS[d][1];if(!inb(x,y))ok=false}return ok?{x,y,d,px:x-DIRS[d][0],py:y-DIRS[d][1]}:null};
+ const finish=(st,steps)=>['left','right'].forEach(side=>{const c=sideCell(st.px,st.py,st.d,side);if(c[0]>=0&&c[0]<4&&c[1]>=0&&c[1]<4)out.push({steps:[...steps,side],cell:c,end:{x:st.x,y:st.y,d:st.d}})});
+ for(let a=1;a<=4;a++){const s1=walk(S,a);if(!s1)continue;if(turns===0){finish(s1,[['walk',a]]);continue}
+  for(const t of ['left','right']){const d2=(s1.d+(t==='left'?3:1))%4;for(let b=1;b<=3;b++){const s2=walk({...s1,d:d2},b);if(!s2)continue;
+   if(turns===1){finish(s2,[['walk',a],['turn',t],['walk',b]]);continue}
+   for(const t2 of ['left','right']){const d3=(s2.d+(t2==='left'?3:1))%4;for(let c=1;c<=2;c++){const s3=walk({...s2,d:d3},c);if(s3)finish(s3,[['walk',a],['turn',t],['walk',b],['turn',t2],['walk',c]])}}}}}
+ return out}
+const tnSay=steps=>steps.map(s=>s[0]==='walk'?`Walk ${NUMW[s[1]]} block${s[1]>1?'s':''}.`:s[0]==='turn'?`Turn ${s[1]}.`:`It's on the ${s}.`).join(' ');
+const tnIcons=steps=>steps.map(s=>s[0]==='walk'?'⬆️'.repeat(s[1]):s[0]==='turn'?(s[1]==='left'?'⬅️':'➡️'):(s==='left'?'👈':'👉')).join(' ');
+function errandsIntro(){const lv=ST['errands-level']||1,best=ST['errands-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-4" aria-label="Back to Unit 4" style="display:grid;place-items:center">←</a><b>Unit 4 · Activities in Town</b></div>
+ <div class="uhead" style="--c:#3a86ff"><h2>🗺️ Errand Run</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">1️⃣ Read the Saturday plan: ✅ “She<b>'s going to</b> mail a letter.” ❌ “She <b>isn't going to</b> take a taxi.”<br>2️⃣ For every ✅ plan, listen to the directions and walk there yourself: <b>Walk two blocks. Turn right. It's on the left.</b><br>Use the buttons ⬆️ walk · ⬅️ turn left · ➡️ turn right, then tap the place!</div>
+ <div class="tip">${lv<2?'Level 2: the directions are spoken only — and plans for I, we and they!':'Level 3: longer directions with two turns, and you build your sentences!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['errands-addons']!==false}"><span class="sw2"></span><span>Add-on places <span class="xw">(library, flower shop, park, zoo)</span><br><small class="note">Purple places are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start the errands · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['errands-addons']=v;save()};
+ $('#go').onclick=()=>errandsStart(lv);if($('#l1'))$('#l1').onclick=()=>errandsStart(1)}
+function errandsStart(level){tnStop();const add=ST['errands-addons']!==false,pl=shuffle([...TNP,...(add?TNX:[])]).slice(0,9);
+ const routes=shuffle(tnRoutes(level>=3?2:1).concat(level<2?tnRoutes(0):[]));
+ // put every place in its own block, each reachable by one route
+ const used=new Set(),placed=[];for(const p of pl){const r=routes.find(r=>!used.has(r.cell.join())&&(level<3||r.steps.length>5));if(!r)break;used.add(r.cell.join());placed.push({p,r})}
+ const nYes=level>=2?4:3,nNo=2,[nm,pr]=pick(NAMES);
+ const subj=level>=2?[[nm,pr],['I','I'],['we','we'],[`${nm} and ${pick(NAMES.filter(n=>n[0]!==nm))[0]}`,'they']]:[[nm,pr]];
+ const items=shuffle([...placed.slice(0,nYes).map(x=>({...x,yes:1})),...placed.slice(nYes,nYes+nNo).map(x=>({...x,yes:0}))]).map(it=>({...it,s:pick(subj)}));
+ TN={level,placed,items,i:0,coins:0,combo:0,first:0,total:0,nOk:0,nN:0,nm,pr,phase:'plan'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="tq" aria-label="Quit">✕</button><span class="pill">🗺️ Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="tn-wrap"><div class="tn-plan" id="plan"></div><div class="tn-map" id="map"></div></div><div class="task" id="task"></div></div>`;
+ $('#tq').onclick=()=>{tnStop();TN=null;location.hash='#errands';route()};
+ drawMap();drawPlan();nextPlan()}
+function tnhud(){$('#coins').textContent='🪙 '+TN.coins;$('#combo').textContent='🔥 '+TN.combo;$('#left').textContent=`📋 ${Math.min(TN.i+1,TN.items.length)}/${TN.items.length}`}
+const tnSent=(it,neg)=>{const [w,p]=it.s,a=it.p[0];const be={I:["I'm","I'm not"],he:[`${w}'s`,`${w} isn't`],she:[`${w}'s`,`${w} isn't`],we:["We're","We aren't"],they:[`${w} are`,`${w} aren't`]}[p];
+ const B=be[neg?1:0];return`${p==='he'||p==='she'||p==='they'?B:B} going to ${a}.`.replace(/^./,c=>c.toUpperCase())};
+function drawPlan(){const who=[...new Set(TN.items.map(it=>it.s[0]))];
+ $('#plan').innerHTML=`<div class="tn-ph">📋 Saturday plans</div>${TN.items.map((it,i)=>`<div class="tn-pi${i===TN.i?' on':''}${i<TN.i?' done':''}${it.p[3]?' x':''}"><span>${it.yes?'✅':'❌'}</span><span class="pe">${it.p[2]}</span><span class="pt">${esc(it.s[0]==='I'?'Me':cap(it.s[0]))}: ${esc(it.p[0])}</span></div>`).join('')}`}
+function drawMap(){const m=TN.walk||{x:2,y:4,d:0},pos=v=>6+v*22;
+ let h='';for(let i=0;i<5;i++){h+=`<div class="tn-st h" style="top:${pos(i)}%"></div><div class="tn-st v" style="left:${pos(i)}%"></div>`}
+ TN.placed.forEach(({p,r},k)=>{const [cx,cy]=r.cell;h+=`<button class="tn-b${p[3]?' x':''}" data-k="${k}" style="left:${pos(cx+.5)}%;top:${pos(cy+.5)}%"><span>${p[2]}</span>${TN.level<3?`<small>${esc(p[1])}</small>`:''}</button>`});
+ h+=`<span class="tn-me" style="left:${pos(m.x)}%;top:${pos(m.y)}%;--rot:${m.d*90}deg"><span class="ar">▲</span><span class="kid">🧒</span></span>`;
+ $('#map').innerHTML=h;$('#map').querySelectorAll('.tn-b').forEach(b=>b.onclick=()=>tapPlace(+b.dataset.k,b))}
+function nextPlan(){tnStop();if(TN.i>=TN.items.length)return errandsEnd();const it=TN.items[TN.i];it.tries=0;TN.phase='plan';TN.walk=null;drawMap();drawPlan();tnhud();
+ const ans=tnSent(it,!it.yes),alt=tnSent(it,!!it.yes),a=it.p[0].split(' ');it.ans=ans;
+ const subjW=it.s[1]==='I'?'I':it.s[1]==='we'?'We':it.s[0].replace(/^./,c=>c.toUpperCase()),bad1=`${subjW} ${it.yes?'':'not '}going to ${it.p[0]}.`;
+ const bad2=ans.replace(` to ${a[0]} `,` to ${a[0]}s `).replace(new RegExp(` to ${a[0]}\\.$`),` to ${a[0]}s.`);
+ const opts=shuffle([...new Set([ans,alt,bad1,bad2])]);
+ const q=it.s[1]==='I'?'What are you going to do?':`What ${it.s[1]==='we'||it.s[1]==='they'?'are':'is'} ${it.s[1]==='we'?'we':it.s[0]} going to do?`;
+ let body;if(TN.level<3)body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{it.toks=shuffle(ans.split(' ').map(t=>({t})));it.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${it.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${it.yes?'✅':'❌'}</span><div class="txt">Look at the plan: ${it.yes?'✅':'❌'} <span class="cp-ic">${it.p[2]}</span> <b>${esc(it.p[0])}</b>${it.p[3]?'<span class="nwtag">NEW</span>':''}<br><small>${esc(q)}</small></div>${body}<div class="tip" id="tip"></div>`;
+ const fin=(ok,b,got)=>{if(TN.phase!=='plan')return;if(!ok){it.tries++;TN.combo=0;beep(false);if(b)b.classList.add('wrong');else if(window.GOJU)GOJU.miss(`${it.yes?'✅':'❌'} ${it.p[0]} — built “${got}” → “${ans}”`);
+   $('#tip').textContent=it.yes?`✅ means the plan is ON: “…going to ${it.p[0]}.”`:`❌ means NOT: “…${ans.includes("I'm")?"I'm not":ans.includes('aren')?"aren't":"isn't"} going to…”`;tnhud();return}
+  if(b)b.classList.add('good');beep(true);TN.phase='said';TN.total++;if(it.tries===0){TN.first++;TN.combo++}else TN.combo=0;const gain=(it.tries===0?10+Math.min(TN.combo-1,5)*2:4)+(it.p[3]?5:0);TN.coins+=gain;tnhud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;const T0=TN;
+  speakThen(ans,()=>{if(TN!==T0)return;if(it.yes)startWalk(it);else{TN.i++;nextPlan()}},1300)};
+ if(TN.level<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=it.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(it.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',it.put.includes(+b.dataset.k)));$('#chk').disabled=it.put.length!==it.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{it.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!it.put.includes(k)){it.put.push(k);draw()}});
+  $('#clr').onclick=()=>{it.put=[];draw()};$('#chk').onclick=()=>{const s=it.put.map(k=>it.toks[k].t).join(' ');fin(s===ans,null,s);if(s!==ans){it.put=[];draw()}};draw()}}
+function startWalk(it){TN.phase='walk';TN.walk={x:2,y:4,d:0,moves:[]};it.wt=0;drawMap();
+ const say=tnSay(it.r.steps),show=TN.level<2;it.say=say;
+ $('#task').innerHTML=`<span class="item">🧭</span><div class="txt">${show?`<b>${esc(say)}</b><br><span class="tn-ic">${tnIcons(it.r.steps)}</span>`:`Listen to the directions to the <b>${esc(it.p[1])}</b>!`}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button>
+ <div class="tn-pad"><button class="btn alt" data-m="left">⬅️ Turn left</button><button class="btn" data-m="walk">⬆️ Walk 1 block</button><button class="btn alt" data-m="right">➡️ Turn right</button><button class="chip" data-m="reset">↺ Start again</button></div>
+ <div class="tip" id="tip">Then tap the ${esc(it.p[1])} ${it.p[2]} on the map.</div>`;
+ $('#ts').onclick=()=>speak(say);speak(say);
+ $('#task').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>move(b.dataset.m))}
+function move(m){const w=TN.walk;if(!w||TN.phase!=='walk')return;
+ if(m==='reset'){TN.walk={x:2,y:4,d:0,moves:[]};drawMap();return}
+ if(m==='walk'){const nx=w.x+DIRS[w.d][0],ny=w.y+DIRS[w.d][1];if(nx<0||nx>4||ny<0||ny>4){beep(false);$('#tip').textContent='That street ends here! Turn or start again.';return}w.x=nx;w.y=ny;w.moves.push('w');tnClick(520)}
+ else{w.d=(w.d+(m==='left'?3:1))%4;w.moves.push(m[0]);tnClick(760)}
+ drawMap()}
+function tapPlace(k,el){if(!TN||TN.phase!=='walk')return;const it=TN.items[TN.i],w=TN.walk,e=it.r.end;
+ const there=w.x===e.x&&w.y===e.y;
+ if(TN.placed[k].p!==it.p||!there){it.wt++;beep(false);el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),500);
+  if(window.GOJU)GOJU.miss(`Directions to the ${it.p[1]} (“${it.say}”) — ended at the wrong place`);
+  $('#tip').textContent=!there?`You're not there yet! Listen again: ${TN.level<2?it.say:'tap 🔊'} — or tap ↺ to start again.`:`That's not the ${it.p[1]}. Look on your ${it.r.steps.at(-1)}!`;
+  if(it.wt>=2&&!there){TN.walk={x:2,y:4,d:0,moves:[]};drawMap()}return}
+ TN.nN++;if(it.wt===0){TN.nOk++;TN.combo++}else TN.combo=0;const gain=(it.wt===0?15:6)+(it.p[3]?5:0);TN.coins+=gain;beep(true);el.classList.add('pop');tnhud();
+ TN.phase='arrived';const s=`You're at the ${it.p[1]}! ${tnSent(it,0).replace(' going to',' going to')}`;
+ $('#task').innerHTML=`<span class="item">${it.p[2]}</span><div class="txt">🎉 You found the ${esc(it.p[1])}! <b>+${gain} 🪙</b></div>`;const T0=TN;
+ speakThen(`You found the ${it.p[1]}!`,()=>{if(TN!==T0)return;TN.i++;nextPlan()},1400)}
+function errandsEnd(){tnStop();TN.phase='end';const p=(TN.first+TN.nOk)/(TN.total+TN.nN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=TN.level;
+ logR('u4-errands',s,TN.first+TN.nOk,TN.total+TN.nN,lv);if(s>(ST['u4-errands']||0))ST['u4-errands']=s;const nb=TN.coins>(ST['errands-best']||0);if(nb)ST['errands-best']=TN.coins;
+ const up=s>=2&&lv>=(ST['errands-level']||1)&&lv<3;if(up)ST['errands-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Errand Run · Level ${lv}</div><div class="big">🗺️🧒</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Town expert! 🏙️':s===2?'Great errands!':'Keep practising — you can do it!'}</h2>
+ <p>Plans said right the first time: <b>${TN.first}/${TN.total}</b> · Places found on the first try: <b>${TN.nOk}/${TN.nN}</b><br>Coins: <b>🪙 ${TN.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 4</button></div></div></div>`;
+ $('#nl').onclick=()=>errandsStart(up?lv+1:lv);$('#bk').onclick=()=>{TN=null;location.hash='#unit-4'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1150,12 +1276,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='flashlight')return campIntro();
  if(h==='arcade')return arcadeIntro();
  if(h==='tidy')return tidyIntro();
+ if(h==='errands')return errandsIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});
 }
 </script>
 </body>
