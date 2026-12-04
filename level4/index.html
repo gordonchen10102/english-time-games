@@ -569,6 +569,24 @@ h3{font-size:24px;margin:26px 0 4px}
 .sf-photo span{font-size:64px;line-height:1.1}.sf-photo small{font-weight:800}
 .sf-album{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sf-album .sf-photo{margin:4px}.sf-album .sf-photo span{font-size:40px}.sf-album .sf-photo:nth-child(even){transform:rotate(3deg)}
 @media (max-width:560px){.sf-sav{height:340px}.sf-group{right:10px}}
+/* ---- Camp Memory ---- */
+.cm-board{margin-top:10px;border-radius:24px;padding:14px;box-shadow:0 5px 0 var(--line);background:linear-gradient(#7ec8e3,#b8e0d2);color:#1d2433;min-height:200px}
+.cm-meet{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}
+.cm-face{font-size:84px;line-height:1}
+.cm-tag{display:inline-block;color:#fff;border:2px solid #fff;border-radius:999px;padding:0 10px;font:800 14px/22px Nunito,sans-serif;box-shadow:0 2px 0 #0002}
+.cm-bub{position:relative;background:#fff;border-radius:20px;padding:12px 16px;font-weight:800;font-size:20px;max-width:420px;box-shadow:0 4px 0 #0002;display:flex;align-items:center;gap:10px}
+.cm-act{font-size:46px;line-height:1}.cm-act.x{filter:drop-shadow(0 0 6px #b48ef0)}
+.cm-row{display:flex;justify-content:center;gap:8px;margin-top:12px}.cm-mini{font-size:30px;opacity:.6}.cm-mini.on{opacity:1;transform:scale(1.2)}
+.cm-grid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px}
+.cm-card{position:relative;aspect-ratio:3/4;border:none;padding:0;background:none;cursor:pointer;perspective:600px}
+.cm-card .cmb,.cm-card .cmf{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;align-content:center;gap:4px;backface-visibility:hidden;transition:transform .35s;box-shadow:0 4px 0 #0002}
+.cm-card .cmb{background:repeating-linear-gradient(45deg,#2a9d8f 0 10px,#36b3a3 10px 20px);border:3px solid #fff;font-size:34px}
+.cm-card .cmf{background:#fff;border:3px solid #ffd23f;transform:rotateY(180deg);color:#1d2433}.cm-card .cmf.x{background:#f1e6ff;border-color:#b48ef0}
+.cm-card .cmf b{font-size:clamp(28px,6vw,44px);line-height:1}.cm-card .cmf small{font-weight:800;font-size:clamp(10px,2.2vw,13px);text-align:center;line-height:1.1;padding:0 2px}
+.cm-card.up .cmb,.cm-board.peek .cm-card .cmb{transform:rotateY(180deg)}.cm-card.up .cmf,.cm-board.peek .cm-card .cmf{transform:rotateY(0)}
+.cm-card.done .cmf{border-color:var(--ok);background:#dcf7e3}
+.cm-pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+@media (max-width:560px){.cm-grid{grid-template-columns:repeat(4,1fr);gap:6px}.cm-face{font-size:60px}.cm-bub{font-size:17px}}
 
 </style>
 </head>
@@ -1600,6 +1618,86 @@ function safariEnd(){sfStop();SF.phase='end';const p=SF.first/SF.total,s=p>=.9?3
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 8</button></div></div></div>`;
  $('#nl').onclick=()=>safariStart(up?lv+1:lv);$('#bk').onclick=()=>{SF=null;location.hash='#unit-8'}}
 
+/* ---------- Unit 9 feature game: Camp Memory ---------- */
+const CMX=[['play tennis','🎾',1],['go surfing','🏄',1],['go bowling','🎳',1],['play volleyball','🏐',1]];
+const CMK=[{n:'Leo',e:'👦',p:'he',c:'#3a86ff'},{n:'Mia',e:'👧',p:'she',c:'#e63973'},{n:'Ben',e:'🧒',p:'he',c:'#2a9d8f'},{n:'Amy',e:'👩',p:'she',c:'#f3722c'},{n:'Sam',e:'🧑',p:'he',c:'#7b2cbf'},{n:'Lily',e:'👱‍♀️',p:'she',c:'#c77d1a'}];
+FEAT[9]={hash:'memory',key:'u9-memory',ic:'🃏',name:'Camp Memory',d:'Meet the campers, then flip the cards to match each camper with what they like to do!',xt:'Add-on activities',xs:()=>CMX.map(v=>[v[0],v[1]])};
+let CM=null;
+const cmStop=()=>{if(CM){clearTimeout(CM.tm);CM.tm=null}};
+function memoryIntro(){const lv=ST['memory-level']||1,best=ST['memory-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-9" aria-label="Back to Unit 9" style="display:grid;place-items:center">←</a><b>Unit 9 · Recreation</b></div>
+ <div class="uhead" style="--c:#4361ee"><h2>🃏 Camp Memory</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">1️⃣ Meet the campers: “Hi, I'm Leo. I <b>like to</b> go fishing.” Remember them!<br>2️⃣ Flip two cards at a time. Match each camper with the activity they like!<br>3️⃣ For every match: ask “What <b>does</b> Leo like to do?” and answer “He <b>likes to</b> go fishing.”</div>
+ <div class="tip">${lv<2?'Level 2: five campers, and they only say their favourite out loud!':'Level 3: six campers, and you build the sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['memory-addons']!==false}"><span class="sw2"></span><span>Add-on activities <span class="xw">(play tennis, go surfing, go bowling, play volleyball)</span><br><small class="note">Purple cards are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Meet the campers · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['memory-addons']=v;save()};
+ $('#go').onclick=()=>memoryStart(lv);if($('#l1'))$('#l1').onclick=()=>memoryStart(1)}
+function memoryStart(level){cmStop();const acts=shuffle([...U[9].vp.map(v=>[v[0],v[1]]),...(ST['memory-addons']!==false?CMX:[])]),n=level>=3?6:level>=2?5:4;
+ const kids=shuffle(CMK).slice(0,n).map((k,i)=>({...k,a:acts[i]}));
+ const cards=shuffle([...kids.map((k,i)=>({t:'k',i})),...kids.map((k,i)=>({t:'a',i}))]);
+ CM={level,kids,cards,acts,ii:0,open:[],matched:0,flips:0,coins:0,combo:0,first:0,total:0,qOk:0,qN:0,phase:'meet'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="mq" aria-label="Quit">✕</button><span class="pill">🃏 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="cm-board" id="board"></div><div class="task" id="task"></div></div>`;
+ $('#mq').onclick=()=>{cmStop();CM=null;location.hash='#memory';route()};meet()}
+function cmhud(){$('#coins').textContent='🪙 '+CM.coins;$('#combo').textContent='🔥 '+CM.combo;$('#left').textContent=CM.phase==='meet'?`👋 ${Math.min(CM.ii+1,CM.kids.length)}/${CM.kids.length}`:`🃏 ${CM.matched}/${CM.kids.length}`}
+const kidTag=k=>`<span class="cm-tag" style="background:${k.c}">${k.n}</span>`;
+function meet(){cmStop();cmhud();if(CM.ii>=CM.kids.length)return startFlip();const k=CM.kids[CM.ii],say=`Hi, I'm ${k.n}. I like to ${k.a[0]}.`,show=CM.level<2;
+ $('#board').innerHTML=`<div class="cm-meet"><span class="cm-face">${k.e}</span>${kidTag(k)}<div class="cm-bub">${show?`“${esc(say)}”`:'🔊 …'}<span class="cm-act${k.a[2]?' x':''}">${k.a[1]}</span></div></div>
+ <div class="cm-row">${CM.kids.map((x,j)=>`<span class="cm-mini${j===CM.ii?' on':''}">${j<=CM.ii?x.e:'❔'}</span>`).join('')}</div>`;
+ $('#task').innerHTML=`<span class="item">👋</span><div class="txt">Camper ${CM.ii+1} of ${CM.kids.length}. Remember: who likes to do what?</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="nx">${CM.ii===CM.kids.length-1?'Start flipping! 🃏':'Next camper →'}</button></div>`;
+ $('#ts').onclick=()=>speak(say);speak(say);$('#nx').onclick=()=>{CM.ii++;meet()}}
+function startFlip(){CM.phase='flip';cmhud();drawBoard();$('#task').innerHTML=`<span class="item">🃏</span><div class="txt">Flip two cards: a camper and the activity they like!</div><div class="tip" id="tip">${CM.level<3?'<button class="chip" id="peek" style="min-height:36px;padding:4px 10px">👀 Peek at all cards for 🪙 20</button>':''}</div>`;
+ speak('Flip two cards. Find each camper and what they like to do!');
+ if($('#peek'))$('#peek').onclick=()=>{if(CM.coins<20||CM.lock){$('#peek').textContent=CM.lock?'Wait…':'Not enough coins!';return}CM.coins-=20;cmhud();$('#board').classList.add('peek');setTimeout(()=>{const b=$('#board');if(b)b.classList.remove('peek')},1800)}}
+function drawBoard(){$('#board').innerHTML=`<div class="cm-grid" style="--n:${CM.cards.length>10?4:CM.cards.length>8?5:4}">${CM.cards.map((c,j)=>{const k=CM.kids[c.i],up=c.done||CM.open.includes(j);
+ return`<button class="cm-card${up?' up':''}${c.done?' done':''}" data-j="${j}"><span class="cmb">🏕️</span><span class="cmf${c.t==='a'&&k.a[2]?' x':''}">${c.t==='k'?`<b>${k.e}</b>${kidTag(k)}`:`<b>${k.a[1]}</b><small>${esc(k.a[0])}</small>`}</span></button>`}).join('')}</div>`;
+ $('#board').querySelectorAll('.cm-card').forEach(b=>b.onclick=()=>flip(+b.dataset.j))}
+function flip(j){if(CM.phase!=='flip'||CM.lock)return;const c=CM.cards[j];if(c.done||CM.open.includes(j))return;CM.open.push(j);tnClick(640);drawBoard();
+ if(CM.open.length<2)return;CM.flips++;const [a,b]=CM.open.map(x=>CM.cards[x]);
+ if(a.i===b.i&&a.t!==b.t){CM.lock=1;beep(true);a.done=b.done=1;CM.open=[];drawBoard();CM.matched++;cmhud();const k=CM.kids[a.i];CM.tm=setTimeout(()=>{CM.lock=0;askQ(k)},700);return}
+ CM.lock=1;beep(false);CM.combo=0;cmhud();
+ const ka=CM.kids[a.i],kb=CM.kids[b.i];if(a.t!==b.t&&window.GOJU)GOJU.miss(`Memory: matched ${a.t==='k'?ka.n:kb.n} with “${a.t==='a'?ka.a[0]:kb.a[0]}”`);
+ CM.tm=setTimeout(()=>{CM.open=[];CM.lock=0;drawBoard()},1100)}
+function askQ(k){CM.phase='ask';const L=CM.level,P=cap(k.p),good=`What does ${k.n} like to do?`;k.tries=0;
+ const opts=shuffle([good,`What do ${k.n} like to do?`,`What does ${k.n} likes to do?`,`What ${k.n} does like to do?`]);
+ $('#task').innerHTML=`<span class="item">${k.e}</span><div class="txt">Match! 🎉 ${k.e} + ${k.a[1]}<br>First, <b>ask</b> about ${k.n}:</div><div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;
+ $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(CM.phase!=='ask'||b.classList.contains('wrong'))return;
+  if(b.dataset.a!==good){k.tries++;CM.combo=0;beep(false);b.classList.add('wrong');$('#tip').textContent=`For he / she / a name, ask with “does” + like: “What does…like to do?”`;cmhud();return}
+  b.classList.add('good');beep(true);CM.phase='ans';speak(good,()=>setTimeout(()=>{if(CM&&CM.phase==='ans')ansQ(k,P,good)},200))})}
+function ansQ(k,P,qt){const L=CM.level,ans=`${P} likes to ${k.a[0]}.`,w=k.a[0].split(' ');
+ const opts=shuffle([ans,`${P} like to ${k.a[0]}.`,`${P} likes ${k.a[0]}.`,`${P} likes to ${w[0]+(w[0].endsWith('o')?'es':'s')}${w.length>1?' '+w.slice(1).join(' '):''}.`]);
+ let body;if(L<3)body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{k.toks=shuffle(ans.split(' ').map(t=>({t})));k.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${k.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${k.a[1]}</span><div class="txt">${esc(qt)}</div>${body}<div class="tip" id="tip"></div>`;
+ const fin=(ok,b,got)=>{if(CM.phase!=='ans')return;if(!ok){k.tries++;CM.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} — “${got}” → “${ans}”`);$('#tip').textContent=`${P} likes to + the plain verb.`;cmhud();return}
+  if(b)b.classList.add('good');beep(true);CM.phase='done1';CM.total++;if(k.tries===0){CM.first++;CM.combo++}else CM.combo=0;const gain=(k.tries===0?14+Math.min(CM.combo-1,5)*2:5)+(k.a[2]?5:0);CM.coins+=gain;cmhud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;const C0=CM;speakThen(ans,()=>{if(CM!==C0)return;if(CM.matched>=CM.kids.length)return myFav();startFlip()},1300)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=k.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(k.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',k.put.includes(+b.dataset.k)));$('#chk').disabled=k.put.length!==k.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{k.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!k.put.includes(x)){k.put.push(x);draw()}});
+  $('#clr').onclick=()=>{k.put=[];draw()};$('#chk').onclick=()=>{const g=k.put.map(x=>k.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){k.put=[];draw()}};draw()}}
+function myFav(){CM.phase='mine';cmhud();confetti();
+ $('#board').innerHTML=`<div class="cm-pick">${CM.acts.map((a,i)=>`<button class="ss-card${a[2]?' x':''}" data-i="${i}"><span>${a[1]}</span><small>${esc(a[0])}</small></button>`).join('')}</div>`;
+ $('#task').innerHTML=`<span class="item">🙋</span><div class="txt">All matched! Now it's <b>your</b> turn. What do <b>you</b> like to do? Tap your favourite!</div>`;speak('What do you like to do?');
+ $('#board').querySelectorAll('.ss-card').forEach(b=>b.onclick=()=>{const a=CM.acts[+b.dataset.i],ans=`I like to ${a[0]}.`;
+  const opts=shuffle([ans,`I likes to ${a[0]}.`,`I like ${a[0]}.`,`I like to ${a[0].split(' ')[0]}s${a[0].includes(' ')?' '+a[0].split(' ').slice(1).join(' '):''}.`]);let tries=0;
+  $('#task').innerHTML=`<span class="item">${a[1]}</span><div class="txt">What do you like to do?</div><div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;
+  $('#task').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(CM.lock||o.classList.contains('wrong'))return;if(o.dataset.a!==ans){tries++;beep(false);o.classList.add('wrong');$('#tip').textContent='I like to + the plain verb.';return}
+   CM.lock=1;o.classList.add('good');beep(true);CM.qN++;if(!tries)CM.qOk++;CM.coins+=15;cmhud();$('#tip').innerHTML=`✅ ${esc(ans)} Me too! 😄`;const C0=CM;speakThen(ans,()=>{if(CM===C0)memoryEnd()},1400)})})}
+function memoryEnd(){cmStop();CM.phase='end';const p=(CM.first+CM.qOk)/(CM.total+CM.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=CM.level;
+ logR('u9-memory',s,CM.first+CM.qOk,CM.total+CM.qN,lv);if(s>(ST['u9-memory']||0))ST['u9-memory']=s;const nb=CM.coins>(ST['memory-best']||0);if(nb)ST['memory-best']=CM.coins;
+ const up=s>=2&&lv>=(ST['memory-level']||1)&&lv<3;if(up)ST['memory-level']=lv+1;save();if(s>=2)confetti();
+ const perfect=CM.kids.length,extra=CM.flips-perfect;
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Camp Memory · Level ${lv}</div><div class="big">${CM.kids.map(k=>k.e+k.a[1]).join(' ')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Memory champ! 🧠':s===2?'Great matching!':'Keep practising — you can do it!'}</h2>
+ <p>Sentences right the first time: <b>${CM.first+CM.qOk}/${CM.total+CM.qN}</b> · Flips: <b>${CM.flips}</b>${extra<=2?' — amazing memory! 🧠':''}<br>Coins: <b>🪙 ${CM.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 9</button></div></div></div>`;
+ $('#nl').onclick=()=>memoryStart(up?lv+1:lv);$('#bk').onclick=()=>{CM=null;location.hash='#unit-9'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1667,12 +1765,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='seasons')return seasonsIntro();
  if(h==='ocean')return oceanIntro();
  if(h==='safari')return safariIntro();
+ if(h==='memory')return memoryIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;sfStop();SF=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;sfStop();SF=null;cmStop();CM=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});Object.defineProperty(window,'__CM',{get:()=>CM});
 }
 </script>
 </body>
