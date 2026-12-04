@@ -424,6 +424,22 @@ h3{font-size:24px;margin:26px 0 4px}
 .lt-car span{font-size:38px;line-height:1}.lt-car small{font-weight:800;font-size:11px;background:#fffd;border-radius:6px;padding:0 4px}.lt-car.x{outline:3px solid #b48ef0}
 .lt-car.got span{animation:hop .5s forwards}@keyframes hop{to{transform:translateY(-90px) scale(.4);opacity:0}}
 .lt-train:has(.lt-car:hover){animation-play-state:paused}
+/* ---- Day and Night House ---- */
+.dh-scene{position:relative;height:260px;margin-top:10px;border-radius:24px;overflow:hidden;box-shadow:0 5px 0 var(--line);background:linear-gradient(var(--sky,#ffd6a5),#fff);transition:background .8s;color:#1d2433}
+.dh-scene.night{background:linear-gradient(#1d1d4d,#3a3a7a)}
+.dh-sun{position:absolute;font-size:48px;transform:translate(-50%,-50%);transition:left 1s ease,top 1s ease;z-index:1}
+.dh-house{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:200px;height:140px;background:#ffcad4;border:5px solid #fff;border-radius:8px;z-index:2}
+.dh-roof{position:absolute;left:-26px;right:-26px;top:-70px;height:70px;background:#ff70a6;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.dh-win{position:absolute;left:18px;top:18px;width:104px;height:76px;border-radius:10px;background:#fff6c9;border:5px solid #fff;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 3px #e0b0c0}
+.dh-scene.night .dh-win{background:#ffe066;box-shadow:0 0 24px #ffe066}
+.dh-win span{font-size:34px;line-height:1}.dh-q{opacity:.6}
+.dh-win .dh-who{animation:popin2 .4s}.dh-win .dh-act{animation:popin2 .4s .15s both}
+.dh-door{position:absolute;right:20px;bottom:0;font-size:46px;line-height:1}
+.dh-grass{position:absolute;left:0;right:0;bottom:0;height:44px;background:#95d5b2}.dh-scene.night .dh-grass{background:#2d6a4f}
+.dh-times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.dh-t{display:grid;justify-items:center;border-radius:16px;border:3px solid #fff;background:var(--c);padding:6px 2px;cursor:pointer;box-shadow:0 4px 0 #0002;color:#1d2433}
+.dh-t:last-child{color:#fff}.dh-t span{font-size:32px;line-height:1.1}.dh-t small{font-weight:800;font-size:12px;text-align:center}
+@keyframes popin2{from{transform:scale(.4);opacity:0}}
 
 </style>
 </head>
@@ -828,6 +844,73 @@ function trainEnd(){ltStop();LT.phase='end';const p=LT.first/LT.total,s=p>=.9?3:
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 2</button></div></div></div>`;
  $('#nl').onclick=()=>trainStart(up?lv+1:lv);$('#bk').onclick=()=>{LT=null;location.hash='#unit-2'}}
 
+/* ---------- Unit 3 feature game: Day and Night House ---------- */
+const DHX=[['take a bath','takes a bath','🛁',1],['read a book','reads a book','📖',1],['play the piano','plays the piano','🎹',1],['walk the dog','walks the dog','🐕',1]];
+const DHT=[['in the morning','🌅','#ffd6a5',8],['in the afternoon','🌤️','#9bf6ff',30],['in the evening','🌆','#ffadad',62],['at night','🌙','#3a3a7a',88]];
+const DHK=[{n:'Leo',e:'👦',p:'he'},{n:'Mia',e:'👧',p:'she'},{n:'Dad',e:'👨',p:'he'},{n:'Mom',e:'👩',p:'she'},{n:'Grandpa',e:'👴',p:'he'},{n:'Grandma',e:'👵',p:'she'}];
+FEAT[3]={hash:'dayhouse',key:'u3-day',ic:'🏠',name:'Day and Night House',d:'Listen to when each person does things, then move the sun and moon to the right time of day!',xt:'Add-on activities',xs:()=>DHX.map(v=>[v[0],v[2]])};
+let DH=null;
+const dhStop=()=>{if(DH){clearTimeout(DH.tm);DH.tm=null}};
+function dayIntro(){const lv=ST['day-level']||1,best=ST['day-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-3" aria-label="Back to Unit 3" style="display:grid;place-items:center">←</a><b>Unit 3 · Activities at Home</b></div>
+ <div class="uhead" style="--c:#ffd670"><h2>🏠 Day and Night House</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">1️⃣ Listen: “I exercise <b>in the evening</b>.”<br>2️⃣ Move the sky to the right time: 🌅 morning · 🌤️ afternoon · 🌆 evening · 🌙 night — and see them in the window!<br>3️⃣ Answer: “When does he exercise?” → “He <b>exercises</b> in the evening.”</div>
+ <div class="tip">${lv<2?'Level 2: they only talk — listen! And sometimes it\'s about you: “When do you…?”':'Level 3: you build the sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['day-addons']!==false}"><span class="sw2"></span><span>Add-on activities <span class="xw">(take a bath, read a book, play the piano, walk the dog)</span><br><small class="note">Purple activities are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Open the house · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['day-addons']=v;save()};
+ $('#go').onclick=()=>dayStart(lv);if($('#l1'))$('#l1').onclick=()=>dayStart(1)}
+function dayStart(level){dhStop();const acts=[...U[3].vp,...(ST['day-addons']!==false?DHX:[])],n=level>=2?6:5;
+ const ts=shuffle([...DHT,...DHT]);const rounds=shuffle(acts).slice(0,n).map((v,i)=>({v,t:ts[i],k:level>=2&&i%3===2?{n:'you',e:'🙋',p:'I',me:1}:pick(DHK)}));
+ DH={level,rounds,ri:0,coins:0,combo:0,first:0,total:0,phase:'listen',sky:0};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="dq" aria-label="Quit">✕</button><span class="pill">🏠 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="dh-scene" id="scene"><span class="dh-sun" id="sun">☀️</span><div class="dh-house"><div class="dh-roof"></div><div class="dh-win" id="win"></div><div class="dh-door">🚪</div></div><div class="dh-grass"></div></div>
+ <div class="dh-times">${DHT.map((t,i)=>`<button class="dh-t" data-i="${i}" style="--c:${t[2]}"><span>${t[1]}</span><small>${t[0]}</small></button>`).join('')}</div>
+ <div class="task" id="task"></div></div>`;
+ $('#dq').onclick=()=>{dhStop();DH=null;location.hash='#dayhouse';route()};
+ document.querySelectorAll('.dh-t').forEach(b=>b.onclick=()=>pickTime(+b.dataset.i,b));setSky(0);nextDay()}
+function dhhud(){$('#coins').textContent='🪙 '+DH.coins;$('#combo').textContent='🔥 '+DH.combo;$('#left').textContent=`🏠 ${Math.min(DH.ri+1,DH.rounds.length)}/${DH.rounds.length}`}
+function setSky(i){const t=DHT[i],sc=$('#scene'),sun=$('#sun');sc.style.setProperty('--sky',t[2]);sc.classList.toggle('night',i===3);
+ sun.textContent=i===3?'🌙':i===2?'🌇':'☀️';sun.style.left=t[3]+'%';sun.style.top=(i===0||i===2?42:i===1?10:14)+'%'}
+function nextDay(){dhStop();if(DH.ri>=DH.rounds.length)return dayEnd();const r=DH.rounds[DH.ri],k=r.k;r.tries=0;DH.phase='time';dhhud();
+ const say=k.me?`(You) I ${r.v[0]} ${r.t[0]}.`:`I ${r.v[0]} ${r.t[0]}.`;r.say=`I ${r.v[0]} ${r.t[0]}.`;
+ $('#win').innerHTML=`<span class="dh-q">❔</span>`;
+ $('#task').innerHTML=`<span class="item">${k.e}</span><div class="txt">${k.me?'<b>You</b> say':`<b>${k.n}</b> says`}: ${DH.level<2?`“${esc(r.say)}” <span class="cp-ic">${r.v[2]}</span>`:`🔊 … <span class="cp-ic">${r.v[2]}</span>`}<br><small>Tap the right time of day above! ☝️</small></div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(r.say);speak(r.say)}
+function pickTime(i,b){if(!DH)return;setSky(i);tnClick(500+i*120);if(DH.phase!=='time')return;const r=DH.rounds[DH.ri];
+ if(DHT[i]!==r.t){r.tries++;DH.combo=0;beep(false);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);
+  if(window.GOJU)GOJU.miss(`“${r.say}” — chose ${DHT[i][0]}`);$('#win').innerHTML=`<span class="dh-q">${i===3?'😴':'❔'}</span>`;
+  $('#tip').textContent=`It's ${DHT[i][0].replace('in the ','').replace('at ','')} now… but no ${r.v[2]}. Listen again!`;dhhud();return}
+ beep(true);DH.phase='say';$('#win').innerHTML=`<span class="dh-who">${r.k.e}</span><span class="dh-act">${r.v[2]}</span>`;
+ const D0=DH;DH.tm=setTimeout(()=>{if(DH===D0)askWhen(r)},700)}
+function askWhen(r){const k=r.k,L=DH.level,me=k.me,P=me?'I':cap(k.p),qt=me?`When do you ${r.v[0]}?`:`When does ${k.n==='Dad'||k.n==='Mom'||k.n.startsWith('Grand')?k.n:k.p} ${r.v[0]}?`;
+ const verb=me?r.v[0]:r.v[1],ans=`${P} ${verb} ${r.t[0]}.`;r.ans=ans;
+ const wrongT=r.t[0]==='at night'?'in the night':r.t[0].replace('in the ','at '),other=pick(DHT.filter(t=>t!==r.t))[0];
+ const opts=[ans,me?`I ${r.v[1]} ${r.t[0]}.`:`${P} ${r.v[0]} ${r.t[0]}.`,`${P} ${verb} ${wrongT}.`,`${P} ${verb} ${other}.`];
+ const sh=shuffle(L<2?opts.slice(0,3):opts);
+ let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{r.toks=shuffle(ans.split(' ').map(t=>({t})));r.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${r.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${r.t[1]}</span><div class="txt">There ${me?'you are':(k.p==='he'?'he is':'she is')}! <b>${esc(qt)}</b></div>${body}<div class="tip" id="tip"></div>`;speak(qt);
+ const fin=(ok,b,got)=>{if(DH.phase!=='say')return;if(!ok){r.tries++;DH.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} — “${got}” → “${ans}”`);
+   $('#tip').textContent=me?'I + plain verb · in the morning / afternoon / evening · at night':`${P} + verb-s · in the morning / afternoon / evening · at night`;dhhud();return}
+  if(b)b.classList.add('good');beep(true);DH.phase='done';DH.total++;if(r.tries===0){DH.first++;DH.combo++}else DH.combo=0;const gain=(r.tries===0?12+Math.min(DH.combo-1,5)*2:5)+(r.v[3]?5:0);DH.coins+=gain;dhhud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;const D0=DH;speakThen(ans,()=>{if(DH!==D0)return;DH.ri++;nextDay()},1300)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=r.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(r.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',r.put.includes(+b.dataset.k)));$('#chk').disabled=r.put.length!==r.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{r.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!r.put.includes(x)){r.put.push(x);draw()}});
+  $('#clr').onclick=()=>{r.put=[];draw()};$('#chk').onclick=()=>{const g=r.put.map(x=>r.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){r.put=[];draw()}};draw()}}
+function dayEnd(){dhStop();DH.phase='end';const p=DH.first/DH.total,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=DH.level;
+ logR('u3-day',s,DH.first,DH.total,lv);if(s>(ST['u3-day']||0))ST['u3-day']=s;const nb=DH.coins>(ST['day-best']||0);if(nb)ST['day-best']=DH.coins;
+ const up=s>=2&&lv>=(ST['day-level']||1)&&lv<3;if(up)ST['day-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Day and Night House · Level ${lv}</div><div class="big">🌅🌤️🌆🌙</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Time master! ⏰':s===2?'Great timing!':'Keep practising — you can do it!'}</h2>
+ <p>Right the first time: <b>${DH.first}/${DH.total}</b><br>Coins: <b>🪙 ${DH.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 3</button></div></div></div>`;
+ $('#nl').onclick=()=>dayStart(up?lv+1:lv);$('#bk').onclick=()=>{DH=null;location.hash='#unit-3'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -889,12 +972,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
  if(h==='petshop')return petIntro();
  if(h==='lunchtrain')return trainIntro();
+ if(h==='dayhouse')return dayIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
