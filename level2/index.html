@@ -526,6 +526,19 @@ h3{font-size:24px;margin:26px 0 4px}
 .sr-it span{font-size:38px;line-height:1}.sr-it small{font-weight:800;font-size:12px}.sr-it.x{border-color:#c8a8f0}
 @keyframes srMove{from{left:100%}to{left:-90px}}
 .sr-it.took{animation-play-state:paused;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(-60px)}.sr-it.bad{border-color:#e63946}
+/* U10 Doctor Check-Up */
+.dc-room{display:flex;gap:12px;justify-content:center;align-items:stretch;flex-wrap:wrap;max-width:680px;margin:10px auto;padding:12px;border-radius:18px;background:linear-gradient(#e0fbfc 0 70%,#cde 70%);box-shadow:0 5px 0 var(--line);color:#1d2433}
+.dc-pat{position:relative;display:grid;justify-items:center;align-content:center;background:#fff;border-radius:16px;padding:10px 26px;min-width:180px}
+.dc-face{font-size:84px;line-height:1}.dc-pat small{font-weight:800}
+.dc-res{position:absolute;right:-40px;top:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dc-tool{font-size:36px;animation:hsF .4s}.dc-r{font-size:30px;background:#fff;border-radius:12px;padding:2px 6px;box-shadow:0 3px 0 #0002;animation:hsF .5s .3s both}
+.dc-r.yes{box-shadow:0 0 0 3px #e63946}.dc-r.no{box-shadow:0 0 0 3px #2a9d8f}
+.dc-chart{background:#fffbea;border-radius:12px;padding:10px 14px;min-width:220px;box-shadow:0 4px 0 #e9c46a;font-weight:700;font-family:'Comic Sans MS','Baloo 2',cursive}
+.dc-chart div{border-bottom:1px dashed #ccc;padding:3px 0}
+.dc-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px;margin:0 auto 10px}
+.dc-t{display:grid;justify-items:center;width:104px;background:#fff;border:3px solid #e2e8f0;border-radius:14px;padding:6px;cursor:pointer;color:#1d2433}
+.dc-t span{font-size:34px}.dc-t small{font-weight:700;font-size:11px;line-height:1.1;text-align:center}.dc-t.x{border-color:#c8a8f0}
+@media(max-width:560px){.dc-t{width:84px}.dc-face{font-size:64px}}
 
 </style>
 </head>
@@ -1173,6 +1186,42 @@ function srCheck(){const S=SR;if(S.phase!=='belt')return;const need=S.want.filte
   sayQ(S,{ans:a1,opts:[a1,`${wv} has ${h[0]}.`,`${wv} don't have ${h[0]}.`,`${wv} having ${h[0]}.`],label:`Look in the bag 🛍️ ${h[1]}`,em:w[1],ctx:`${w[0]} have ${h[0]}`,tip:`${wv} → have (not has)`,
    done:()=>{const a2=`${wv} don't have ${S.out[0]}.`;sayQ(S,{ans:a2,opts:[a2,`${wv} doesn't have ${S.out[0]}.`,`${wv} have ${S.out[0]}.`,`${wv} not have ${S.out[0]}.`],label:`Sold out! ${S.out[1]} ❌`,em:w[1],ctx:`${w[0]} don't have ${S.out[0]}`,tip:`❌ ${wv} → don't have`,done:()=>{S.ri++;nextBelt()}})}})},1400)}
 
+/* ---------- Unit 10 feature game: Doctor Check-Up ---------- */
+const DCT={stomachache:['🤲','press the tummy'],rash:['🔍','look at the skin'],'sore throat':['🔦','look in the throat'],fever:['🌡️','take the temperature'],cold:['🧻','check the nose'],cough:['🩺','listen to the chest'],headache:['🧊','check the head'],toothache:['🪥','look at the teeth']};
+const DCX=[['headache','🤕',1],['toothache','🦷',1]];
+const DCP=[['Ben','👦','He','he'],['Mia','👧','She','she'],['Leo','🧒','He','he'],['Amy','👩','She','she'],['Grandpa','👴','He','he'],['Grandma','👵','She','she']];
+FEAT[10]={hash:'checkup',key:'u10-doctor',ic:'🩺',name:'Doctor Check-Up',d:'Be the doctor! Use the right tool to check each patient, then write the chart: “He has a fever. She doesn\'t have a rash.”',xt:'Add-on ailments',xs:()=>DCX.map(v=>[v[0],v[1]])};
+let DC=null;
+const dcStop=()=>{if(DC){clearTimeout(DC.tm);DC.tm=null}};
+const dcO={k:'doctor',ic:'🩺',name:'Doctor Check-Up',go:'Open the clinic',xt:'Add-on ailments',xs:'headache, toothache',
+ how:'You\'re the doctor today! 👩‍⚕️<br>1️⃣ The nurse says: “Check for a <b>fever</b>!” — tap the right tool 🌡️<br>2️⃣ Look at the result: ✅ or ❌<br>3️⃣ Write the chart: “He <b>has</b> a fever.” · “She <b>doesn\'t have</b> a rash.”',
+ l2:'Level 2: you only hear the nurse — listen carefully!',l3:'Level 3: you build the chart sentences!',
+ big:'🩺📋',w3:'Super doctor! 🏆',w2:'Great check-ups!',start:l=>docStart(l)};
+function docIntro(){featIntro(10,dcO)}
+function docStart(level){dcStop();const ail=[...U[10].words.map(w=>[w[0],w[1],0]),...(addOn('doctor')?DCX:[])],n=level<2?3:4;
+ const S={level,ail,n,ri:0,pats:shuffle(DCP).slice(0,n),coins:0,combo:0,ok:0,total:0,phase:'tool'};S.alive=()=>DC===S;DC=S;
+ app.innerHTML=`<div class="town">${featHud(S,'🩺',()=>`🧑‍⚕️ ${Math.min(S.ri+1,S.n)}/${S.n}`)}
+ <div class="dc-room"><div class="dc-pat" id="pat"></div><div class="dc-chart" id="chart"></div></div>
+ <div class="dc-tools" id="tools">${ail.map((a,i)=>`<button class="dc-t${a[2]?' x':''}" data-i="${i}"><span>${DCT[a[0]][0]}</span><small>${esc(DCT[a[0]][1])}</small></button>`).join('')}</div>
+ <div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{dcStop();DC=null;location.hash='#checkup';route()};
+ $('#tools').querySelectorAll('.dc-t').forEach(b=>b.onclick=()=>useTool(+b.dataset.i));nextPat()}
+function dcChart(){const S=DC,p=S.p;$('#chart').innerHTML=`<b>📋 ${p[0]}</b>${S.lines.map(l=>`<div>${esc(l)}</div>`).join('')}`}
+function nextPat(){const S=DC;dcStop();if(S.ri>=S.n)return featEnd(10,S,dcO);S.p=S.pats[S.ri];S.has=pick(S.ail);S.checks=shuffle([S.has,pick(S.ail.filter(x=>x!==S.has))]);S.ci=0;S.lines=[];S.hud();
+ $('#pat').innerHTML=`<span class="dc-face">${S.p[1]}</span><small>${S.p[0]}</small><span class="dc-res" id="res"></span>`;dcChart();nextCheck()}
+function nextCheck(){const S=DC;if(S.ci>=S.checks.length){S.ri++;confetti();S.tm=setTimeout(()=>{if(S.alive())nextPat()},800);return}
+ const a=S.checks[S.ci],say=`Check for ${an(a[0])} ${a[0]}!`;S.say=say;S.phase='tool';S.tries=0;$('#res').innerHTML='';
+ $('#task').innerHTML=`<span class="item">👩‍⚕️</span><div class="txt">Nurse: ${S.level<2?`“${esc(say)}” ${a[1]}`:'Listen! 👂 Which tool?'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(say);speak(say)}
+function useTool(i){const S=DC;if(!S||S.phase!=='tool')return;const a=S.checks[S.ci],t=S.ail[i];
+ if(t!==a){S.tries++;S.combo=0;beep(false);if(window.GOJU)GOJU.miss(`“${S.say}” — used the tool for ${t[0]}`);$('#tip').textContent=`That tool is for ${an(t[0])} ${t[0]}. Listen again!`;speak(S.say);S.hud();return}
+ tnClick(700);S.total++;if(!S.tries){S.ok++;S.combo++;S.coins+=8}else{S.combo=0;S.coins+=3}S.phase='look';S.hud();
+ const y=a===S.has;$('#res').innerHTML=`<span class="dc-tool">${DCT[a[0]][0]}</span>${y?`<span class="dc-r yes">${a[1]} ✅</span>`:`<span class="dc-r no">😊 ❌</span>`}`;
+ const p=S.p,ans=y?`${p[2]} has ${an(a[0])} ${a[0]}.`:`${p[2]} doesn't have ${an(a[0])} ${a[0]}.`,o=p[2]==='He'?'She':'He';
+ S.tm=setTimeout(()=>{if(!S.alive())return;sayQ(S,{ans,opts:y?[ans,`${p[2]} have ${an(a[0])} ${a[0]}.`,`${p[2]} doesn't have ${an(a[0])} ${a[0]}.`,`${o} has ${an(a[0])} ${a[0]}.`]:[ans,`${p[2]} has ${an(a[0])} ${a[0]}.`,`${p[2]} don't have ${an(a[0])} ${a[0]}.`,`${p[2]} not have ${an(a[0])} ${a[0]}.`],
+  label:`Write the chart for ${p[0]}: ${a[1]} ${y?'✅':'❌'}`,em:'📋',ctx:`${p[0]} ${a[0]} ${y?'✅':'❌'}`,tip:y?`✅ ${p[2]} → has`:`❌ ${p[2]} → doesn't have`,coins:10+(a[2]?5:0),
+  done:()=>{S.lines.push(ans);dcChart();S.ci++;nextCheck()}})},900)}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1232,13 +1281,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro(); if(h==='zoom')return zoomIntro(); if(h==='messy')return messyIntro(); if(h==='conveyor')return beltIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro(); if(h==='zoom')return zoomIntro(); if(h==='messy')return messyIntro(); if(h==='conveyor')return beltIntro(); if(h==='checkup')return docIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null;mzStop();MZ=null;mcStop();MC=null;srStop();SR=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null;mzStop();MZ=null;mcStop();MC=null;srStop();SR=null;dcStop();DC=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS});Object.defineProperty(window,'__MZ',{get:()=>MZ});Object.defineProperty(window,'__MC',{get:()=>MC});Object.defineProperty(window,'__SR',{get:()=>SR}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS});Object.defineProperty(window,'__MZ',{get:()=>MZ});Object.defineProperty(window,'__MC',{get:()=>MC});Object.defineProperty(window,'__SR',{get:()=>SR});Object.defineProperty(window,'__DC',{get:()=>DC}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
