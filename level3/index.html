@@ -527,6 +527,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .tw-mk{position:absolute;top:-12px;right:-8px;font-size:26px}
 @keyframes twP{to{box-shadow:0 0 0 10px #ffb70322}}
 @media(max-width:560px){.tw-map{grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}.tw-b .tw-ic{font-size:28px}.tw-b small{font-size:11px}}
+/* U11 Hide-and-Seek House */
+.hs-house{max-width:720px;margin:6px auto 10px;text-align:center}
+.hs-roof{height:60px;background:#e76f51;clip-path:polygon(50% 0,100% 100%,0 100%);font-size:0}
+.hs-rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:#f4a261;border-radius:0 0 14px 14px}
+.hs-r{position:relative;background:#fff8e7;color:#1d2433;border:3px solid #fff;border-radius:10px;padding:10px 4px;font:inherit;cursor:pointer;transition:transform .2s}
+.hs-r:hover{transform:translateY(-2px)}.hs-r .hs-ic{font-size:34px;display:block}.hs-r small{font-weight:700;font-size:14px;display:block}
+.hs-r.x{border-color:#c8a8f0}.hs-r.x small{color:#7b2cbf}
+.hs-r.pick{border-color:#ffd670;box-shadow:0 0 0 5px #ffd67088}
+.hs-r.empty{background:#e9ecef;opacity:.6;cursor:default}.hs-r.found{background:#d8f3dc;border-color:#2a9d8f;animation:hsF .5s}
+@keyframes hsF{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:none}}
+.hs-mk{position:absolute;top:-12px;right:-6px;font-size:28px}
+@media(max-width:560px){.hs-rooms{grid-template-columns:repeat(3,1fr);gap:6px}.hs-roof{height:36px}.hs-r .hs-ic{font-size:26px}.hs-r small{font-size:12px}}
 
 </style>
 </head>
@@ -1440,6 +1452,65 @@ function townEnd(){twStop();TW.phase='end';const p=TW.ok/Math.max(1,TW.total),s=
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 10</button></div></div></div>`;
  $('#nl').onclick=()=>townStart(up?lv+1:lv);$('#bk').onclick=()=>{TW=null;location.hash='#unit-10'}}
 
+/* ---------- Unit 11 feature game: Hide-and-Seek House ---------- */
+const HSX=[['garage','🚗',1],['laundry room','🧺',1]];
+const HSW=[['he','👦','Was','was',"wasn't"],['she','👧','Was','was',"wasn't"],['they','👫','Were','were',"weren't"]];
+FEAT[11]={hash:'hideseek',key:'u11-hide',ic:'🙈',name:'Hide-and-Seek House',d:'Yesterday was hide-and-seek day! Ask “Was she in the kitchen?” room by room until you find everyone.',xt:'Add-on rooms',xs:()=>HSX.map(v=>[v[0],v[1]])};
+let HS=null;
+const hsStop=()=>{if(HS){clearTimeout(HS.tm);HS.tm=null}};
+
+function hideIntro(){const lv=ST['hide-level']||1,best=ST['hide-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-11" aria-label="Back to Unit 11" style="display:grid;place-items:center">←</a><b>Unit 11 · Places at Home</b></div>
+ <div class="uhead" style="--c:#ffd670"><h2>🙈 Hide-and-Seek House</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">Yesterday the kids played hide-and-seek! 🏠<br>1️⃣ Tap a room and ask: “<b>Was she</b> in the kitchen?” · “<b>Were they</b> in the yard?”<br>2️⃣ Look and answer: “Yes, she <b>was</b>.” · “No, they <b>weren't</b>.”<br>3️⃣ Found them? Say it: “She <b>was</b> in the hall.” Fewer guesses = more 🪙!</div>
+ <div class="tip">${lv<2?'Level 2: a bigger house with more rooms!':'Level 3: you build the questions and sentences!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['hide-addons']!==false}"><span class="sw2"></span><span>Add-on rooms <span class="xw">(garage, laundry room)</span><br><small class="note">Purple rooms are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Start seeking · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['hide-addons']=v;save()};
+ $('#go').onclick=()=>hideStart(lv);if($('#l1'))$('#l1').onclick=()=>hideStart(1)}
+function hideStart(level){hsStop();const all=[...U[11].words.map(w=>[w[0],w[1],0]),...(ST['hide-addons']!==false?HSX:[])];
+ const rounds=shuffle(HSW).slice(0,level>=2?3:2).map(w=>{const rooms=level<2?shuffle(all).slice(0,6):all.slice();return{w,rooms,hid:pick(rooms),seen:[],miss:0}});
+ HS={level,rounds,ri:0,coins:0,combo:0,ok:0,total:0,phase:'pick'};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="hq" aria-label="Quit">✕</button><span class="pill">🙈 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="hs-house"><div class="hs-roof">🏠</div><div class="hs-rooms" id="rooms"></div></div><div class="task" id="task"></div></div>`;
+ $('#hq').onclick=()=>{hsStop();HS=null;location.hash='#hideseek';route()};nextHide()}
+function hshud(){$('#coins').textContent='🪙 '+HS.coins;$('#combo').textContent='🔥 '+HS.combo;$('#left').textContent=`🙈 ${Math.min(HS.ri+1,HS.rounds.length)}/${HS.rounds.length}`}
+function hsDraw(){const r=HS.rounds[HS.ri];$('#rooms').innerHTML=r.rooms.map((m,i)=>{const s=r.seen.includes(m),f=s&&m===r.hid;return`<button class="hs-r${m[2]?' x':''}${s?(f?' found':' empty'):''}" data-i="${i}"><span class="hs-ic">${m[1]}</span><small>${esc(m[0])}</small>${s?`<span class="hs-mk">${f?r.w[1]:'❌'}</span>`:''}</button>`}).join('');
+ $('#rooms').querySelectorAll('.hs-r').forEach(b=>b.onclick=()=>{if(HS.phase!=='pick')return;const m=r.rooms[+b.dataset.i];if(r.seen.includes(m))return;tnClick(650);b.classList.add('pick');askRoom(m)})}
+function nextHide(){hsStop();const r=HS.rounds[HS.ri];if(!r)return hideEnd();HS.phase='pick';hshud();hsDraw();
+ $('#task').innerHTML=`<span class="item">${r.w[1]}</span><div class="txt">Yesterday ${r.w[0]==='they'?'they were':r.w[0]+' was'} hiding… where? 🔦<br><b>Tap a room to ask!</b></div><div class="tip" id="tip">${r.miss?`Guesses: ${r.miss}`:''}</div>`}
+function hsQ(opts0,ans,label,em,done,extra){const L=HS.level,q={tries:0},ph=HS.phase;HS.ans=ans;
+ let body;if(L<3||extra)body=`<div class="ans">${shuffle(L<2?opts0.slice(0,3):opts0).map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{q.toks=shuffle(ans.split(' ').map(t=>({t})));q.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${q.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">${em}</span><div class="txt">${label}</div>${body}<div class="tip" id="tip"></div>`;
+ const r=HS.rounds[HS.ri],fin=(ok,el,got)=>{if(HS.phase!==ph)return;if(!ok){q.tries++;HS.combo=0;beep(false);if(el)el.classList.add('wrong');if(window.GOJU)GOJU.miss(`${got} → ${ans}`);
+   $('#tip').textContent=r.w[0]==='they'?'They → were / weren\'t':`${cap(r.w[0])} → was / wasn't`;hshud();return}
+  if(el)el.classList.add('good');beep(true);HS.phase=ph+'-ok';HS.total++;if(q.tries===0){HS.ok++;HS.combo++;HS.coins+=8}else{HS.combo=0;HS.coins+=3}hshud();
+  $('#tip').innerHTML=`✅ ${esc(ans)}`;const H0=HS;speakThen(ans,()=>{if(HS===H0)done()},1100)};
+ if(L<3||extra)$('#task').querySelectorAll('.opt').forEach(el=>el.onclick=()=>{if(!el.classList.contains('wrong'))fin(el.dataset.a===ans,el,el.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=q.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(q.toks[x].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(e=>e.classList.toggle('used',q.put.includes(+e.dataset.k)));$('#chk').disabled=q.put.length!==q.toks.length;
+   sl.querySelectorAll('.tok').forEach(e=>e.onclick=()=>{q.put.splice(+e.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(e=>e.onclick=()=>{const x=+e.dataset.k;if(!q.put.includes(x)){q.put.push(x);draw()}});
+  $('#clr').onclick=()=>{q.put=[];draw()};$('#chk').onclick=()=>{const g=q.put.map(x=>q.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){q.put=[];draw()}};draw()}}
+function askRoom(m){const r=HS.rounds[HS.ri],w=r.w,ans=`${w[2]} ${w[0]} in the ${m[0]}?`,ow=w[2]==='Was'?'Were':'Was';HS.phase='ask';
+ hsQ([ans,`${ow} ${w[0]} in the ${m[0]}?`,`${w[0]==='they'?'Are':'Is'} ${w[0]} in the ${m[0]}?`,`${cap(w[0])} ${w[3]} in the ${m[0]}?`],ans,'Ask about this room:',m[1],()=>reveal(m))}
+function reveal(m){const r=HS.rounds[HS.ri],w=r.w,y=m===r.hid;r.seen.push(m);if(!y)r.miss++;hsDraw();HS.phase='answer';tnClick(y?900:400);
+ const ans=`${y?'Yes':'No'}, ${w[0]} ${y?w[3]:w[4]}.`,ob=w[3]==='was'?['were',"weren't"]:['was',"wasn't"];
+ hsQ([ans,`${y?'No':'Yes'}, ${w[0]} ${y?w[4]:w[3]}.`,`${y?'Yes':'No'}, ${w[0]} ${y?ob[0]:ob[1]}.`,`${y?'Yes':'No'}, ${w[0]} ${y?'is':"isn't"}.`],ans,y?`${w[1]} Found ${w[0]==='they'?'them':w[0]==='he'?'him':'her'}! Answer:`:`Nobody there! Answer:`,y?w[1]:'🤷',()=>{
+  if(!y)return nextHide();const st=`${cap(w[0])} ${w[3]} in the ${m[0]}.`;HS.phase='tell';
+  hsQ([st,`${cap(w[0])} ${w[3]==='was'?'were':'was'} in the ${m[0]}.`,`${cap(w[0])} ${w[4]} in the ${m[0]}.`,`${cap(w[0])} ${w[0]==='they'?'are':'is'} in the ${m[0]}.`],st,'Tell everyone where they were hiding!',m[1],()=>{
+   const g=Math.max(5,25-r.miss*4)+(m[2]?5:0);HS.coins+=g;hshud();confetti();$('#tip').innerHTML=`🎉 Found in ${r.miss+1} ${r.miss?'guesses':'guess'}! <b>+${g} 🪙</b>`;HS.phase='next';HS.ri++;const H0=HS;HS.tm=setTimeout(()=>{if(HS===H0)nextHide()},1300)})},HS.level>=3)}
+function hideEnd(){hsStop();HS.phase='end';const p=HS.ok/Math.max(1,HS.total),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=HS.level;
+ logR('u11-hide',s,HS.ok,HS.total,lv);if(s>(ST['u11-hide']||0))ST['u11-hide']=s;const nb=HS.coins>(ST['hide-best']||0);if(nb)ST['hide-best']=HS.coins;
+ const up=s>=2&&lv>=(ST['hide-level']||1)&&lv<3;if(up)ST['hide-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Hide-and-Seek House · Level ${lv}</div><div class="big">🙈🏠</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Super seeker! 🔦':s===2?'Great seeking!':'Keep practising — you can do it!'}</h2>
+ <p>Right the first time: <b>${HS.ok}/${HS.total}</b><br>Coins: <b>🪙 ${HS.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 11</button></div></div></div>`;
+ $('#nl').onclick=()=>hideStart(up?lv+1:lv);$('#bk').onclick=()=>{HS=null;location.hash='#unit-11'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1505,13 +1576,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='ridealong')return rideIntro();
  if(h==='clinic')return clinicIntro();
  if(h==='lostfound')return lostIntro();
- if(h==='cabinet')return cabinetIntro(); if(h==='painter')return painterIntro(); if(h==='picnic')return picnicIntro(); if(h==='townwalk')return townIntro();
+ if(h==='cabinet')return cabinetIntro(); if(h==='painter')return painterIntro(); if(h==='picnic')return picnicIntro(); if(h==='townwalk')return townIntro(); if(h==='hideseek')return hideIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;ccStop();CC=null;npStop();NP=null;pbStop();PB=null;twStop();TW=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;psStop();PS=null;ltStop();LT=null;dhStop();DH=null;raStop();RA=null;tcStop();TC=null;lfStop();LF=null;ccStop();CC=null;npStop();NP=null;pbStop();PB=null;twStop();TW=null;hsStop();HS=null;phStop();P=null;route()});
 route();
-window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__CC',{get:()=>CC});Object.defineProperty(window,'__NP',{get:()=>NP});Object.defineProperty(window,'__PB',{get:()=>PB});Object.defineProperty(window,'__TW',{get:()=>TW});Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET3={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__PS',{get:()=>PS});Object.defineProperty(window,'__LT',{get:()=>LT});Object.defineProperty(window,'__DH',{get:()=>DH});Object.defineProperty(window,'__RA',{get:()=>RA});Object.defineProperty(window,'__TC',{get:()=>TC});Object.defineProperty(window,'__LF',{get:()=>LF});Object.defineProperty(window,'__CC',{get:()=>CC});Object.defineProperty(window,'__NP',{get:()=>NP});Object.defineProperty(window,'__PB',{get:()=>PB});Object.defineProperty(window,'__TW',{get:()=>TW});Object.defineProperty(window,'__HS',{get:()=>HS});Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
