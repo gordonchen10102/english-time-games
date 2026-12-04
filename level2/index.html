@@ -553,6 +553,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .as-box.open{background:#fff3b0;animation:hsF .4s;display:flex;gap:2px;justify-content:center}.as-box i{font-style:normal;font-size:28px}
 @media(max-width:560px){.as-kids{grid-template-columns:repeat(2,1fr)}}
 .as-k.hint{border-color:#ffd23f;box-shadow:0 0 0 5px #ffd23f88;animation:twP 1s infinite alternate}
+/* U12 Picnic Taste Test */
+.tt-blanket{max-width:680px;margin:10px auto;border-radius:20px;padding:14px;background:repeating-conic-gradient(#e63946 0 25%,#fff 0 50%) 0 0/56px 56px;box-shadow:0 5px 0 var(--line);color:#1d2433}
+.tt-guest{position:relative;display:grid;justify-items:center;background:#fff;border-radius:18px;padding:8px 10px;width:220px;margin:0 auto 12px;box-shadow:0 4px 0 #0002}
+.tt-who{font-size:84px;line-height:1}.tt-guest small{font-weight:800}
+.tt-face{position:absolute;right:8px;top:4px;font-size:46px;animation:hsF .4s}
+.tt-plate{position:absolute;left:6px;bottom:22px;font-size:36px;animation:ttEat .8s}
+@keyframes ttEat{from{transform:translate(60px,-60px) scale(.5)}}
+.tt-foods{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tt-f{display:grid;justify-items:center;width:86px;background:#fff;border:3px solid #fff;border-radius:14px;padding:6px 2px;cursor:pointer;color:#1d2433;box-shadow:0 4px 0 #0002}
+.tt-f span{font-size:34px}.tt-f small{font-weight:800;font-size:13px}.tt-f.x{border-color:#c8a8f0}.tt-f.x small{color:#7b2cbf}
+.tt-f.used{opacity:.35;pointer-events:none}
+@media(max-width:560px){.tt-f{width:74px}.tt-who{font-size:68px}}
 
 </style>
 </head>
@@ -1277,6 +1289,37 @@ function askKid(i){const S=AS;if(!S||S.phase!=='pick')return;const kd=S.kids[i],
      sayQ(S,{ans:st,opts:[st,`${cap(pr)} have ${h[0]}.`,`${cap(pr==='he'?'she':'he')} has ${h[0]}.`,`${cap(pr)} has ${it[0]}.`],label:`What does ${k[0]} have? ${h[1]}`,em:h[1],ctx:`${k[0]} has ${h[0]}`,tip:`${cap(pr)} → has`,coins:6,
       done:()=>{S.phase='pick';kd.open=false;asDraw();$('#task').innerHTML=`<span class="item">${it[1]}</span><div class="txt">Still need <b>${esc(it[0])}</b>! Ask another friend. 👆</div><div class="tip" id="tip"></div>`}})}})},500)}})}
 
+/* ---------- Unit 12 feature game: Picnic Taste Test ---------- */
+const TTX=[['pizza','🍕',1],['noodles','🍜',1]];
+const TTC=[['Ben','👦','He'],['Mia','👧','She'],['Rex the dog','🐶','It'],['Grandma','👵','She'],['Leo','🧒','He'],['Kitty the cat','🐱','It']];
+FEAT[12]={hash:'tastetest',key:'u12-taste',ic:'🧺',name:'Picnic Taste Test',d:'Feed your picnic friends! Watch their faces — 😋 or 😖? Then say “She likes chicken.” or “It doesn\'t like salad.”',xt:'Add-on food',xs:()=>TTX.map(v=>[v[0],v[1]])};
+let TT=null;
+const ttStop=()=>{if(TT){clearTimeout(TT.tm);TT.tm=null}};
+const ttO={k:'taste',ic:'🧺',name:'Picnic Taste Test',go:'Start the picnic',xt:'Add-on food',xs:'pizza, noodles',
+ how:'Picnic time! 🧺 Your friends (and a dog!) are hungry.<br>1️⃣ Tap a food to feed your friend 🍽️<br>2️⃣ Watch the face: 😋 yum or 😖 yuck?<br>3️⃣ Say it: “He <b>likes</b> chicken.” · “It <b>doesn\'t like</b> salad.”',
+ l2:'Level 2: more choices to pick from!',l3:'Level 3: you build the sentences!',
+ big:'🧺😋',w3:'Picnic chef! 👨‍🍳',w2:'Yummy work!',start:l=>tasteStart(l)};
+function tasteIntro(){featIntro(12,ttO)}
+function tasteStart(level){ttStop();const food=[...U[12].words.map(w=>[w[0],w[1],0]),...(addOn('taste')?TTX:[])],n=level<2?4:5;
+ const chars=shuffle(TTC).slice(0,n).map(c=>({c,likes:new Set(shuffle(food).slice(0,Math.ceil(food.length/2)))}));
+ const S={level,food,n,ri:0,chars,coins:0,combo:0,ok:0,total:0,phase:'feed'};S.alive=()=>TT===S;TT=S;
+ app.innerHTML=`<div class="town">${featHud(S,'🧺',()=>`😋 ${Math.min(S.ri+1,S.n)}/${S.n}`)}
+ <div class="tt-blanket"><div class="tt-guest" id="guest"></div><div class="tt-foods" id="foods"></div></div><div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{ttStop();TT=null;location.hash='#tastetest';route()};nextGuest()}
+function nextGuest(){const S=TT;ttStop();if(S.ri>=S.n)return featEnd(12,S,ttO);S.g=S.chars[S.ri];S.fed=[];S.hud();ttDraw('');feedPrompt()}
+function ttDraw(face){const S=TT,g=S.g;$('#guest').innerHTML=`<span class="tt-who">${g.c[1]}</span><span class="tt-face">${face}</span><small>${esc(g.c[0])}</small><span class="tt-plate" id="plate"></span>`;
+ $('#foods').innerHTML=S.food.map((f,i)=>`<button class="tt-f${f[2]?' x':''}${S.fed.includes(f)?' used':''}" data-i="${i}"><span>${f[1]}</span><small>${esc(f[0])}</small></button>`).join('');
+ $('#foods').querySelectorAll('.tt-f').forEach(b=>b.onclick=()=>feed(+b.dataset.i))}
+function feedPrompt(){const S=TT,g=S.g;S.phase='feed';
+ $('#task').innerHTML=`<span class="item">🍽️</span><div class="txt">${S.fed.length?'Try another food!':`Here comes ${esc(g.c[0])}! What will ${g.c[2]==='It'?'it':g.c[2]==='He'?'he':'she'} eat?`} Tap a food 👆</div><div class="tip" id="tip"></div>`}
+function feed(i){const S=TT;if(!S||S.phase!=='feed')return;const f=S.food[i],g=S.g;if(S.fed.includes(f))return;S.fed.push(f);S.phase='eat';tnClick(700);
+ ttDraw('');$('#plate').innerHTML=f[1];const y=g.likes.has(f);
+ S.tm=setTimeout(()=>{if(!S.alive())return;ttDraw(y?'😋':'😖');$('#plate').innerHTML=y?'':f[1];beep(y);if(y)confetti();
+  const P=g.c[2],ans=y?`${P} likes ${f[0]}.`:`${P} doesn't like ${f[0]}.`,oth=P==='It'?pick(['He','She']):P==='He'?'She':'He';
+  S.tm=setTimeout(()=>{if(!S.alive())return;sayQ(S,{ans,opts:y?[ans,`${P} like ${f[0]}.`,`${P} doesn't like ${f[0]}.`,`${oth} likes ${f[0]}.`]:[ans,`${P} likes ${f[0]}.`,`${P} don't like ${f[0]}.`,`${P} doesn't likes ${f[0]}.`],
+   label:`${esc(g.c[0])} ${y?'😋 Yum!':'😖 Yuck!'} ${f[1]}`,em:g.c[1],ctx:`${g.c[0]} ${f[0]} ${y?'😋':'😖'}`,tip:y?`😋 ${P} → likes`:`😖 ${P} → doesn't like`,coins:10+(f[2]?5:0),
+   done:()=>{if(S.fed.length>=2){S.ri++;nextGuest()}else{ttDraw('');feedPrompt()}}})},900)},900)}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1336,13 +1379,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro(); if(h==='zoom')return zoomIntro(); if(h==='messy')return messyIntro(); if(h==='conveyor')return beltIntro(); if(h==='checkup')return docIntro(); if(h==='artbox')return artIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro(); if(h==='tvshop')return tvIntro(); if(h==='airport')return airIntro(); if(h==='flowers')return flowerIntro(); if(h==='zoom')return zoomIntro(); if(h==='messy')return messyIntro(); if(h==='conveyor')return beltIntro(); if(h==='checkup')return docIntro(); if(h==='artbox')return artIntro(); if(h==='tastetest')return tasteIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null;mzStop();MZ=null;mcStop();MC=null;srStop();SR=null;dcStop();DC=null;asStop();AS=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null;tvStop();TV=null;apStop();AP=null;fsStop();FS=null;mzStop();MZ=null;mcStop();MC=null;srStop();SR=null;dcStop();DC=null;asStop();AS=null;ttStop();TT=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS});Object.defineProperty(window,'__MZ',{get:()=>MZ});Object.defineProperty(window,'__MC',{get:()=>MC});Object.defineProperty(window,'__SR',{get:()=>SR});Object.defineProperty(window,'__DC',{get:()=>DC});Object.defineProperty(window,'__AS',{get:()=>AS}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP});Object.defineProperty(window,'__TV',{get:()=>TV});Object.defineProperty(window,'__AP',{get:()=>AP});Object.defineProperty(window,'__FS',{get:()=>FS});Object.defineProperty(window,'__MZ',{get:()=>MZ});Object.defineProperty(window,'__MC',{get:()=>MC});Object.defineProperty(window,'__SR',{get:()=>SR});Object.defineProperty(window,'__DC',{get:()=>DC});Object.defineProperty(window,'__AS',{get:()=>AS});Object.defineProperty(window,'__TT',{get:()=>TT}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
