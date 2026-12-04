@@ -495,6 +495,22 @@ h3{font-size:24px;margin:26px 0 4px}
 .tn-pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;flex-basis:100%}
 .tn-ic{font-size:22px;letter-spacing:2px}
 @media (max-width:640px){.tn-wrap{grid-template-columns:1fr}.tn-plan{display:flex;flex-wrap:wrap;gap:4px}.tn-ph{flex-basis:100%}.tn-pi{font-size:12px;padding:3px 6px}.tn-pi .pe{font-size:18px}}
+/* ---- Food Truck Catch ---- */
+.ft-stage{margin-top:10px;border-radius:24px;overflow:hidden;box-shadow:0 5px 0 var(--line);background:linear-gradient(#bde8ff,#e8f8ff 70%,#cfe8b8 70%)}
+.ft-sky{position:relative;height:300px;overflow:hidden}
+.ft-food{position:absolute;top:-60px;font-size:44px;line-height:1;background:#ffffffcc;border:3px solid #fff;border-radius:50%;width:66px;height:66px;display:grid;place-items:center;padding:0;cursor:pointer;animation:drop linear forwards;box-shadow:0 3px 0 #0002}
+.ft-food.x{background:#f1e6ffee;border-color:#b48ef0}
+@keyframes drop{to{top:310px}}
+.ft-food.got{animation-play-state:paused;transform:scale(1.4);opacity:0;transition:.25s}.ft-food.bad{animation-play-state:paused;background:#fde2e2;border-color:var(--bad)}
+.ft-truck{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#ffb703;border-top:5px solid #fb8500;flex-wrap:wrap}
+.ft-van{font-size:44px;line-height:1}
+.ft-cust{display:grid;justify-items:center;font-size:40px;line-height:1;background:#fff;border-radius:16px;padding:4px 10px}.ft-cust small{font-size:13px;font-weight:800}
+.ft-tray{flex:1;display:flex;flex-wrap:wrap;gap:8px;min-height:56px;background:#fff8e7;border-radius:14px;padding:6px 10px;align-items:center}
+.ft-need{display:flex;align-items:center;gap:4px;background:#fff;border:2px dashed #e3d5b3;border-radius:12px;padding:2px 8px;font-size:26px;min-height:44px}.ft-need b{font-size:14px}.ft-need.ok{border:2px solid var(--ok);background:#dcf7e3}
+.ft-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;padding:14px;height:100%;overflow:auto;align-content:start}
+.ft-mi{display:grid;justify-items:center;background:#fff;border:3px solid #ffd23f;border-radius:16px;padding:8px;cursor:pointer}.ft-mi span{font-size:38px;line-height:1.1}.ft-mi small{font-weight:800}.ft-mi.x{background:#f1e6ff;border-color:#b48ef0}
+@media (max-width:560px){.ft-food{width:56px;height:56px;font-size:36px}}
+.ft-ghost{opacity:.3;font-style:normal;filter:grayscale(1)}
 
 </style>
 </head>
@@ -1214,6 +1230,96 @@ function errandsEnd(){tnStop();TN.phase='end';const p=(TN.first+TN.nOk)/(TN.tota
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 4</button></div></div></div>`;
  $('#nl').onclick=()=>errandsStart(up?lv+1:lv);$('#bk').onclick=()=>{TN=null;location.hash='#unit-4'}}
 
+/* ---------- Unit 5 feature game: Food Truck Catch ---------- */
+// [singular, plural ('' = uncountable), picture, countable, add-on]
+const FTF=U[5].food.map(f=>[f[0],f[1],f[2],f[3]]);
+const FTX=[['sandwich','sandwiches','🥪',1,1],['salad','salads','🥗',1,1],['pizza','','🍕',0,1],['ice cream','','🍨',0,1]];
+const FTC=[{n:'Leo',e:'👦',p:'he'},{n:'Mia',e:'👧',p:'she'},{n:'Grandpa',e:'👴',p:'he'},{n:'Mom',e:'👩',p:'she'},{n:'the twins',e:'👯',p:'they'}];
+FEAT[5]={hash:'truck',key:'u5-truck',ic:'🚚',name:'Food Truck Catch',d:'Listen to each order and catch the right food as it falls — then tell the cashier!',xt:'Add-on foods',xs:()=>FTX.map(v=>[v[0],v[2]])};
+let FT=null;
+const ftStop=()=>{if(FT){clearTimeout(FT.tm);clearInterval(FT.sp);FT.tm=FT.sp=null}};
+const ftPh=(f,n)=>f[3]?(n>1?`${NUM[n-2]} ${f[1]}`:`${an(f[0])} ${f[0]}`):`some ${f[0]}`;
+const ftList=o=>{const p=o.map(x=>ftPh(x.f,x.n));return p.length>1?p.slice(0,-1).join(', ')+' and '+p.at(-1):p[0]};
+function truckIntro(){const lv=ST['truck-level']||1,best=ST['truck-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-5" aria-label="Back to Unit 5" style="display:grid;place-items:center">←</a><b>Unit 5 · Food and Drinks</b></div>
+ <div class="uhead" style="--c:#f3722c"><h2>🚚 Food Truck Catch</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">1️⃣ A customer orders: “I'm going to have <b>two tacos</b> and <b>some lemonade</b>.”<br>2️⃣ Food falls from the sky — tap to catch exactly what they ordered! (two tacos = catch 🌮🌮)<br>3️⃣ The cashier asks: “What's he going to have?” → “He's going to have two tacos and some lemonade.”<br>4️⃣ At the end, order your own lunch!</div>
+ <div class="tip">Remember: <b>a</b> taco · two <b>tacos</b> · <b>some</b> curry. ${lv<2?'Level 2: orders are spoken only, bigger orders, and the twins come too!':'Level 3: three things per order, faster food, and you build the sentences!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['truck-addons']!==false}"><span class="sw2"></span><span>Add-on foods <span class="xw">(sandwich, salad, pizza, ice cream)</span><br><small class="note">Purple foods are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Open the truck · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['truck-addons']=v;save()};
+ $('#go').onclick=()=>truckStart(lv);if($('#l1'))$('#l1').onclick=()=>truckStart(1)}
+function truckStart(level){ftStop();const add=ST['truck-addons']!==false,menu=[...FTF,...(add?FTX:[])],nC=level>=2?5:4;
+ const cs=(level>=2?shuffle(FTC):shuffle(FTC.filter(c=>c.p!=='they'))).slice(0,nC);
+ const orders=cs.map(c=>{const k=level>=3?3:2,fs=shuffle(menu);const pickC=fs.find(f=>f[3]),pickU=fs.find(f=>!f[3]),rest=fs.filter(f=>f!==pickC&&f!==pickU);
+  const items=[pickC,pickU,...rest].slice(0,k).map(f=>({f,n:f[3]?(level<2?1:1+rnd(3)):1}));return{c,items:shuffle(items)}});
+ FT={level,menu,orders,oi:0,coins:0,combo:0,first:0,total:0,qOk:0,qN:0,phase:'listen',fall:level>=3?3200:level>=2?4000:5000,gap:level>=3?520:level>=2?650:800};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="fq" aria-label="Quit">✕</button><span class="pill">🚚 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="ft-stage"><div class="ft-sky" id="sky"></div><div class="ft-truck"><span class="ft-cust" id="cust"></span><span class="ft-van">🚚</span><div class="ft-tray" id="tray"></div></div></div><div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{ftStop();FT=null;location.hash='#truck';route()};nextOrder()}
+function fthud(){$('#coins').textContent='🪙 '+FT.coins;$('#combo').textContent='🔥 '+FT.combo;$('#left').textContent=FT.phase==='mine'||FT.phase==='mineq'?'🙋 You':`🧾 ${Math.min(FT.oi+1,FT.orders.length)}/${FT.orders.length}`}
+function drawTray(){const o=FT.orders[FT.oi];$('#tray').innerHTML=o?o.items.map(x=>`<span class="ft-need${x.got>=x.n?' ok':''}">${x.f[2].repeat(x.got||0)}${FT.level<2&&(x.got||0)<x.n?`<i class="ft-ghost">${x.f[2]}</i>`:''}<b>${x.got||0}/${x.n}</b></span>`).join(''):''}
+function nextOrder(){ftStop();if(FT.oi>=FT.orders.length)return myTurn();const o=FT.orders[FT.oi];o.items.forEach(x=>x.got=0);o.miss=0;FT.phase='listen';fthud();
+ const me=o.c.p==='they'?"We're":"I'm",say=`${me} going to have ${ftList(o.items)}.`;o.say=say;
+ $('#cust').innerHTML=`${o.c.e}<small>${cap(o.c.n)}</small>`;$('#sky').innerHTML='';drawTray();
+ $('#task').innerHTML=`<span class="item">${o.c.e}</span><div class="txt">${FT.level<2?`“${esc(say)}”`:'Listen to the order!'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip">Get ready to catch!</div>`;
+ $('#ts').onclick=()=>speak(say);const F0=FT;speak(say,()=>{if(FT===F0&&FT.phase==='listen')startCatch()});FT.tm=setTimeout(()=>{if(FT===F0&&FT.phase==='listen')startCatch()},Math.max(2500,say.split(' ').length*450))}
+function startCatch(){const o=FT.orders[FT.oi];FT.phase='catch';$('#tip').innerHTML=`Tap the food to catch it! ${FT.level<2?'':'Tap 🔊 if you forget.'}`;
+ const spawn=()=>{if(!FT||FT.phase!=='catch')return;const need=o.items.filter(x=>x.got<x.n),f=Math.random()<.5&&need.length?pick(need).f:pick(FT.menu);
+  const el=document.createElement('button');el.className='ft-food'+(f[4]?' x':'');el.textContent=f[2];el.style.left=(4+Math.random()*82)+'%';el.style.animationDuration=FT.fall+'ms';el.onclick=()=>catchF(el,f);
+  $('#sky').appendChild(el);setTimeout(()=>el.remove(),FT.fall+50)};
+ spawn();FT.sp=setInterval(spawn,FT.gap)}
+function catchF(el,f){if(!FT||FT.phase!=='catch'||el.dataset.done)return;el.dataset.done=1;const o=FT.orders[FT.oi],it=o.items.find(x=>x.f===f);
+ if(!it||it.got>=it.n){o.miss++;FT.combo=0;beep(false);el.classList.add('bad');setTimeout(()=>el.remove(),300);
+  if(window.GOJU)GOJU.miss(`Order “${o.say}” — caught ${f[2]} ${f[0]}`);
+  $('#tip').textContent=it?`${cap(o.c.n)} only wants ${ftPh(f,it.n)}!`:`${cap(o.c.n)} didn't order ${f[3]?f[1]||f[0]:f[0]}!`;fthud();return}
+ it.got++;beep(true);el.classList.add('got');setTimeout(()=>el.remove(),250);drawTray();
+ if(o.items.every(x=>x.got>=x.n)){ftStop();FT.phase='ask';$('#sky').innerHTML='';askOrder()}}
+function ftOpts(o,P,be){const right=`${P}${be} going to have ${ftList(o.items)}.`;const its=o.items;
+ const swapAS=its.map(x=>!x.f[3]?{...x,f:[x.f[0],x.f[0]+'s',x.f[2],1],n:1}:x);// "a curry"
+ const noPl=its.map(x=>x.f[3]&&x.n>1?{...x,f:[x.f[0],x.f[0],x.f[2],1]}:x);// "two taco"
+ const w1=`${P}${be} going to have ${ftList(swapAS)}.`,w2=`${P}${be} going to have ${ftList(noPl)}.`,w3=`${P} going to have ${ftList(its)}.`;
+ const w4=`${P}${be} going to have ${ftList(its.map(x=>x.f[3]&&x.n===1?{...x,f:[x.f[0],'',x.f[2],0]}:x))}.`;// "some taco"
+ return{right,opts:shuffle([...new Set([right,w1,w2,w3,w4])].slice(0,4).concat([]).filter((v,i,a)=>a.indexOf(v)===i)).filter(Boolean)}}
+function askOrder(){const o=FT.orders[FT.oi],c=o.c,P=c.p==='they'?'They':cap(c.p),be=c.p==='they'?"'re":"'s";o.tries=0;fthud();
+ let {right,opts}=ftOpts(o,P,be);if(!opts.includes(right))opts[0]=right;opts=shuffle(opts);const qt=`What ${c.p==='they'?'are':'is'} ${c.n} going to have?`;
+ let body;if(FT.level<3)body=`<div class="ans">${opts.map(x=>`<button class="opt" data-a="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+ else{o.toks=shuffle(right.split(' ').map(t=>({t})));o.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${o.toks.map((x,k)=>`<button class="tok" data-k="${k}">${esc(x.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">🧑‍💼</span><div class="txt">The order is ready! The cashier asks: <b>${esc(qt)}</b></div><button class="back" id="ts" aria-label="Hear it">🔊</button>${body}<div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(qt);speak(qt);
+ const fin=(ok,b,got)=>{if(!ok){o.tries++;FT.combo=0;beep(false);if(b)b.classList.add('wrong');else if(window.GOJU)GOJU.miss(`${qt} — built “${got}” → “${right}”`);
+   $('#tip').textContent=`Check “a / some” and the -s: ${ftList(o.items)}.`;fthud();return}
+  if(b)b.classList.add('good');beep(true);FT.phase='served';FT.total++;const clean=o.tries===0&&o.miss===0;if(clean){FT.first++;FT.combo++}else FT.combo=0;
+  const gain=(clean?12+Math.min(FT.combo-1,5)*2:5)+o.items.filter(x=>x.f[4]).length*5;FT.coins+=gain;fthud();
+  $('#cust').innerHTML=`${c.e}<small>😋</small>`;$('#tip').innerHTML=`✅ ${esc(right)} <b>+${gain} 🪙</b>`;const F0=FT;
+  speakThen(right,()=>{if(FT!==F0)return;FT.oi++;nextOrder()},1400)};
+ if(FT.level<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(FT.phase==='ask'&&!b.classList.contains('wrong'))fin(b.dataset.a===right,b)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=o.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(o.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',o.put.includes(+b.dataset.k)));$('#chk').disabled=o.put.length!==o.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{o.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!o.put.includes(k)){o.put.push(k);draw()}});
+  $('#clr').onclick=()=>{o.put=[];draw()};$('#chk').onclick=()=>{if(FT.phase!=='ask')return;const s=o.put.map(k=>o.toks[k].t).join(' ');fin(s===right,null,s);if(s!==right){o.put=[];draw()}};draw()}}
+function myTurn(){ftStop();FT.phase='mine';FT.mine=[];fthud();$('#cust').innerHTML=`🙋<small>You</small>`;$('#tray').innerHTML='';$('#sky').innerHTML=`<div class="ft-menu">${FT.menu.map((f,i)=>`<button class="ft-mi${f[4]?' x':''}" data-i="${i}"><span>${f[2]}</span><small>${esc(f[0])}</small></button>`).join('')}</div>`;
+ $('#task').innerHTML=`<span class="item">🙋</span><div class="txt">Your turn! What are <b>you</b> going to have? Tap two things on the menu. (Tap a food again for more!)</div><div class="tip" id="tip"><button class="btn" id="done" disabled>Order!</button></div>`;
+ speak('Your turn! What are you going to have?');
+ const draw=()=>{$('#tray').innerHTML=FT.mine.map(x=>`<span class="ft-need ok">${x.f[2].repeat(x.n)}</span>`).join('');$('#done').disabled=FT.mine.length<2};
+ $('#sky').querySelectorAll('.ft-mi').forEach(b=>b.onclick=()=>{const f=FT.menu[+b.dataset.i],h=FT.mine.find(x=>x.f===f);
+  if(h){if(f[3]&&h.n<3)h.n++;else{beep(false);return}}else{if(FT.mine.length>=3){beep(false);return}FT.mine.push({f,n:1})}tnClick?tnClick(700):beep(true);draw()});
+ $('#done').onclick=()=>{FT.phase='mineq';const o={items:FT.mine,tries:0,miss:0};let {right,opts}=ftOpts(o,'I',"'m");if(!opts.includes(right))opts[0]=right;opts=shuffle(opts);
+  $('#task').innerHTML=`<span class="item">🧑‍💼</span><div class="txt">The cashier asks: <b>What are you going to have?</b></div><div class="ans">${opts.map(x=>`<button class="opt" data-a="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;
+  speak('What are you going to have?');
+  $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(FT.lock)return;const ok=b.dataset.a===right;if(!ok){b.classList.add('wrong');beep(false);o.tries++;$('#tip').textContent='Check “a / some” and the -s!';return}
+   FT.lock=1;b.classList.add('good');beep(true);FT.qN++;if(o.tries===0)FT.qOk++;FT.coins+=15;fthud();$('#tip').innerHTML=`✅ ${esc(right)} Enjoy your lunch! 😋`;const F0=FT;speakThen(right,()=>{if(FT===F0)truckEnd()},1500)})}}
+function truckEnd(){ftStop();FT.phase='end';const p=(FT.first+FT.qOk)/(FT.total+FT.qN),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=FT.level;
+ logR('u5-truck',s,FT.first+FT.qOk,FT.total+FT.qN,lv);if(s>(ST['u5-truck']||0))ST['u5-truck']=s;const nb=FT.coins>(ST['truck-best']||0);if(nb)ST['truck-best']=FT.coins;
+ const up=s>=2&&lv>=(ST['truck-level']||1)&&lv<3;if(up)ST['truck-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Food Truck Catch · Level ${lv}</div><div class="big">🚚${FT.mine.map(x=>x.f[2]).join('')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Top chef! 👨‍🍳':s===2?'Great service!':'Keep practising — you can do it!'}</h2>
+ <p>Perfect orders (right food + right sentence): <b>${FT.first}/${FT.total}</b> · Your own order: <b>${FT.qOk?'✅':'—'}</b><br>Coins: <b>🪙 ${FT.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 5</button></div></div></div>`;
+ $('#nl').onclick=()=>truckStart(up?lv+1:lv);$('#bk').onclick=()=>{FT=null;location.hash='#unit-5'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1277,12 +1383,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='arcade')return arcadeIntro();
  if(h==='tidy')return tidyIntro();
  if(h==='errands')return errandsIntro();
+ if(h==='truck')return truckIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});
 }
 </script>
 </body>
