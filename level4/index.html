@@ -587,6 +587,18 @@ h3{font-size:24px;margin:26px 0 4px}
 .cm-card.done .cmf{border-color:var(--ok);background:#dcf7e3}
 .cm-pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 @media (max-width:560px){.cm-grid{grid-template-columns:repeat(4,1fr);gap:6px}.cm-face{font-size:60px}.cm-bub{font-size:17px}}
+/* ---- Birthday Gift Shop ---- */
+.gs-shop{margin-top:10px;border-radius:24px;padding:14px;box-shadow:0 5px 0 var(--line);background:repeating-linear-gradient(90deg,#ffe5ec 0 40px,#fff0f4 40px 80px);color:#1d2433}
+.gs-friend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.gs-face{font-size:72px;line-height:1}.gs-friend b{font:800 20px "Baloo 2",sans-serif;background:#fff;border-radius:999px;padding:0 12px}
+.gs-bub{background:#fff;border-radius:20px;padding:10px 16px;font-weight:800;font-size:19px;max-width:440px;box-shadow:0 4px 0 #0002;text-align:center}
+.gs-ic{font-size:30px}
+.gs-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;background:#c9a37a;border-radius:16px;padding:12px;box-shadow:inset 0 -8px 0 #a77f55}
+.gs-item{display:grid;justify-items:center;background:#fff;border:3px solid #ffb3c6;border-radius:16px;padding:8px;cursor:pointer;color:#1d2433}
+.gs-item span{font-size:42px;line-height:1.1}.gs-item small{font-weight:800;font-size:13px;text-align:center}.gs-item.x{background:#f1e6ff;border-color:#b48ef0}
+.gs-item.good{border-color:var(--ok);background:#dcf7e3;animation:wrap .9s ease-in forwards}.gs-item.wrong{opacity:.45}
+@keyframes wrap{60%{transform:scale(1.2) rotate(-6deg)}100%{transform:scale(.2) translateY(-40px);opacity:0}}
+.gs-party{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.gs-party span{display:grid;justify-items:center;font-size:36px;line-height:1;background:#fff0f4;border-radius:14px;padding:6px 8px}.gs-party b{font-size:26px}
 
 </style>
 </head>
@@ -1698,6 +1710,70 @@ function memoryEnd(){cmStop();CM.phase='end';const p=(CM.first+CM.qOk)/(CM.total
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 9</button></div></div></div>`;
  $('#nl').onclick=()=>memoryStart(up?lv+1:lv);$('#bk').onclick=()=>{CM=null;location.hash='#unit-9'}}
 
+/* ---------- Unit 10 feature game: Birthday Gift Shop ---------- */
+// [base, -ing, hobby picture, gift picture, gift name, add-on]
+const GSG={'collecting stickers':['📒','a sticker book'],'singing':['🎤','a microphone'],'building models':['✈️','a model plane'],'taking naps':['🛏️','a soft pillow'],'reading comic books':['📚','a comic book'],'making movies':['🎥','a video camera'],'painting':['🖌️','a paint set'],'cycling':['🚲','a new bike']};
+const GSH=()=>[...U[10].vp.map(v=>[v[0],v[1],v[2],...GSG[v[1]]]),...(ST['gift-addons']!==false?[['dance','dancing','💃','🩰','dancing shoes',1],['play chess','playing chess','♟️','♟️','a chess set',1],['bake cakes','baking cakes','🧁','🥣','a baking set',1],['play the piano','playing the piano','🎹','🎼','a music book',1]]:[])];
+const GSF=[{n:'Leo',e:'👦',p:'he'},{n:'Mia',e:'👧',p:'she'},{n:'Ben',e:'🧒',p:'he'},{n:'Amy',e:'👩',p:'she'},{n:'Grandpa',e:'👴',p:'he'},{n:'Grandma',e:'👵',p:'she'},{n:'the twins',e:'👯',p:'they'}];
+FEAT[10]={hash:'gifts',key:'u10-gifts',ic:'🎁',name:'Birthday Gift Shop',d:'Find out what each friend likes and doesn\'t like, then choose the perfect birthday present!',xt:'Add-on hobbies',xs:()=>GSH().filter(h=>h[5]).map(h=>[h[1],h[2]])};
+let GS=null;
+const gsStop=()=>{if(GS){clearTimeout(GS.tm);GS.tm=null}};
+function giftsIntro(){const lv=ST['gift-level']||1,best=ST['gift-best']||0;
+ app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-10" aria-label="Back to Unit 10" style="display:grid;place-items:center">←</a><b>Unit 10 · Hobbies</b></div>
+ <div class="uhead" style="--c:#d1495b"><h2>🎁 Birthday Gift Shop</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">It's party time and you work at the gift shop! 🎉<br>1️⃣ Each friend says: “I like <b>singing</b>, but I don't like <b>cycling</b>.”<br>2️⃣ Choose the perfect present from the shelf — not one for the hobby they don't like! 🎤 ✅ 🚲 ❌<br>3️⃣ Tell the shopkeeper: “She <b>likes singing</b>, but she <b>doesn't like cycling</b>.”</div>
+ <div class="tip">${lv<2?'Level 2: friends only talk (listen!), and the twins come — “We like…, but we don\'t like…”':'Level 3: you build the sentences word by word!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['gift-addons']!==false}"><span class="sw2"></span><span>Add-on hobbies <span class="xw">(dancing, playing chess, baking cakes, playing the piano)</span><br><small class="note">Purple hobbies are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Open the shop · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['gift-addons']=v;save()};
+ $('#go').onclick=()=>giftsStart(lv);if($('#l1'))$('#l1').onclick=()=>giftsStart(1)}
+function giftsStart(level){gsStop();const hs=GSH(),n=level>=2?6:5;const fr=(level>=2?shuffle(GSF):shuffle(GSF.filter(f=>f.p!=='they'))).slice(0,n);
+ const rounds=fr.map(f=>{const [a,b]=shuffle(hs).slice(0,2);return{f,a,b}});
+ GS={level,hs,rounds,ri:0,coins:0,combo:0,first:0,total:0,qOk:0,qN:0,phase:'listen',party:[]};
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="gq" aria-label="Quit">✕</button><span class="pill">🎁 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
+ <div class="gs-shop" id="shop"></div><div class="task" id="task"></div></div>`;
+ $('#gq').onclick=()=>{gsStop();GS=null;location.hash='#gifts';route()};nextFriend()}
+function gshud(){$('#coins').textContent='🪙 '+GS.coins;$('#combo').textContent='🔥 '+GS.combo;$('#left').textContent=`🎂 ${Math.min(GS.ri+1,GS.rounds.length)}/${GS.rounds.length}`}
+function nextFriend(){gsStop();if(GS.ri>=GS.rounds.length)return giftsEnd();const r=GS.rounds[GS.ri],f=r.f,we=f.p==='they';r.tries=0;GS.phase='gift';gshud();
+ const say=`${we?'We':'I'} like ${r.a[1]}, but ${we?'we':'I'} don't like ${r.b[1]}.`;r.say=say;const show=GS.level<2;
+ const shelf=shuffle([r.a,r.b,...shuffle(GS.hs.filter(h=>h!==r.a&&h!==r.b)).slice(0,GS.level>=3?4:3)]);r.shelf=shelf;
+ $('#shop').innerHTML=`<div class="gs-friend"><span class="gs-face">${f.e}</span><b>${cap(f.n)}</b><div class="gs-bub">${show?`“${esc(say)}”<br><span class="gs-ic">${r.a[2]} 👍 &nbsp; ${r.b[2]} 👎</span>`:'🔊 …'}</div></div>
+ <div class="gs-shelf">${shelf.map((h,i)=>`<button class="gs-item${h[5]?' x':''}" data-i="${i}"><span>${h[3]}</span><small>${esc(h[4])}</small></button>`).join('')}</div>`;
+ $('#task').innerHTML=`<span class="item">🎁</span><div class="txt">It's ${f.n==='the twins'?"the twins'":f.n+"'s"} birthday! ${show?'Read':'Listen to'} what ${f.p==='they'?'they like':f.p+' likes'}, then choose the perfect present.</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
+ $('#ts').onclick=()=>speak(say);speak(say);
+ $('#shop').querySelectorAll('.gs-item').forEach(b=>b.onclick=()=>{if(GS.phase!=='gift'||b.classList.contains('wrong'))return;const h=shelf[+b.dataset.i];
+  if(h!==r.a){r.tries++;GS.combo=0;beep(false);b.classList.add('wrong');if(window.GOJU)GOJU.miss(`“${say}” — chose ${h[4]}`);
+   $('#tip').textContent=h===r.b?`Oh no! ${f.p==='they'?'They don\'t':cap(f.p)+" doesn't"} like ${r.b[1]}! 😕`:`Hmm, is that for ${r.a[1]}? Listen again!`;gshud();return}
+  beep(true);b.classList.add('good');GS.phase='wrap';GS.party.push({f,g:h});
+  $('#tip').innerHTML=`🎁 Wrapping ${esc(h[4])}… ${f.e} 😍`;const G0=GS;GS.tm=setTimeout(()=>{if(GS===G0)tellShop(r)},1100)})}
+function tellShop(r){GS.phase='tell';const f=r.f,L=GS.level,P=f.p==='they'?'They':cap(f.p),sv=f.p==='they'?['like',"don't like"]:['likes',"doesn't like"],pr=f.p==='they'?'they':f.p;
+ const ans=`${P} ${sv[0]} ${r.a[1]}, but ${pr} ${sv[1]} ${r.b[1]}.`;r.ans=ans;
+ const opts=shuffle([...new Set([ans,`${P} ${sv[0]} ${r.a[0]}, but ${pr} ${sv[1]} ${r.b[0]}.`,f.p==='they'?`${P} likes ${r.a[1]}, but ${pr} doesn't like ${r.b[1]}.`:`${P} like ${r.a[1]}, but ${pr} don't like ${r.b[1]}.`,`${P} ${sv[0]} ${r.b[1]}, but ${pr} ${sv[1]} ${r.a[1]}.`])]);
+ const qt=`What ${f.p==='they'?'do':'does'} ${f.n} like?`;
+ let body;if(L<3)body=`<div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ else{r.toks=shuffle(ans.split(' ').map(t=>({t})));r.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${r.toks.map((o,k)=>`<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
+ $('#task').innerHTML=`<span class="item">🧑‍💼</span><div class="txt">The shopkeeper asks: <b>${esc(qt)}</b> <span class="gs-ic">${r.a[2]}👍 ${r.b[2]}👎</span></div>${body}<div class="tip" id="tip"></div>`;speak(qt);
+ const fin=(ok,b,got)=>{if(GS.phase!=='tell')return;if(!ok){r.tries++;GS.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} — “${got}” → “${ans}”`);
+   $('#tip').textContent=`Use ${sv[0]} + -ing … but ${pr} ${sv[1]} + -ing.`;gshud();return}
+  if(b)b.classList.add('good');beep(true);GS.phase='told';GS.total++;if(r.tries===0){GS.first++;GS.combo++}else GS.combo=0;const gain=(r.tries===0?14+Math.min(GS.combo-1,5)*2:5)+(r.a[5]||r.b[5]?5:0);GS.coins+=gain;gshud();
+  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;const G0=GS;speakThen(ans,()=>{if(GS!==G0)return;GS.ri++;nextFriend()},1500)};
+ if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
+ else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=r.put.map((k,j)=>`<button class="tok" data-j="${j}">${esc(r.toks[k].t)}</button>`).join('');
+   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',r.put.includes(+b.dataset.k)));$('#chk').disabled=r.put.length!==r.toks.length;
+   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{r.put.splice(+b.dataset.j,1);draw()})};
+  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!r.put.includes(k)){r.put.push(k);draw()}});
+  $('#clr').onclick=()=>{r.put=[];draw()};$('#chk').onclick=()=>{const g=r.put.map(k=>r.toks[k].t).join(' ');fin(g===ans,null,g);if(g!==ans){r.put=[];draw()}};draw()}}
+function giftsEnd(){gsStop();GS.phase='end';const p=GS.first/GS.total,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=GS.level;
+ logR('u10-gifts',s,GS.first,GS.total,lv);if(s>(ST['u10-gifts']||0))ST['u10-gifts']=s;const nb=GS.coins>(ST['gift-best']||0);if(nb)ST['gift-best']=GS.coins;
+ const up=s>=2&&lv>=(ST['gift-level']||1)&&lv<3;if(up)ST['gift-level']=lv+1;save();confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Birthday Gift Shop · Level ${lv}</div>
+ <div class="gs-party">${GS.party.map(x=>`<span>${x.f.e}<b>${x.g[3]}</b></span>`).join('')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Best gift-giver ever! 🎉':s===2?'Happy friends!':'Keep practising — you can do it!'}</h2>
+ <p>Perfect presents + sentences: <b>${GS.first}/${GS.total}</b><br>Coins: <b>🪙 ${GS.coins}</b>${nb?' — new best! 🏆':''}</p>
+ ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
+ <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 10</button></div></div></div>`;
+ $('#nl').onclick=()=>giftsStart(up?lv+1:lv);$('#bk').onclick=()=>{GS=null;location.hash='#unit-10'}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -1766,12 +1842,13 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(h==='ocean')return oceanIntro();
  if(h==='safari')return safariIntro();
  if(h==='memory')return memoryIntro();
+ if(h==='gifts')return giftsIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;sfStop();SF=null;cmStop();CM=null;phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;cpStop();CP=null;arStop();AR=null;spStop();SP=null;tnStop();TN=null;ftStop();FT=null;ssStop();SS=null;orStop();OR=null;sfStop();SF=null;cmStop();CM=null;gsStop();GS=null;phStop();P=null;route()});
 route();
-window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});Object.defineProperty(window,'__CM',{get:()=>CM});
+window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});Object.defineProperty(window,'__CM',{get:()=>CM});Object.defineProperty(window,'__GS',{get:()=>GS});
 }
 </script>
 </body>
