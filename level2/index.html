@@ -415,6 +415,18 @@ h3{font-size:24px;margin:26px 0 4px}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pk-door{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:64px;line-height:1}
 @media(max-width:560px){.pk-w{height:88px}.pk-m{font-size:54px}.pk-wins{gap:10px}.pk-house{padding:12px 12px 60px;margin-top:70px}}
+/* U2 Class Photo Snap */
+.cp-room{max-width:680px;margin:10px auto;background:#e9edc9;border-radius:18px;padding:12px;box-shadow:0 5px 0 var(--line);color:#1d2433}
+.cp-board{background:#2d6a4f;color:#fff;font-weight:800;text-align:center;border-radius:10px;padding:8px;border:6px solid #bc6c25;margin:0 auto 12px;max-width:320px}
+.cp-desks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cp-d{position:relative;display:grid;justify-items:center;background:#dda15e;border:none;border-radius:12px;padding:30px 4px 8px;cursor:pointer;color:#1d2433;box-shadow:0 5px 0 #bc6c25}
+.cp-kid{font-size:46px;line-height:1}.cp-d small{font-weight:800;background:#fff;border-radius:8px;padding:0 8px;margin-top:4px}
+.cp-act{position:absolute;top:-10px;right:10px;font-size:34px;background:#fff;border-radius:50%;width:54px;height:54px;display:grid;place-items:center;box-shadow:0 3px 0 #0002;animation:hsF .3s}
+.cp-act.x{box-shadow:0 0 0 3px #9b5de5}
+.cp-photo{display:flex;justify-content:center;min-height:0}
+.cp-pic{background:#fff;color:#1d2433;padding:10px 10px 4px;border-radius:6px;box-shadow:0 6px 14px #0003;transform:rotate(-3deg);animation:hsF .4s;text-align:center;margin:4px}
+.cp-pic span{font-size:56px;display:block}.cp-pic small{font-weight:800}.cp-pic.no{outline:4px solid #e63946}.cp-pic.ok{outline:4px solid #2a9d8f}
+@media(max-width:560px){.cp-desks{grid-template-columns:repeat(2,1fr);gap:16px}.cp-kid{font-size:38px}}
 
 </style>
 </head>
@@ -766,6 +778,44 @@ function askWho(i){const S=FM,t=S.tg[S.ri],pr=t[2],ow=S.mem.filter(x=>x!==t),sam
  if(S.ri%2===1)sayQ(S,{ans:`Who's ${pr}?`,opts:[`Who's ${pr}?`,`Who's ${pr==='he'?'she':'he'}?`,`Who ${pr}?`,`Who's it?`],label:`Ask Annie about ${pr==='he'?'him':'her'}:`,em:t[1],ctx:'ask',tip:`${pr==='he'?'A boy or man → he':'A girl or woman → she'}`,done:answer});
  else answer()}
 
+/* ---------- Unit 2 feature game: Class Photo Snap ---------- */
+const CPK=[['Ben','👦','he'],['Mia','👧','she'],['Leo','🧒','he'],['Amy','👩','she'],['Sam','👨‍🦱','he'],['Lily','👱‍♀️','she']];
+const CPX=[['paint','painting','🎨',1],['sing','singing','🎤',1]];
+FEAT[2]={hash:'classsnap',key:'u2-snap',ic:'📸',name:'Class Photo Snap',d:'Everyone is busy in class! Snap the right photo at the right moment, then say what they\'re doing.',xt:'Add-on actions',xs:()=>CPX.map(v=>[v[0],v[2]])};
+let CL=null;
+const clStop=()=>{if(CL){clearInterval(CL.iv);clearTimeout(CL.tm);CL.iv=CL.tm=null}};
+const clO={k:'snap',ic:'📸',name:'Class Photo Snap',go:'Grab the camera',xt:'Add-on actions',xs:'paint, sing',
+ how:'You\'re the class photographer! 📸<br>1️⃣ The teacher says: “Snap Mia <b>reading</b>!”<br>2️⃣ The kids keep changing what they do — tap Mia at the right moment!<br>3️⃣ Say it: “<b>She\'s</b> reading.” Wrong moment? “<b>She isn\'t</b> reading. She\'s eating.”',
+ l2:'Level 2: the teacher only speaks, and the kids change faster!',l3:'Level 3: you build the sentences!',
+ big:'📸🖼️',w3:'Star photographer! 🌟',w2:'Great photos!',start:l=>snapStart(l)};
+function snapIntro(){featIntro(2,clO)}
+const clP=k=>k[2]==='he'?["He's","He isn't",'him']:["She's","She isn't",'her'];
+function snapStart(level){clStop();const acts=[...U[2].vp.map(v=>[...v,0]),...(addOn('snap')?CPX:[])],kids=shuffle(CPK).slice(0,level<2?4:6);
+ const S={level,acts,kids,cur:kids.map(()=>rnd(acts.length)),rounds:[],ri:0,coins:0,combo:0,ok:0,total:0,phase:'snap'};S.alive=()=>CL===S;CL=S;
+ for(let i=0;i<(level<2?5:6);i++)S.rounds.push({k:rnd(kids.length),a:pick(acts),me:i%3===2});
+ app.innerHTML=`<div class="town">${featHud(S,'📸',()=>`🖼️ ${Math.min(S.ri+1,S.rounds.length)}/${S.rounds.length}`)}
+ <div class="cp-room"><div class="cp-board">✏️ Class 2A</div><div class="cp-desks" id="desks">${kids.map((k,i)=>`<button class="cp-d" data-k="${i}"><span class="cp-act"></span><span class="cp-kid">${k[1]}</span><small>${k[0]}</small></button>`).join('')}</div></div>
+ <div class="cp-photo" id="photo"></div><div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{clStop();CL=null;location.hash='#classsnap';route()};
+ $('#desks').querySelectorAll('.cp-d').forEach(b=>b.onclick=()=>snapDesk(+b.dataset.k));clDraw();nextSnap()}
+function clDraw(){CL.kids.forEach((k,i)=>{const a=CL.acts[CL.cur[i]],e=$(`.cp-d[data-k="${i}"] .cp-act`);if(e){e.textContent=a[2];e.classList.toggle('x',!!a[3])}})}
+function clRun(){const S=CL;clearInterval(S.iv);S.iv=setInterval(()=>{if(!S.alive()||S.phase!=='snap')return;const r=S.rounds[S.ri];
+ S.kids.forEach((k,i)=>{if(Math.random()<.6){let n=rnd(S.acts.length);if(i===r.k&&S.acts[S.cur[i]]!==r.a&&Math.random()<.45)n=S.acts.indexOf(r.a);S.cur[i]=n}});clDraw()},S.level<2?1500:1100)}
+function nextSnap(){const S=CL;clStop();if(S.ri>=S.rounds.length)return featEnd(2,S,clO);const r=S.rounds[S.ri],k=S.kids[r.k];S.phase='snap';S.tries=0;S.hud();$('#photo').innerHTML='';
+ const say=`Snap ${k[0]} ${r.a[1]}!`;S.say=say;
+ $('#task').innerHTML=`<span class="item">👩‍🏫</span><div class="txt">${S.level<2?`“${esc(say)}” 📸`:'Listen to the teacher! 👂'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip">Wait for the right moment, then tap ${k[0]}!</div>`;
+ $('#ts').onclick=()=>speak(say);speak(say);clRun()}
+function snapDesk(i){const S=CL;if(!S||S.phase!=='snap')return;const r=S.rounds[S.ri],k=S.kids[i],a=S.acts[S.cur[i]];
+ if(i!==r.k){S.tries++;S.combo=0;beep(false);if(window.GOJU)GOJU.miss(`“${S.say}” — snapped ${k[0]}`);$('#tip').textContent=`That's ${k[0]}! Find ${S.kids[r.k][0]}.`;S.hud();return}
+ clearInterval(S.iv);tnClick(900);const P=clP(k);$('#photo').innerHTML=`<div class="cp-pic${a===r.a?' ok':' no'}"><span>${k[1]}${a[2]}</span><small>📸 ${k[0]}</small></div>`;
+ if(a!==r.a){S.tries++;sayQ(S,{ans:`${P[1]} ${r.a[1]}.`,opts:[`${P[1]} ${r.a[1]}.`,`${P[0]} ${r.a[1]}.`,`${P[1]} ${r.a[0]}.`,`${P[0]} not ${r.a[1]}.`],label:`Oops! Is ${k[0]} ${r.a[1]} in your photo?`,em:a[2],ctx:`${k[0]} ${a[1]} (not ${r.a[1]})`,tip:`❌ not now → ${P[1]} + -ing`,coins:6,
+   done:()=>sayQ(S,{ans:`${P[0]} ${a[1]}.`,opts:[`${P[0]} ${a[1]}.`,`${P[0]} ${a[0]}.`,`${P[1]} ${a[1]}.`,`${k[2]==='he'?"She's":"He's"} ${a[1]}.`],label:`What is ${k[0]} doing?`,em:a[2],ctx:`${k[0]} ${a[1]}`,tip:`✅ now → ${P[0]} + -ing`,coins:6,
+    done:()=>{S.phase='snap';$('#photo').innerHTML='';$('#task').innerHTML=`<span class="item">👩‍🏫</span><div class="txt">Try again! ${S.level<2?`“${esc(S.say)}”`:'Listen 👂'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;$('#ts').onclick=()=>speak(S.say);speak(S.say);clRun()}})});return}
+ beep(true);confetti();S.total++;if(!S.tries){S.ok++;S.combo++;S.coins+=10+(a[3]?5:0)}else{S.combo=0;S.coins+=4}S.hud();
+ const fin=()=>{S.ri++;S.tm=setTimeout(()=>{if(S.alive())nextSnap()},300)};
+ if(r.me)sayQ(S,{ans:`I'm ${a[1]}.`,opts:[`I'm ${a[1]}.`,`I ${a[1]}.`,`I'm ${a[0]}.`,`I'm not ${a[1]}.`],label:`Great photo! ${k[0]} says… (be ${k[0]}!)`,em:k[1]+a[2],ctx:`I'm ${a[1]}`,tip:'Me → I\'m + -ing',done:fin});
+ else sayQ(S,{ans:`${P[0]} ${a[1]}.`,opts:[`${P[0]} ${a[1]}.`,`${k[2]==='he'?"She's":"He's"} ${a[1]}.`,`${P[0]} ${a[0]}.`,`${P[1]} ${a[1]}.`],label:`Great photo! What is ${k[0]} doing?`,em:a[2],ctx:`${k[0]} ${a[1]}`,tip:`${k[0]} is a ${k[2]==='he'?'boy → He\'s':'girl → She\'s'}`,done:fin})}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -825,13 +875,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
