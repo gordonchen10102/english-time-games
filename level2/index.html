@@ -427,6 +427,20 @@ h3{font-size:24px;margin:26px 0 4px}
 .cp-pic{background:#fff;color:#1d2433;padding:10px 10px 4px;border-radius:6px;box-shadow:0 6px 14px #0003;transform:rotate(-3deg);animation:hsF .4s;text-align:center;margin:4px}
 .cp-pic span{font-size:56px;display:block}.cp-pic small{font-weight:800}.cp-pic.no{outline:4px solid #e63946}.cp-pic.ok{outline:4px solid #2a9d8f}
 @media(max-width:560px){.cp-desks{grid-template-columns:repeat(2,1fr);gap:16px}.cp-kid{font-size:38px}}
+/* U3 Balloon Pop Party */
+.bp-top{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.bp-card{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:6px;background:#fff;color:#1d2433;border-radius:18px;padding:10px 16px;box-shadow:0 5px 0 var(--line);font-size:52px;line-height:1}
+.bp-card small{grid-column:1/4;font-size:14px;font-weight:800;text-align:center;color:#555}.bp-act.x{filter:drop-shadow(0 0 4px #9b5de5)}
+.bp-cake{text-align:center;background:#fff;border-radius:18px;padding:6px 14px;box-shadow:0 5px 0 var(--line)}
+.bp-candles{display:flex;gap:2px;justify-content:center;font-size:20px;color:#bbb;min-height:26px}.bp-candles .lit{animation:hsF .4s}
+.bp-c{font-size:64px;line-height:1}
+.bp-sky{position:relative;height:330px;margin:10px auto;max-width:720px;border-radius:20px;overflow:hidden;background:linear-gradient(#bde0fe,#fefae0)}
+.bp-b{position:absolute;bottom:-150px;width:150px;margin-left:-10px;border:none;background:none;cursor:pointer;animation:bpUp linear infinite;padding:0}
+.bp-b span{display:grid;place-items:center;min-height:96px;padding:10px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 40%),var(--c);color:#1d2433;font-family:inherit;font-weight:800;font-size:16px;line-height:1.15;box-shadow:inset -6px -8px 0 #0001}
+.bp-b::after{content:'';display:block;width:2px;height:40px;background:#888;margin:0 auto}
+.bp-b.bad span{animation:shake .35s}.bp-b.gone{visibility:hidden}
+@keyframes bpUp{from{transform:translateY(0)}to{transform:translateY(-500px)}}
+@media(max-width:560px){.bp-b{width:112px}.bp-b span{min-height:80px;font-size:14px}.bp-card{font-size:40px}.bp-c{font-size:48px}}
 
 </style>
 </head>
@@ -816,6 +830,47 @@ function snapDesk(i){const S=CL;if(!S||S.phase!=='snap')return;const r=S.rounds[
  if(r.me)sayQ(S,{ans:`I'm ${a[1]}.`,opts:[`I'm ${a[1]}.`,`I ${a[1]}.`,`I'm ${a[0]}.`,`I'm not ${a[1]}.`],label:`Great photo! ${k[0]} says… (be ${k[0]}!)`,em:k[1]+a[2],ctx:`I'm ${a[1]}`,tip:'Me → I\'m + -ing',done:fin});
  else sayQ(S,{ans:`${P[0]} ${a[1]}.`,opts:[`${P[0]} ${a[1]}.`,`${k[2]==='he'?"She's":"He's"} ${a[1]}.`,`${P[0]} ${a[0]}.`,`${P[1]} ${a[1]}.`],label:`Great photo! What is ${k[0]} doing?`,em:a[2],ctx:`${k[0]} ${a[1]}`,tip:`${k[0]} is a ${k[2]==='he'?'boy → He\'s':'girl → She\'s'}`,done:fin})}
 
+/* ---------- Unit 3 feature game: Balloon Pop Party ---------- */
+const BPX=[['dance','dancing','💃',1],['clap','clapping','👏',1]];
+FEAT[3]={hash:'balloons',key:'u3-balloon',ic:'🎈',name:'Balloon Pop Party',d:'Look at the party picture and pop the balloon with the right sentence. Every right answer lights a birthday candle!',xt:'Add-on actions',xs:()=>BPX.map(v=>[v[0],v[2]])};
+let BP=null;
+const bpStop=()=>{if(BP){clearTimeout(BP.tm);BP.tm=null}};
+const bpO={k:'balloon',ic:'🎈',name:'Balloon Pop Party',go:'Start the party',xt:'Add-on actions',xs:'dance, clap',
+ how:'It\'s a birthday party! 🎂<br>1️⃣ Look at the picture: 👫 🎤 ✅ or 👫 😢 ❌<br>2️⃣ Pop the balloon that says it right: “<b>They\'re</b> singing.” · “<b>We aren\'t</b> crying.”<br>3️⃣ Every right pop lights a candle on the cake! 🕯️',
+ l2:'Level 2: more balloons, and they float faster!',l3:'Level 3: the balloons carry words — pop them in the right order!',
+ big:'🎂🎈',w3:'Party superstar! 🎉',w2:'Happy birthday, great job!',start:l=>balloonStart(l)};
+function balloonIntro(){featIntro(3,bpO)}
+function balloonStart(level){bpStop();const acts=[...U[3].vp.map(v=>[...v,0]),...(addOn('balloon')?BPX:[])],n=level<2?6:7;
+ const S={level,acts,rounds:Array.from({length:n},()=>({s:pick(S3P),a:pick(acts),y:Math.random()<.55})),ri:0,coins:0,combo:0,ok:0,total:0,phase:'pop'};S.alive=()=>BP===S;BP=S;
+ app.innerHTML=`<div class="town">${featHud(S,'🎈',()=>`🕯️ ${Math.min(S.ri+1,S.rounds.length)}/${S.rounds.length}`)}
+ <div class="bp-top"><div class="bp-card" id="card"></div><div class="bp-cake" id="cake"></div></div>
+ <div class="bp-sky" id="sky"></div><div class="slots" id="built" style="display:none"></div><div class="task" id="task"></div></div>`;
+ $('#fq').onclick=()=>{bpStop();BP=null;location.hash='#balloons';route()};bpCake();nextBalloon()}
+function bpCake(){const S=BP;$('#cake').innerHTML=`<div class="bp-candles">${S.rounds.map((r,i)=>`<span class="${r.lit?'lit':''}">${r.lit?'🕯️':'│'}</span>`).join('')}</div><div class="bp-c">🎂</div>`}
+const bpCol=['#ff70a6','#70d6ff','#ffd670','#c77dff','#70e000','#ff9770'];
+function nextBalloon(){const S=BP;bpStop();if(S.ri>=S.rounds.length)return blowOut();const r=S.rounds[S.ri],s=r.s,a=r.a,cs=cap(s[0]);S.phase='pop';S.tries=0;S.hud();
+ const ans=`${r.y?s[1]:s[2]} ${a[1]}.`;S.ans=ans;
+ const opts=r.y?[ans,`${s[2]} ${a[1]}.`,`${s[1]} ${a[0]}.`,`${cs} is ${a[1]}.`]:[ans,`${s[1]} ${a[1]}.`,`${s[2]} ${a[0]}.`,`${cs} isn't ${a[1]}.`];
+ $('#card').innerHTML=`<span class="bp-who">${s[3]}</span><span class="bp-act${a[3]?' x':''}">${a[2]}</span><span class="bp-yn">${r.y?'✅':'❌'}</span><small>${s[0]==='you'?'you':s[0]==='we'?'we (me + my friend)':'they'}</small>`;
+ let items;if(S.level<3)items=shuffle(opts.slice(0,S.level<2?3:4)).map(t=>({t}));
+ else{S.words=ans.split(' ');S.put=0;const extra=r.y?pick(["aren't",'is']):pick(["isn't",'are']);items=shuffle([...S.words.map((t,i)=>({t,i})),{t:extra}]);$('#built').style.display='';$('#built').innerHTML=''}
+ if(S.level<3)$('#built').style.display='none';
+ const dur=S.level===2?7:S.level>=3?11:9;
+ $('#sky').innerHTML=items.map((it,i)=>`<button class="bp-b" data-t="${esc(it.t)}" data-i="${it.i??-1}" style="--c:${bpCol[i%6]};left:${4+i*(88/items.length)}%;animation-duration:${dur+rnd(3)}s;animation-delay:-${(i*dur/items.length).toFixed(1)}s"><span>${esc(it.t)}</span></button>`).join('');
+ $('#sky').querySelectorAll('.bp-b').forEach(b=>b.onclick=()=>popB(b));
+ $('#task').innerHTML=`<span class="item">🎈</span><div class="txt">${S.level<3?'Pop the balloon that matches the picture!':'Pop the words in order to make the sentence!'}</div><div class="tip" id="tip"></div>`}
+function popB(b){const S=BP;if(!S||S.phase!=='pop'||b.classList.contains('gone'))return;const r=S.rounds[S.ri];
+ const good=S.level<3?b.dataset.t===S.ans:b.dataset.t===S.words[S.put];
+ if(!good){S.tries++;S.combo=0;beep(false);b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400);if(window.GOJU)GOJU.miss(`${r.s[3]} ${r.a[2]} ${r.y?'✅':'❌'}: popped “${b.dataset.t}” → “${S.ans}”`);
+  $('#tip').textContent=r.y?`✅ now → ${r.s[1]} + -ing`:`❌ not now → ${r.s[2]} + -ing`;S.hud();return}
+ tnClick(800);b.classList.add('gone');
+ if(S.level>=3){S.put++;$('#built').innerHTML=S.words.slice(0,S.put).map(w=>`<span class="tok">${esc(w)}</span>`).join('');if(S.put<S.words.length)return}
+ S.phase='lit';beep(true);S.total++;if(!S.tries){S.ok++;S.combo++;S.coins+=10+(r.a[3]?5:0)}else{S.combo=0;S.coins+=4}r.lit=1;bpCake();S.hud();
+ $('#tip').innerHTML=`✅ ${esc(S.ans)} 🕯️`;speakThen(S.ans,()=>{if(!S.alive())return;S.ri++;nextBalloon()},1200)}
+function blowOut(){const S=BP;S.phase='blow';$('#sky').innerHTML='';$('#built').style.display='none';
+ $('#task').innerHTML=`<span class="item">🎂</span><div class="txt">All the candles are lit! Make a wish and blow them out! 🌬️</div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="blow">🌬️ Blow!</button></div>`;
+ $('#blow').onclick=()=>{S.rounds.forEach(r=>r.lit=0);bpCake();confetti();speak('Happy birthday!');S.tm=setTimeout(()=>{if(S.alive())featEnd(3,S,bpO)},1500)}}
+
 /* ---------- Phonics Time: Sound Pop / Sound Sort ---------- */
 let P=null;
 const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
@@ -875,13 +930,13 @@ new MutationObserver(ms=>{if(!flOn())return;for(const m of ms){if(m.type==='char
 
 function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();const h=location.hash.slice(1);let m;
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
- if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro();
+ if(h==='peekaboo')return peekIntro(); if(h==='classsnap')return snapIntro(); if(h==='balloons')return balloonIntro();
  if(m=h.match(/^phonics-(\d+)$/)){const n=+m[1];if(PH[n])return phonIntro(n)}
  if(m=h.match(/^review-(\d)$/)){if(REV[+m[1]-1])return review(+m[1])}
  home();window.scrollTo(0,0)}
-window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null; phStop();P=null;route()});
+window.addEventListener('hashchange',()=>{G=null;fmStop();FM=null;clStop();CL=null;bpStop();BP=null; phStop();P=null;route()});
 route();
-window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL}); Object.defineProperty(window,'__P',{get:()=>P});
+window.__ET2={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__FM',{get:()=>FM});Object.defineProperty(window,'__CL',{get:()=>CL});Object.defineProperty(window,'__BP',{get:()=>BP}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>
 </body>
