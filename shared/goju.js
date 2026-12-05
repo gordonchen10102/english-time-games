@@ -13,7 +13,7 @@
       info = JSON.parse(decodeURIComponent(escape(atob(b))));
     } catch (e) {}
     id = { pass: pass, name: info.n || '', label: info.l || info.c || '', cls: info.c || '',
-           lvl: +q.get('lvl') || (id && id.lvl) || 0, log: q.get('log') || (id && id.log) || '' };
+           lvl: info.c === 'Teacher test' ? 0 : (+q.get('lvl') || 0), /* the hidden Test account sees every book */ log: q.get('log') || (id && id.log) || '' };
     try { localStorage.setItem(KEY, JSON.stringify(id)); } catch (e) {}
     // tidy the address bar so the pass is not bookmarked or shared by accident
     q.delete('goju'); q.delete('log');
