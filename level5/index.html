@@ -1452,10 +1452,10 @@ route();
 window.__ET5={U,FOCUS,SENT,GAMES,REV,reviewQs};Object.defineProperty(window,'__T',{get:()=>T});Object.defineProperty(window,'__D',{get:()=>D});Object.defineProperty(window,'__S',{get:()=>S});Object.defineProperty(window,'__C',{get:()=>C});Object.defineProperty(window,'__M',{get:()=>M});Object.defineProperty(window,'__Q',{get:()=>Q});Object.defineProperty(window,'__B',{get:()=>B});Object.defineProperty(window,'__Z',{get:()=>Z});Object.defineProperty(window,'__W',{get:()=>W});Object.defineProperty(window,'__Y',{get:()=>Y});Object.defineProperty(window,'__K',{get:()=>K});
 }
 </script>
-<style id="polish">.hero .meter>span:last-child{color:#1d2433}.uhead.ink-dark h2,.uhead.ink-dark p,.uhead.ink-dark b,.uhead.ink-dark{color:#1d2433!important;text-shadow:none!important}.stop.dot-dark .dot{color:#1d2433!important}</style>
+<style id="polish">html{overflow-x:clip}.hero .meter>span:last-child{color:#1d2433}.uhead.ink-dark h2,.uhead.ink-dark p,.uhead.ink-dark b,.uhead.ink-dark{color:#1d2433!important;text-shadow:none!important}.stop.dot-dark .dot{color:#1d2433!important}</style>
 <script id="polish-js">(function(){/* dark text on light unit colours, so white-on-yellow never happens */
 var lum=function(c){var m=(c||'').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return 0;var h=m[1];if(h.length===3)h=h.replace(/./g,function(x){return x+x});return (0.299*parseInt(h.slice(0,2),16)+0.587*parseInt(h.slice(2,4),16)+0.114*parseInt(h.slice(4,6),16))/255};
-function fix(){var els=document.querySelectorAll('.stop[style*="--c"],.uhead[style*="--c"]');for(var i=0;i<els.length;i++){var e=els[i],L=lum(e.style.getPropertyValue('--c'))>0.66;e.classList.toggle(e.classList.contains('stop')?'dot-dark':'ink-dark',L)}}
+function fix(){var els=document.querySelectorAll('.stop[style*="--c"],.uhead[style*="--c"]');for(var i=0;i<els.length;i++){var e=els[i],L=lum(e.style.getPropertyValue('--c'))>0.62;e.classList.toggle(e.classList.contains('stop')?'dot-dark':'ink-dark',L)}}
 var a=document.getElementById('app');if(a&&window.MutationObserver)new MutationObserver(fix).observe(a,{childList:true});fix()})()</script>
 </body>
 </html>
