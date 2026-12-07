@@ -47,7 +47,7 @@
 @media (prefers-color-scheme: dark){.ph-b.good{background:#1b4029}/* ---- Level 4 look: Treasure Island ---- */
 :root{--sky:#0b2545;--sky2:#13315c;--bg:#1d1810;--line:#3b3121;--grass:#1f4a33}.trail::before{border-left:10px dashed #6b4d2c}}
 </style>
-<style id="phonefit">.trail{max-width:720px}.stop.l{width:auto;max-width:330px}.stop .lab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}@media (max-width:600px){.trail::before{left:58px}.stop.l{width:auto;margin-right:0;margin-left:calc(5px - var(--o,0px)*.15)}.stop .lab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}}</style></head>
+<style id="l4dark">@media (prefers-color-scheme: dark){:root{--card:#162338;--mute:#a9b8cc}}</style><style id="phonefit">.trail{max-width:720px}.stop.l{width:auto;max-width:330px}.stop .lab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}@media (max-width:600px){.trail::before{left:58px}.stop.l{width:auto;margin-right:0;margin-left:calc(5px - var(--o,0px)*.15)}.stop .lab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}}</style></head>
 <body>
 <script src="../shared/icons.js"></script><script src="../shared/goju.js"></script><script>document.body.classList.add('flatpics')</script><main id="app"><div class="wrap">Loading the quest…</div></main>
 <script>
@@ -261,7 +261,7 @@ function unit(n){const u=U[n];
  <div class="uhead" style="--c:${u.c}"><h2>${esc(u.t)}</h2><p>Focus: ${esc(u.g)} · ${starsTxt(uStars(n),uMax(n))}</p></div>
  ${FEAT[n]?`<a class="feat" href="#${FEAT[n].hash}"><span class="ic">${FEAT[n].ic}</span><span><b>${FEAT[n].name}</b><span>${FEAT[n].d} · Level ${ST[FEAT[n].hash+'-level']||1} · ${'★'.repeat(ST[FEAT[n].key]||0)||'New!'}</span></span></a>`:''}<a class="phx" style="--c:${u.c}" href="#phonics-${n}"><span class="ic">${PH[n].mode==='sort'?'🪣':'🫧'}</span><span><b>Phonics Time</b><span>${esc(PH[n].t)} · ${'★'.repeat(ST[`u${n}-phonics`]||0)||'New!'}</span></span></a><h3>Quick practice</h3><div class="games">${GAMES.map(g=>`<button class="gcard" data-g="${g.id}"><span class="ic">${g.ic}</span><b>${g.name}</b><span>${g.d}</span><span class="stars">${'★'.repeat(ST[`u${n}-${g.id}`]||0)||'Not played yet'}</span></button>`).join('')}</div>
  <h3>Word Time</h3><p class="note">Tap a word to hear it.</p><div class="chips">${u.words.map(w=>`<button class="chip" data-say="${esc(w[0])}">${w[1]} ${esc(w[0])}</button>`).join('')}</div>
- ${FEAT[n]?`<h3>${FEAT[n].xt}</h3><p class="note">Bonus words for ${FEAT[n].name}. Tap to hear.</p><div class="chips">${FEAT[n].xs().map(w=>`<button class="chip x" data-say="${esc(w[0])}">${w[1]} ${esc(w[0])}</button>`).join('')}</div>`:''}
+ ${FEAT[n]&&FEAT[n].xs?`<h3>${FEAT[n].xt}</h3><p class="note">Bonus words for ${FEAT[n].name}. Tap to hear.</p><div class="chips">${FEAT[n].xs().map(w=>`<button class="chip x" data-say="${esc(w[0])}">${w[1]} ${esc(w[0])}</button>`).join('')}</div>`:''}
  <h3>Focus Time</h3><div class="chips">${u.focus.map(w=>`<button class="chip" data-say="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`;
  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.g);start({key:`u${n}-${g.id}`,title:`Unit ${n} · ${g.name}`,qs:g.make(n)})});
@@ -1396,7 +1396,7 @@ const phBlank=(w,pat)=>{const p=pat.replace('-',''),i=pat.startsWith('-')?w.last
 function phonQ(){phStop();const q=P.qs[P.i],ph=P.ph;q.tries=0;phhud();const st=$('#stage');
  if(ph.mode==='sort'){
   st.innerHTML=`<div class="ph-card"><span class="ph-pic">${q[2]}</span><b>${esc(q[0])}</b><button class="back" id="sp" aria-label="Hear it">🔊</button></div>
-  <div class="ph-bk">${ph.opts.map(o=>`<button class="ph-b" data-o="${esc(o)}"><span>🪣</span><b>${esc(o)}</b></button>`).join('')}</div><div class="tip" id="tip">Which sound does it end with?</div>`;
+  <div class="ph-bk">${ph.opts.map(o=>`<button class="ph-b" data-o="${esc(o)}"><span>🪣</span><b>${esc(o)}</b></button>`).join('')}</div><div class="tip" id="tip">${/final|^-/i.test(ph.t||'')?'Which sound does it end with?':'Which sound do you hear?'}</div>`;
   st.querySelectorAll('.ph-b').forEach(b=>b.onclick=()=>phPick(b,b.dataset.o===q[1],q))}
  else{const others=shuffle(ph.opts.filter(o=>o!==q[1])).slice(0,ph.opts.length>4?3:ph.opts.length-1),opts=shuffle([q[1],...others]);
   st.innerHTML=`<div class="ph-card"><span class="ph-pic">${q[2]}</span><b class="ph-w">${phBlank(esc(q[0]),q[1])}</b><button class="back" id="sp" aria-label="Hear it">🔊</button></div>
@@ -1455,5 +1455,10 @@ route();
 window.__ET4={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__CP',{get:()=>CP});Object.defineProperty(window,'__P',{get:()=>P});Object.defineProperty(window,'__AR',{get:()=>AR});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__TN',{get:()=>TN});Object.defineProperty(window,'__FT',{get:()=>FT});Object.defineProperty(window,'__SS',{get:()=>SS});Object.defineProperty(window,'__OR',{get:()=>OR});Object.defineProperty(window,'__SF',{get:()=>SF});Object.defineProperty(window,'__CM',{get:()=>CM});Object.defineProperty(window,'__GS',{get:()=>GS});Object.defineProperty(window,'__SC',{get:()=>SC});Object.defineProperty(window,'__CD',{get:()=>CD});
 }
 </script>
+<style id="polish">.hero .meter>span:last-child{color:#1d2433}.uhead.ink-dark h2,.uhead.ink-dark p,.uhead.ink-dark b,.uhead.ink-dark{color:#1d2433!important;text-shadow:none!important}.stop.dot-dark .dot{color:#1d2433!important}</style>
+<script id="polish-js">(function(){/* dark text on light unit colours, so white-on-yellow never happens */
+var lum=function(c){var m=(c||'').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return 0;var h=m[1];if(h.length===3)h=h.replace(/./g,function(x){return x+x});return (0.299*parseInt(h.slice(0,2),16)+0.587*parseInt(h.slice(2,4),16)+0.114*parseInt(h.slice(4,6),16))/255};
+function fix(){var els=document.querySelectorAll('.stop[style*="--c"],.uhead[style*="--c"]');for(var i=0;i<els.length;i++){var e=els[i],L=lum(e.style.getPropertyValue('--c'))>0.66;e.classList.toggle(e.classList.contains('stop')?'dot-dark':'ink-dark',L)}}
+var a=document.getElementById('app');if(a&&window.MutationObserver)new MutationObserver(fix).observe(a,{childList:true});fix()})()</script>
 </body>
 </html>
