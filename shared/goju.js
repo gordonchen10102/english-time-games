@@ -25,7 +25,8 @@
   if (pm && id && id.lvl && +pm[1] > id.lvl) location.replace('../?books=1');
 
   // wrong answers: every game marks the tapped wrong option with class "wrong" and the right one with "good"
-  var wrongs = [], seen = new WeakSet();
+  // missTick: a game just logged this wrong answer itself with GOJU.miss, so the class watcher skips it
+  var wrongs = [], seen = new WeakSet(), missTick = false;
   function txt(el) { return el ? (el.dataset && el.dataset.a) || el.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function note(el) {
     if (seen.has(el)) return; seen.add(el);
@@ -41,14 +42,15 @@
   }
   new MutationObserver(function (ms) {
     ms.forEach(function (m) {
-      if (m.type === 'attributes' && m.target.classList && m.target.classList.contains('wrong')) note(m.target);
+      if (m.type === 'attributes' && m.target.classList && m.target.classList.contains('wrong')) { if (missTick) seen.add(m.target); else note(m.target); }
     });
   }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'] });
 
   window.GOJU = {
     who: function () { return id; },
     reset: function () { wrongs = []; },
-    miss: function (row) { row = String(row).slice(0, 200); if (wrongs.length < 40 && wrongs.indexOf(row) < 0) wrongs.push(row); },
+    miss: function (row) { row = String(row).slice(0, 200); if (wrongs.length < 40 && wrongs.indexOf(row) < 0) wrongs.push(row);
+      missTick = true; setTimeout(function () { missTick = false; }, 0); },
     // r: {book, unit, game, level, total, correct, stars, focus}
     log: function (r) {
       var w = wrongs.slice(); wrongs = [];
@@ -61,4 +63,9 @@
     }
   };
   window.addEventListener('hashchange', function () { wrongs = []; });
+  // a new game (start, start at Level 1, next level, play again) starts a fresh wrong-answer list,
+  // so mistakes from a game the child quit are not sent with the next game's score
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#go,#l1,#nl,#re,[data-g]')) wrongs = [];
+  }, true);
 })();
