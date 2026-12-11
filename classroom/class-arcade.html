@@ -29,9 +29,10 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px
 header h1{font-size:28px;display:flex;align-items:center;gap:10px}
 header h1 svg{width:34px;height:34px}
 nav{display:flex;flex-wrap:wrap;gap:6px;flex:1}
-nav a{font-weight:800;text-decoration:none;color:var(--soft);padding:9px 14px;border-radius:12px;min-height:44px;display:flex;align-items:center}
+nav a{font-weight:800;text-decoration:none;color:var(--soft);padding:9px 14px;border-radius:12px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 nav a[aria-current]{background:var(--tile);color:var(--tileink)}
-.tools{display:flex;gap:8px}
+.tools{display:flex;gap:8px;white-space:nowrap;margin-left:auto}
+@media(max-width:1500px){nav{order:3;flex-basis:100%}}
 main{flex:1;display:flex;padding:max(1.6vw,12px)}
 section{display:none;flex:1;flex-direction:column;gap:16px}
 section.on{display:flex}
@@ -39,7 +40,7 @@ section.on{display:flex}
 .hint{color:var(--soft);font-size:14px}
 /* wheel */
 .wheelwrap{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
-.wfig{position:relative;aspect-ratio:1;max-height:calc(100vh - 150px);margin:auto;width:100%}
+.wfig{position:relative;aspect-ratio:1;margin:auto;width:min(100%,calc(100vh - var(--hh,80px) - 2*max(1.6vw,12px) - 12px))}
 .wfig canvas{position:absolute;inset:0;width:100%;height:100%}
 .ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:44px solid var(--coral);filter:drop-shadow(0 3px 2px #0005);z-index:2}
 .wside{display:flex;flex-direction:column;gap:14px}
@@ -252,6 +253,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 /* wheel */
 let pool=lines(S.names),rot=0,spinning=false;
 const wc=$('wc'),wx=wc.getContext('2d');
+{const hd=document.querySelector('header'),setHH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');setHH();if(window.ResizeObserver)new ResizeObserver(setHH).observe(hd)}
 function drawWheel(){const r=wc.getBoundingClientRect(),dp=devicePixelRatio||1,W=Math.max(r.width,10);
   wc.width=W*dp;wc.height=W*dp;wx.setTransform(dp,0,0,dp,0,0);const c=W/2,R=c-6,n=Math.max(pool.length,1),seg=Math.PI*2/n;
   wx.clearRect(0,0,W,W);
