@@ -24,6 +24,62 @@
   var pm = location.pathname.match(/\/level(\d+)\//);
   if (pm && id && id.lvl && +pm[1] > id.lvl) location.replace('../?books=1');
 
+  /* Daily screen-time limit for students who come in from the portal (not the hidden Test account).
+     Counts only time the page is on screen; several open tabs share one clock. Resets at midnight Taipei time. */
+  var LIMIT_MIN = 30;
+  if (id && id.pass && id.cls !== 'Teacher test') (function () {
+    var LIMIT = LIMIT_MIN * 60000, TK = 'goju-time:' + (id.cls || '') + ':' + (id.name || ''), warned = {}, pill = null, locked = false;
+    function today() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+    function read() { var t = null; try { t = JSON.parse(localStorage.getItem(TK) || 'null'); } catch (e) {}
+      if (!t || t.d !== today()) t = { d: today(), ms: 0, last: 0 }; return t; }
+    function write(t) { try { localStorage.setItem(TK, JSON.stringify(t)); } catch (e) {} }
+    function css() {
+      if (document.getElementById('goju-time-css')) return;
+      var s = document.createElement('style'); s.id = 'goju-time-css';
+      s.textContent = '#goju-pill{position:fixed;left:10px;bottom:10px;z-index:9998;background:#fff;color:#1d2433;border-radius:999px;padding:4px 10px;font:800 14px/1.4 Nunito,system-ui,sans-serif;box-shadow:0 2px 8px #0003;pointer-events:none;opacity:.9}' +
+        '#goju-pill.low{background:#ffb703}#goju-pill.vlow{background:#e5484d;color:#fff}' +
+        '#goju-toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#1d2433;color:#fff;border-radius:16px;padding:12px 18px;font:800 18px/1.4 Nunito,system-ui,sans-serif;box-shadow:0 6px 20px #0005;max-width:90vw;text-align:center}' +
+        '#goju-lock{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:10000;background:linear-gradient(#1d3557,#3a3a7a);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Nunito,system-ui,sans-serif}' +
+        '#goju-lock .b{max-width:460px}#goju-lock .e{font-size:90px;line-height:1}#goju-lock h2{font:800 34px/1.2 "Baloo 2",Nunito,system-ui,sans-serif;margin:14px 0 8px;color:#fff}#goju-lock p{font-size:19px;margin:6px 0;color:#e6ecff}';
+      document.head.appendChild(s);
+    }
+    function toast(msg) { css(); var t = document.getElementById('goju-toast'); if (!t) { t = document.createElement('div'); t.id = 'goju-toast'; document.body.appendChild(t); }
+      t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.tm); toast.tm = setTimeout(function () { t.style.display = 'none'; }, 6000); }
+    function lock() {
+      if (locked) return; locked = true; css();
+      try { speechSynthesis.cancel(); } catch (e) {}
+      var d = document.createElement('div'); d.id = 'goju-lock'; d.setAttribute('role', 'dialog');
+      d.innerHTML = '<div class="b"><div class="e">🌙</div><h2>Great job today' + (id.name ? ', ' + id.name.replace(/[<>&"]/g, '') : '') + '!</h2>' +
+        '<p>You played English Time for <b>' + LIMIT_MIN + ' minutes</b> today. ⭐</p><p>Time to rest your eyes. 👀<br>Come back tomorrow for more games!</p></div>';
+      document.body.appendChild(d); if (pill) pill.remove();
+      // keep it closed even if a game script redraws the page
+      new MutationObserver(function () { if (!document.getElementById('goju-lock')) document.body.appendChild(d); }).observe(document.body, { childList: true });
+    }
+    function show(left) {
+      css(); if (!pill) { pill = document.createElement('div'); pill.id = 'goju-pill'; document.body.appendChild(pill); }
+      var m = Math.ceil(left / 60000); pill.textContent = '⏳ ' + m + ' min';
+      pill.className = m <= 2 ? 'vlow' : m <= 5 ? 'low' : '';
+      if (m <= 5 && !warned[5]) { warned[5] = 1; if (m > 2) toast('⏳ 5 minutes left today!'); }
+      if (m <= 2 && !warned[2]) { warned[2] = 1; warned[5] = 1; toast('⏳ 2 minutes left — finish your game!'); }
+    }
+    function tick() {
+      if (locked) return;
+      var t = read(), now = Date.now();
+      if (document.visibilityState === 'visible') {
+        // add the time since the last tick from ANY open tab, so two tabs never count double
+        if (t.last && now - t.last < 20000 && now > t.last) t.ms += now - t.last;
+        t.last = now; write(t);
+      }
+      var left = LIMIT - t.ms;
+      if (left <= 0) return lock();
+      show(left);
+    }
+    function start() { tick(); setInterval(tick, 5000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { var t = read(); t.last = Date.now(); write(t); tick(); } }); }
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+    window.GOJU_TIME = { left: function () { return Math.max(0, LIMIT - read().ms); } };
+  })();
+
   // wrong answers: every game marks the tapped wrong option with class "wrong" and the right one with "good"
   var wrongs = [], seen = new WeakSet();
   function txt(el) { return el ? (el.dataset && el.dataset.a) || el.textContent.replace(/\s+/g, ' ').trim() : ''; }
