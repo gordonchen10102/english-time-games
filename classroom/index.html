@@ -359,6 +359,7 @@ $('bGrid').onclick=e=>{const b=e.target.closest('.box');if(!b||!b.dataset.i)retu
   else if(ef.k==='dbl'){B.sc[t]*=2;fanfare();ov('Double!',`${tn}'s score doubles to ${B.sc[t]}`,[{l:'Next team',c:'go',f:bNext}])}
   else if(ef.k==='lose'){B.sc[t]-=ef.v;buzz();ov('−'+ef.v,`Oh no! ${tn} loses ${ef.v} points`,[{l:'Next team',c:'go',f:bNext}])}
   else if(ef.k==='steal'){pop();ov('Steal '+ef.v,`${tn}, pick a team to steal from`,teams().map((_,j)=>j).filter(j=>j!==t).map(j=>teamBtn(j,()=>{const a=Math.min(ef.v,Math.max(0,B.sc[j]));B.sc[j]-=a;B.sc[t]+=a;fanfare();renderBoxes();ov(`+${a}`,`${tn} steals ${a} from ${teams()[j]}`,[{l:'Next team',c:'go',f:bNext}])})))}
+  else if(B.open.size===B.cells.length){fanfare();ov('Game over',winner(B.sc),[{l:'Play again',c:'go',f:newBoxes}])}
   else{pop();ov('Pick again!',`${tn} opens another box`,[{l:'OK',c:'go',f:renderBoxes}])}
   renderBoxes()};
 $('bSkip').onclick=()=>{buzz();B.turn=(B.turn+1)%S.n;renderBoxes()};
