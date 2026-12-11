@@ -46,7 +46,7 @@
 @media (prefers-color-scheme: dark){.ph-b.good{background:#1b4029}/* ---- Level 2 look: Sunny Farm ---- */
 :root{--sky:#1d3557;--sky2:#22333b;--bg:#1b1a14;--line:#3a3626;--grass:#2d4a22}.trail::before{border-left:10px dashed #7f5539}}
 </style>
-<style id="phonefit">.trail{max-width:720px}.stop.l{width:auto;max-width:330px}.stop .lab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}@media (max-width:600px){.trail::before{left:58px}.stop.l{width:auto;margin-right:0;margin-left:calc(5px - var(--o,0px)*.15)}.stop .lab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}}</style></head>
+<style id="cover">/* Level 2 = cover colour #c22a45 */:root{--sky:#c22a45;--sky2:#d97b8c;--bg:#faecee;--line:#f2d0d6;--grass:#e49fab;--grass2:#dc8393;--coral:#c22a45;--tint:#f6e1e5}.hero h1{color:#fff!important;text-shadow:0 3px 0 #8c1e32}.hero p{color:#fffffff0!important}.trail::before{border-left-color:#dd8a99!important}.ochip.on,.pad.sel,.mo.on{background:var(--tint)!important}@media (prefers-color-scheme: dark){:root{--sky:#57131f;--sky2:#360c13;--bg:#1d0e11;--card:#351a1e;--line:#4a1922;--grass:#4e111c;--grass2:#3e0d16;--coral:#c9445b;--tint:#461821;--mute:#d4a6ad}.trail::before{border-left-color:#881d30!important}}</style><style id="phonefit">.trail{max-width:720px}.stop.l{width:auto;max-width:330px}.stop .lab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}@media (max-width:600px){.trail::before{left:58px}.stop.l{width:auto;margin-right:0;margin-left:calc(5px - var(--o,0px)*.15)}.stop .lab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}}</style></head>
 <body>
 <script src="../shared/icons.js"></script><script src="../shared/goju.js"></script><script>document.body.classList.add('flatpics')</script><main id="app"><div class="wrap">Loading the quest…</div></main>
 <script>
@@ -131,7 +131,7 @@ const FOCUS={
  return{lab:'What time is it?',vis:`<div class="big">🕒 ${clockT(h,m[0])}</div>`,q:`It's ${U[5].hours[h-1]} ___.`,ans:m[1],opts:shuffle([m[1],...shuffle(MINS.filter(x=>x!==m)).slice(0,3).map(x=>x[1])]),say:timeSay(h,m)}},
 6(){const c=pick(U[6].words),near=Math.random()<.5,pl=Math.random()<.5,r=rnd(2),dem=pl?(near?'These are':'Those are'):(near?'This is':"That's");
  const fl=pl?'🌷🌷':'🌷',vis=`<div class="big">${near?'👉':'👉 ➖ ➖'} ${fl} ${c[1]}</div>`;
- if(r===0)return{lab:near?'near':'far',vis,q:`___ ${pl?'':'a '}${c[0]} ${pl?'flowers':'flower'}.`,ans:dem,opts:['This is',"That's",'These are','Those are'],say:`${dem} ${pl?'':'a '}${c[0]} ${pl?'flowers':'flower'}.`};
+ if(r===0)return{lab:near?'near':'far',vis,q:`___ ${pl?'':(c[0]==='orange'?'an ':'a ')}${c[0]} ${pl?'flowers':'flower'}.`,ans:dem,opts:['This is',"That's",'These are','Those are'],say:`${dem} ${pl?'':(c[0]==='orange'?'an ':'a ')}${c[0]} ${pl?'flowers':'flower'}.`};
  return{lab:near?'near':'far',vis,q:`${dem} ___.`,ans:c[0],opts:shuffle([c[0],...shuffle(U[6].words.filter(x=>x!==c)).slice(0,3).map(x=>x[0])]),say:`${dem} ${c[0]}.`}},
 7(){const c=pick(U[7].words),near=Math.random()<.5,r=rnd(3),d=near?'these':'those';
  if(r===0)return{lab:near?'👉 near':'👉 far',vis:`<div class="big">${near?'👉':'👉 ➖ ➖'} ${c[1]}${c[1]}</div>`,q:`What are ___?`,ans:d,opts:['these','those','this','that'],say:`What are ${d}?`};
@@ -164,7 +164,7 @@ const SENT={
 3(){const v=pick(U[3].vp),s=pick(S3P),y=Math.random()<.55;return[null,`${y?s[1]:s[2]} ${v[1]}.`,'s',`${s[3]} ${v[2]} ${y?'✅':'❌'}`]},
 4(){const v=pick(U[4].vp);if(Math.random()<.5){const p=pick([['he',"He's"],['she',"She's"]]);return[`What's ${p[0]} doing?`,`${p[1]} ${v[1]}.`]}const p=pick([['you',"We're"],['they',"They're"]]);return[`What are ${p[0]} doing?`,`${p[1]} ${v[1]}.`]},
 5(){const h=1+rnd(12),m=pick(MINS);return['What time is it?',timeSay(h,m)]},
-6(){const c=pick(U[6].words),d=pick(['This is',"That's",'These are','Those are']),pl=/^Th[eo]se/.test(d);return[null,Math.random()<.5?`${d} ${c[0]}.`:`${d} ${pl?'':'a '}${c[0]} ${pl?'flowers':'flower'}.`,'s',`🌷 ${c[1]}`]},
+6(){const c=pick(U[6].words),d=pick(['This is',"That's",'These are','Those are']),pl=/^Th[eo]se/.test(d);return[null,Math.random()<.5?`${d} ${c[0]}.`:`${d} ${pl?'':(c[0]==='orange'?'an ':'a ')}${c[0]} ${pl?'flowers':'flower'}.`,'s',`🌷 ${c[1]}`]},
 7(){const c=pick(U[7].words);return[`What are ${pick(['these','those'])}?`,`They're ${c[0]}.`]},
 8(){const f=pick(['desk','chair','table','shelf']),p=pick(U[8].preps);return Math.random()<.5?["Where's the book?",`It's ${p} the ${f}.`]:['Where are the books?',`They're ${p} the ${f}.`]},
 9(){const f=pick(U[9].words),s=pick(['I','You','We','They']),y=Math.random()<.5;return[null,y?`${s} have ${f[0]}.`:`${s} don't have ${f[0]}.`,'s',`${f[1]} ${y?'✅':'❌'}`]},
