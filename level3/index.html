@@ -41,7 +41,8 @@
 .pb-scene{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:12px;align-items:center;max-width:720px;margin:10px auto;padding:14px;border-radius:18px;background:repeating-conic-gradient(#ef476f 0 25%,#fff 0 50%) 0 0/48px 48px}.pb-card{background:#fffbea;color:#1d2433;border-radius:14px;padding:10px;box-shadow:0 4px 0 #e9c46a;display:flex;flex-direction:column;gap:6px}.pb-o{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:10px;border:2px dashed transparent}.pb-o span{font-size:26px}.pb-o small{font-weight:700;font-size:15px}.pb-o.x small{color:#7b2cbf}.pb-o.cur{border-color:#ff9770;background:#fff1e6}.pb-o.got{opacity:.85}.pb-o.got::after{content:'✅';margin-left:auto}.pb-o.no{opacity:.45;text-decoration:line-through}.pb-o.no::after{content:'❌';margin-left:auto}.pb-basket{position:relative;height:190px;display:grid;place-items:end center}.pb-body{font-size:150px;line-height:1}.pb-lid{position:absolute;left:18%;right:18%;top:52px;height:22px;border-radius:12px;background:#c9844b;box-shadow:0 4px 0 #8b5a2b;transform-origin:left bottom;transition:transform .45s;z-index:2}.pb-lid.open{transform:translate(-55%,40px) rotate(-12deg)}.pb-in{position:absolute;top:0;left:0;right:0;text-align:center;z-index:3}.pb-pop{display:inline-block;font-size:58px;animation:pbUp .5s ease-out both}.pb-pop.no{opacity:0}.pb-in:has(.no)::after{content:'🤷 empty';display:block;font-weight:800;color:#1d2433;background:#fff;border-radius:10px;padding:4px 8px;width:max-content;margin:auto}@keyframes pbUp{from{transform:translateY(60px) scale(.3)}to{transform:none}}.pb-plate{min-height:150px;border-radius:50%;background:radial-gradient(#fff 55%,#e2e8f0 56% 62%,#fff 63%);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;color:#64748b;padding:14px}.pb-p{font-size:34px;animation:npIn .4s}@media(max-width:560px){.pb-scene{grid-template-columns:1fr 1fr;padding:10px}.pb-plate{grid-column:1/3;min-height:90px;border-radius:60px}.pb-body{font-size:110px}.pb-basket{height:150px}.pb-lid{top:40px}}/* U10 Town Memory Walk */
 .tw-map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:720px;margin:10px auto;padding:14px;border-radius:18px;background:#adb5bd;background-image:linear-gradient(90deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(#6c757d,#6c757d);background-size:40px 6px,100% 100%;background-repeat:repeat-x,no-repeat;background-position:0 50%,0 0;transition:filter .3s}.tw-map.fog{filter:blur(4px) brightness(1.2)}.tw-b{position:relative;background:#fff;color:#1d2433;border-radius:12px;padding:8px 4px;text-align:center;border:3px solid #fff;transition:transform .2s,border-color .2s}.tw-b .tw-ic{font-size:36px;display:block}.tw-b small{font-weight:700;font-size:13px;display:block;line-height:1.1}.tw-b.x{border-color:#c8a8f0}.tw-b.x small{color:#7b2cbf}.tw-b.on{border-color:#70d6ff;transform:scale(1.08);background:#e0f7ff}.tw-b.ask{border-color:#ffb703;transform:scale(1.1);box-shadow:0 0 0 5px #ffb70366;animation:twP 1s infinite alternate}.tw-b.yes{border-color:#2a9d8f;background:#d8f3dc}.tw-b.no{border-color:#e63946;background:#ffe5e5}.tw-mk{position:absolute;top:-12px;right:-8px;font-size:26px}@keyframes twP{to{box-shadow:0 0 0 10px #ffb70322}}@media(max-width:560px){.tw-map{grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}.tw-b .tw-ic{font-size:28px}.tw-b small{font-size:11px}}/* U11 Hide-and-Seek House */
 .hs-house{max-width:720px;margin:6px auto 10px;text-align:center}.hs-roof{height:60px;background:#e76f51;clip-path:polygon(50% 0,100% 100%,0 100%);font-size:0}.hs-rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:#f4a261;border-radius:0 0 14px 14px}.hs-r{position:relative;background:#fff8e7;color:#1d2433;border:3px solid #fff;border-radius:10px;padding:10px 4px;font:inherit;cursor:pointer;transition:transform .2s}.hs-r:hover{transform:translateY(-2px)}.hs-r .hs-ic{font-size:34px;display:block}.hs-r small{font-weight:700;font-size:14px;display:block}.hs-r.x{border-color:#c8a8f0}.hs-r.x small{color:#7b2cbf}.hs-r.pick{border-color:#ffd670;box-shadow:0 0 0 5px #ffd67088}.hs-r.empty{background:#e9ecef;opacity:.6;cursor:default}.hs-r.found{background:#d8f3dc;border-color:#2a9d8f;animation:hsF .5s}@keyframes hsF{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:none}}.hs-mk{position:absolute;top:-12px;right:-6px;font-size:28px}@media(max-width:560px){.hs-rooms{grid-template-columns:repeat(3,1fr);gap:6px}.hs-roof{height:36px}.hs-r .hs-ic{font-size:26px}.hs-r small{font-size:12px}}/* U12 Yesterday Bingo */
-.bg-wrap{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px auto;max-width:720px}.bg-card{background:#c77dff;border-radius:18px;padding:10px;box-shadow:0 6px 0 #7b2cbf;width:min(420px,100%)}.bg-head{color:#fff;font-weight:900;font-size:26px;letter-spacing:.5em;text-align:center;padding:2px 0 8px}.bg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bg-c{position:relative;background:#fff;color:#1d2433;border-radius:10px;padding:8px 4px;text-align:center;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #fff}.bg-c span{font-size:32px}.bg-c small{font-size:12px;font-weight:700;line-height:1.1}.bg-c.x{border-color:#e0c3fc}.bg-c.x small{color:#7b2cbf}.bg-c.cur{border-color:#ffb703;box-shadow:0 0 0 4px #ffb70388}.bg-c.on.y{background:#d8f3dc}.bg-c.on.n{background:#ffe5e5}.bg-c.miss{background:#e9ecef;opacity:.65}.bg-c.free{background:#fff3b0}.bg-c.line{border-color:#2a9d8f;box-shadow:inset 0 0 0 2px #2a9d8f}.bg-st{position:absolute;top:-8px;right:-6px;font-size:24px;animation:hsF .4s}.bg-ball{width:140px;height:140px;display:grid;place-items:center}.bg-b{position:relative;display:grid;place-items:center;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd6ff 60%,#c77dff);font-size:56px;box-shadow:0 6px 0 #7b2cbf;animation:hsF .4s}.bg-b i{position:absolute;bottom:-6px;right:-6px;font-size:36px;font-style:normal}.bg-b.roll{animation:bgR .9s linear}@keyframes bgR{from{transform:rotate(0) translateX(-40px)}to{transform:rotate(720deg) translateX(0)}}.bg-bingo{color:#e63946;font-size:22px}@media(max-width:560px){.bg-ball{width:100px;height:100px}.bg-b{width:90px;height:90px;font-size:40px}.bg-c{min-height:66px}.bg-c span{font-size:26px}}@media (prefers-color-scheme: dark){:root{--card:#2a1d30;--mute:#c4b2c0}}.lt-fr{display:grid;justify-items:center;font-size:30px;line-height:1;margin-top:4px;opacity:.85}.lt-fr small{font-size:12px;font-weight:800}
+.bg-wrap{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px auto;max-width:720px}.bg-card{background:#c77dff;border-radius:18px;padding:10px;box-shadow:0 6px 0 #7b2cbf;width:min(420px,100%)}.bg-head{color:#fff;font-weight:900;font-size:26px;letter-spacing:.5em;text-align:center;padding:2px 0 8px}.bg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bg-c{position:relative;background:#fff;color:#1d2433;border-radius:10px;padding:8px 4px;text-align:center;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #fff}.bg-c span{font-size:32px}.bg-c small{font-size:12px;font-weight:700;line-height:1.1}.bg-c.x{border-color:#e0c3fc}.bg-c.x small{color:#7b2cbf}.bg-c.cur{border-color:#ffb703;box-shadow:0 0 0 4px #ffb70388}.bg-c.on.y{background:#d8f3dc}.bg-c.on.n{background:#ffe5e5}.bg-c.miss{background:#e9ecef;opacity:.65}.bg-c.free{background:#fff3b0}.bg-c.line{border-color:#2a9d8f;box-shadow:inset 0 0 0 2px #2a9d8f}.bg-st{position:absolute;top:-8px;right:-6px;font-size:24px;animation:hsF .4s}.bg-ball{width:140px;height:140px;display:grid;place-items:center}.bg-b{position:relative;display:grid;place-items:center;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd6ff 60%,#c77dff);font-size:56px;box-shadow:0 6px 0 #7b2cbf;animation:hsF .4s}.bg-b i{position:absolute;bottom:-6px;right:-6px;font-size:36px;font-style:normal}.bg-b.roll{animation:bgR .9s linear}@keyframes bgR{from{transform:rotate(0) translateX(-40px)}to{transform:rotate(720deg) translateX(0)}}.bg-bingo{color:#e63946;font-size:22px}@media(max-width:560px){.bg-ball{width:100px;height:100px}.bg-b{width:90px;height:90px;font-size:40px}.bg-c{min-height:66px}.bg-c span{font-size:26px}}@media (prefers-color-scheme: dark){:root{--card:#2a1d30;--mute:#c4b2c0}}.lt-fr{display:grid;justify-items:center;font-size:30px;line-height:1;margin-top:4px;opacity:.85}.lt-fr small{font-size:12px;font-weight:800}/* Door Dash (Unit 3) */
+.dd-rule{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.dd-rule span{background:#fff;color:#1d2433;border:2px solid #ffd670;border-radius:12px;padding:6px 10px;font-weight:700}.dd-card{text-align:center;display:block}.dd-pics{font-size:40px;line-height:1.1;letter-spacing:4px}.dd-sent{font-size:clamp(22px,5.5vw,30px);font-weight:800;line-height:1.35;margin-top:6px}.dd-sent small{font-size:.7em;color:var(--mute)}.dd-blank{display:inline-block;min-width:2.6em;border-bottom:4px solid var(--coral);color:var(--coral)}.dd-ans{padding:0 6px;border-radius:8px}.dd-ans.ok{background:#c7f9cc;color:#1b4332}.dd-ans.no{background:#ffd6d6;color:#9d0208}.dd-scene{--sky:#ffd6a5;--lh:86px;position:relative;height:calc(var(--n)*var(--lh) + 30px);border-radius:20px;overflow:hidden;background:linear-gradient(var(--sky),#fff5e6 70%);box-shadow:0 6px 0 #0002;margin:10px 0;transition:background .8s}.dd-scene.night{background:linear-gradient(#3a3a7a,#6a5acd)}.dd-sun{position:absolute;right:12px;top:4px;font-size:30px}.dd-wall{position:absolute;left:0;top:2px;white-space:nowrap;font-size:22px;opacity:.55;animation:ddWall 9s linear infinite}@keyframes ddWall{from{transform:translateX(0)}to{transform:translateX(-50%)}}.dd-lane{position:absolute;left:0;right:0;height:var(--lh);top:calc(30px + var(--i)*var(--lh));border-top:3px dashed #c8a27a66;background:linear-gradient(transparent 78%,#d4a37355)}.dd-run{--i:0;position:absolute;left:4%;top:calc(30px + var(--i)*var(--lh) + 8px);font-size:56px;line-height:1;transition:top .18s;z-index:3}.dd-run>span{display:inline-block;transform:scaleX(-1);animation:ddBob .35s ease-in-out infinite alternate}@keyframes ddBob{to{transform:scaleX(-1) translateY(-6px)}}.dd-run.jump>span{animation:ddJump .5s}.dd-run.bonk>span{animation:ddBonk .5s}@keyframes ddJump{50%{transform:scaleX(-1) translateY(-28px) rotate(-12deg)}}@keyframes ddBonk{25%{transform:scaleX(-1) translateX(-14px) rotate(18deg)}75%{transform:scaleX(-1) translateX(8px)}}.dd-gate{position:absolute;left:100%;top:30px;width:0;z-index:2}.dd-door{position:absolute;left:0;top:calc(var(--i)*var(--lh) + 4px);width:118px;height:calc(var(--lh) - 8px);border-radius:14px 14px 6px 6px;background:#b5651d;border:4px solid #7f4012;color:#fff;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 4px 0 #0003;transition:transform .2s,opacity .3s}.dd-door span{font-size:26px}.dd-door b{font-size:clamp(18px,4.8vw,24px);background:#fff;color:#1d2433;border-radius:8px;padding:2px 8px;white-space:nowrap}.dd-door.open{transform:perspective(300px) rotateY(-70deg) scale(1.05);opacity:.35}.dd-door.bonk{animation:ddShake .4s;background:#e5484d;border-color:#9d0208}.dd-door.right{box-shadow:0 0 0 4px #2fb35a,0 4px 0 #0003}.dd-tip{text-align:center;min-height:1.6em;font-weight:700}@media (max-width:600px){.dd-scene{--lh:76px}.dd-door{width:104px}.dd-run{font-size:46px}}@keyframes ddShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @media (prefers-color-scheme: dark){.ph-b.good{background:#1b4029}/* ---- Level 3 look: Candy Land ---- */
 :root{--sky:#3d1f3a;--sky2:#2a1f45;--bg:#1c1420;--line:#3d2b3a;--grass:#4a2a44}.trail::before{border-left:10px dotted #a8467a}}
 </style>
@@ -112,10 +113,14 @@ const FOCUS={
  if(r===1)return{lab:'Ask',vis:`<div class="big">${f[1]}</div>`,q:`___ ${pr} want ${f[0]}?`,ans:'Does',opts:['Does','Do','Is','Are'],say:`Does ${pr} want ${f[0]}?`};
  if(r===2){const y=Math.random()<.5;return{lab:`Does ${pr} want ${f[0]}? ${y?'✅':'❌'}`,vis:`<div class="big">${f[1]} ${y?'✅':'❌'}</div>`,q:`${y?'Yes':'No'}, ${pr} ___.`,ans:y?'does':"doesn't",opts:['does',"doesn't",'do',"don't"],say:`${y?'Yes':'No'}, ${pr} ${y?'does':"doesn't"}.`}}
  const y=Math.random()<.5;return{lab:`Do you want ${f[0]}? ${y?'✅':'❌'}`,vis:`<div class="big">${f[1]} ${y?'✅':'❌'}</div>`,q:`${y?'Yes':'No'}, I ___.`,ans:y?'do':"don't",opts:['do',"don't",'does',"doesn't"],say:`${y?'Yes':'No'}, I ${y?'do':"don't"}.`}},
-3(){const v=pick(U[3].vp),t=pick(U[3].times),[nm,pr]=pick(NAMES),r=rnd(3);
- if(r===0)return{lab:'Ask',vis:`<div class="big">${v[2]}</div>`,q:`When ___ ${pr} ${v[0]}?`,ans:'does',opts:['does','do','is','are'],say:`When does ${pr} ${v[0]}?`};
- if(r===1){const w=v[1].split(' ')[0],b=v[0].split(' ')[0];return{lab:`${nm} ${t[1]}`,vis:`<div class="big">${v[2]} ${t[1]}</div>`,q:`${cap(pr)} ___${v[0].includes(' ')?' '+v[0].split(' ').slice(1).join(' '):''} ${t[0]}.`,ans:w,opts:shuffle([...new Set([w,b,b+'ing',b+'ed'])]),say:`${cap(pr)} ${v[1]} ${t[0]}.`}}
- const p=t[0].split(' ')[0];return{lab:'When?',vis:`<div class="big">${v[2]} ${t[1]}</div>`,q:`I ${v[0]} ___ ${t[0].split(' ').slice(1).join(' ')}.`,ans:p,opts:['in','at','on','by'],say:`I ${v[0]} ${t[0]}.`}},
+3(){const v=pick(U[3].vp),t=pick(U[3].times),SB=[['you',0,'I'],['he',1,'he'],['she',1,'she'],['they',0,'they'],...NAMES.map(([n,p])=>[n,1,p]),['Mom and Dad',0,'they'],['the twins',0,'they']],[w,sg,ap]=(o=>pick(SB.filter(x=>x[1]===o)))(Math.random()<.5?1:0),r=rnd(6),base=v[0].split(' ')[0],third=v[1].split(' ')[0],rest=v[0].split(' ').slice(1).join(' '),vis=`<div class="big">${v[2]} ${t[1]}</div>`;
+ if(r===0)return{lab:'Ask',vis,q:`___ ${w} ${v[0]} ${t[0]}?`,ans:sg?'Does':'Do',opts:['Do','Does','Is','Are'],say:`${sg?'Does':'Do'} ${w} ${v[0]} ${t[0]}?`};
+ if(r===1)return{lab:'Ask',vis,q:`When ___ ${w} ${v[0]}?`,ans:sg?'does':'do',opts:['do','does','is','are'],say:`When ${sg?'does':'do'} ${w} ${v[0]}?`};
+ if(r===2){const S=pick([['I',0],...SB.filter(x=>x[0]!=='you').map(x=>[x[0],x[1]])]),a=S[1]?third:base;return{lab:`${cap(S[0])} ${t[1]}`,vis,q:`${cap(S[0])} ___${rest?' '+rest:''} ${t[0]}.`,ans:a,opts:shuffle([...new Set([base,third,base.replace(/e$/,'')+'ing',a])]).slice(0,4).concat([]).filter((x,k,arr)=>arr.indexOf(x)===k),say:`${cap(S[0])} ${a}${rest?' '+rest:''} ${t[0]}.`}}
+ if(r===3){const yes=Math.random()<.5,sgA=ap==='he'||ap==='she',a=yes?(sgA?'does':'do'):(sgA?"doesn't":"don't"),Q=`${sg?'Does':'Do'} ${w} ${v[0]} ${t[0]}?`;
+  return{lab:Q,vis:`<div class="big">${v[2]} ${t[1]} ${yes?'✅':'❌'}</div>`,q:`${yes?'Yes':'No'}, ${ap} ___.`,ans:a,opts:yes?['do','does','is','am']:["don't","doesn't","isn't","aren't"],say:`${Q} ${yes?'Yes':'No'}, ${ap} ${a}.`}}
+ if(r===4){const a=sg?"doesn't":"don't";return{lab:`${cap(w)} ❌`,vis:`<div class="big">${v[2]} ❌</div>`,q:`${cap(w)} ___ ${v[0]} ${t[0]}.`,ans:a,opts:["don't","doesn't","isn't","aren't"],say:`${cap(w)} ${a} ${v[0]} ${t[0]}.`}}
+ const p=t[0].split(' ')[0];return{lab:'When?',vis,q:`I ${v[0]} ___ ${t[0].split(' ').slice(1).join(' ')}.`,ans:p,opts:['in','at','on','by'],say:`I ${v[0]} ${t[0]}.`}},
 4(){const w=pick(U[4].words),r=rnd(3),[nm,pr]=pick(NAMES);
  if(r===0)return{lab:'How?',vis:`<div class="big">${w[1]}</div>`,q:`They go to school ___ ${w[0]}.`,ans:'by',opts:['by','on','in','at'],say:`They go to school by ${w[0]}.`};
  if(r===1)return{lab:'How?',vis:`<div class="big">${w[1]}</div>`,q:`${cap(pr)} ___ to work by ${w[0]}.`,ans:'goes',opts:['goes','go','going','gos'],say:`${cap(pr)} goes to work by ${w[0]}.`};
@@ -152,7 +157,12 @@ const FOCUS={
 const SENT={
 1(){const [a,b]=shuffle(U[1].words).slice(0,2),s=pick(S3.filter(x=>x[0]!=='you')),S=cap(s[0]);return Math.random()<.5?[null,`${S} ${s[1]} ${an(a[0])} ${a[0]}.`,'s',`${a[1]} ✅`]:[null,`${S} ${s[2]} want ${an(b[0])} ${b[0]}.`,'s',`${b[1]} ❌`]},
 2(){const f=pick(U[2].words),y=Math.random()<.5;if(Math.random()<.5)return[`Do you want ${f[0]}?`,y?'Yes, I do.':"No, I don't."];const p=pick(['he','she']);return[`Does ${p} want ${f[0]}?`,y?`Yes, ${p} does.`:`No, ${p} doesn't.`]},
-3(){const v=pick(U[3].vp),t=pick(U[3].times);if(Math.random()<.5)return[`When do you ${v[0]}?`,`I ${v[0]} ${t[0]}.`];const p=pick(['he','she']);return[`When does ${p} ${v[0]}?`,`${cap(p)} ${v[1]} ${t[0]}.`]},
+3(){const v=pick(U[3].vp),t=pick(U[3].times),r=rnd(5),[nm,p]=pick(NAMES);
+ if(r===0)return[`When do you ${v[0]}?`,`I ${v[0]} ${t[0]}.`];
+ if(r===1)return[`When does ${pick([p,nm])} ${v[0]}?`,`${cap(p)} ${v[1]} ${t[0]}.`];
+ if(r===2)return[`When do they ${v[0]}?`,`They ${v[0]} ${t[0]}.`];
+ if(r===3)return Math.random()<.5?[`Does ${nm} ${v[0]} ${t[0]}?`,`Yes, ${p} does.`]:[`Does ${nm} ${v[0]} ${t[0]}?`,`No, ${p} doesn't. ${cap(p)} ${v[1]} ${pick(U[3].times.filter(x=>x!==t))[0]}.`];
+ return Math.random()<.5?[`Do you ${v[0]} ${t[0]}?`,`Yes, I do.`]:[`Do you ${v[0]} ${t[0]}?`,`No, I don't. I ${v[0]} ${pick(U[3].times.filter(x=>x!==t))[0]}.`]},
 4(){const w=pick(U[4].words);if(Math.random()<.5)return['How do they go to school?',`They go to school by ${w[0]}.`];const p=pick(['he','she']);return[`How does ${p} go to work?`,`${cap(p)} goes to work by ${w[0]}.`]},
 5(){const p=pick(U[5].parts),w=pick(['His','Her','Their','My']),pl=Math.random()<.5;return[null,`${w} ${pl?p[1]:p[0]} ${pl?'hurt':'hurts'}.`,'s',`${p[2]} 🤕`]},
 6(){const it=pick(U[6].items),o=pick(['mine','his','hers','ours','theirs','yours']);return it[2]?[`Whose ${it[0]} are these?`,`They're ${o}.`]:[`Whose ${it[0]} is this?`,`It's ${o}.`]},
@@ -449,72 +459,98 @@ function trainEnd(){ltStop();LT.phase='end';const p=LT.first/LT.total,s=p>=.9?3:
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 2</button></div></div></div>`;
  $('#nl').onclick=()=>trainStart(up?lv+1:lv);$('#bk').onclick=()=>{LT=null;location.hash='#unit-2'}}
 
-/* ---------- Unit 3 feature game: Day and Night House ---------- */
+/* ---------- Unit 3 feature game: Do-or-Does Door Dash ----------
+   A runner dashes through the house; doors rush in carrying words. Tap the right door
+   (Do / Does · verb / verb-s · don't / doesn't · short answers) to burst through it. */
 const DHX=[['take a bath','takes a bath','🛁',1],['read a book','reads a book','📖',1],['play the piano','plays the piano','🎹',1],['walk the dog','walks the dog','🐕',1]];
-const DHT=[['in the morning','🌅','#ffd6a5',8],['in the afternoon','🌤️','#9bf6ff',30],['in the evening','🌆','#ffadad',62],['at night','🌙','#3a3a7a',88]];
-const DHK=[{n:'Leo',e:'👦',p:'he'},{n:'Mia',e:'👧',p:'she'},{n:'Dad',e:'👨',p:'he'},{n:'Mom',e:'👩',p:'she'},{n:'Grandpa',e:'👴',p:'he'},{n:'Grandma',e:'👵',p:'she'}];
-FEAT[3]={hash:'dayhouse',key:'u3-day',ic:'🏠',name:'Day and Night House',d:'Listen to when each person does things, then move the sun and moon to the right time of day!',xt:'Add-on activities',xs:()=>DHX.map(v=>[v[0],v[2]])};
+const DDT=[['#ffd6a5','🌅'],['#9bf6ff','🌤️'],['#ffadad','🌆'],['#3a3a7a','🌙']];
+// subjects: w = word, e = picture, s = singular (takes does / verb-s), a = pronoun used in a short answer
+const DDS1=[{w:'you',e:'🫵',s:0,a:'I'},{w:'he',e:'👦',s:1,a:'he'},{w:'she',e:'👧',s:1,a:'she'},{w:'Leo',e:'👦',s:1,a:'he'},{w:'Mia',e:'👧',s:1,a:'she'},{w:'Dad',e:'👨',s:1,a:'he'},{w:'Mom',e:'👩',s:1,a:'she'},{w:'Grandpa',e:'👴',s:1,a:'he'},{w:'Grandma',e:'👵',s:1,a:'she'}];
+const DDS2=[{w:'they',e:'👫',s:0,a:'they'},{w:'Mom and Dad',e:'👩👨',s:0,a:'they'},{w:'the twins',e:'👯',s:0,a:'they'},{w:'Leo and Mia',e:'👦👧',s:0,a:'they'}];
+const DDI={w:'I',e:'🙋',s:0},DDW={w:'we',e:'🙋🧒',s:0};
+FEAT[3]={hash:'doordash',key:'u3-dash',ic:'🚪',name:'Do-or-Does Door Dash',d:'Dash through the house! Tap the right door: Do or Does? watch or watches? Burst through and keep running!',xt:'Add-on activities',xs:()=>DHX.map(v=>[v[0],v[2]])};
 let DH=null;
-const dhStop=()=>{if(DH){clearTimeout(DH.tm);DH.tm=null}};
-function dayIntro(){const lv=ST['day-level']||1,best=ST['day-best']||0;
+const dhStop=()=>{if(DH){clearTimeout(DH.tm);DH.tm=null;DH.raf&&cancelAnimationFrame(DH.raf);DH.raf=null}};
+function dayIntro(){const lv=ST['dash-level']||1,best=ST['dash-best']||0;
  app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-3" aria-label="Back to Unit 3" style="display:grid;place-items:center">←</a><b>Unit 3 · Activities at Home</b></div>
- <div class="uhead" style="--c:#ffd670"><h2>🏠 Day and Night House</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
- <div class="task"><div class="txt" style="font-size:20px">1️⃣ Listen: “I exercise <b>in the evening</b>.”<br>2️⃣ Move the sky to the right time: 🌅 morning · 🌤️ afternoon · 🌆 evening · 🌙 night — and see them in the window!<br>3️⃣ Answer: “When does he exercise?” → “He <b>exercises</b> in the evening.”</div>
- <div class="tip">${lv<2?'Level 2: they only talk — listen! And sometimes it\'s about you: “When do you…?”':'Level 3: you build the sentences word by word!'}</div></div>
- <button class="tog" id="xo" aria-pressed="${ST['day-addons']!==false}"><span class="sw2"></span><span>Add-on activities <span class="xw">(take a bath, read a book, play the piano, walk the dog)</span><br><small class="note">Purple activities are bonus words. +5 🪙 each.</small></span></button>
- <div class="row"><button class="btn" id="go">Open the house · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
- $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['day-addons']=v;save()};
+ <div class="uhead" style="--c:#ffd670"><h2>🚪 Do-or-Does Door Dash</h2><p>Level ${lv} · Best 🪙 ${best}</p></div>
+ <div class="task"><div class="txt" style="font-size:20px">🏃 Run through the house! Doors rush at you with words on them.<br>1️⃣ Read the sentence: “___ Mia wash the car?”<br>2️⃣ Tap the right door before it reaches you: <b>Do</b> or <b>Does</b>?<br>3️⃣ Burst through and hear the whole sentence! Wrong door = bonk 💥</div>
+ <div class="dd-rule"><span><b>I · you · we · they</b> → do · watch</span><span><b>he · she · Mia</b> → does · watch<b>es</b></span></div>
+ <div class="tip">${lv<2?'Level 2: more people — they, Mom and Dad, the twins — and don\'t / doesn\'t!':'Level 3: three doors and a faster runner!'}</div></div>
+ <button class="tog" id="xo" aria-pressed="${ST['dash-addons']!==false}"><span class="sw2"></span><span>Add-on activities <span class="xw">(take a bath, read a book, play the piano, walk the dog)</span><br><small class="note">Purple activities are bonus words. +5 🪙 each.</small></span></button>
+ <div class="row"><button class="btn" id="go">Ready, set, dash! · Level ${lv}</button>${lv>1?'<button class="btn alt" id="l1">Start at Level 1</button>':''}</div></div>`;
+ $('#xo').onclick=()=>{const v=$('#xo').getAttribute('aria-pressed')!=='true';$('#xo').setAttribute('aria-pressed',v);ST['dash-addons']=v;save()};
  $('#go').onclick=()=>dayStart(lv);if($('#l1'))$('#l1').onclick=()=>dayStart(1)}
-function dayStart(level){dhStop();const acts=[...U[3].vp,...(ST['day-addons']!==false?DHX:[])],n=level>=2?6:5;
- const ts=shuffle([...DHT,...DHT]);const rounds=shuffle(acts).slice(0,n).map((v,i)=>({v,t:ts[i],k:level>=2&&i%3===2?{n:'you',e:'🙋',p:'I',me:1}:pick(DHK)}));
- DH={level,rounds,ri:0,coins:0,combo:0,first:0,total:0,phase:'listen',sky:0};
- app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="dq" aria-label="Quit">✕</button><span class="pill">🏠 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
- <div class="dh-scene" id="scene"><span class="dh-sun" id="sun">☀️</span><div class="dh-house"><div class="dh-roof"></div><div class="dh-win" id="win"></div><div class="dh-door">🚪</div></div><div class="dh-grass"></div></div>
- <div class="dh-times">${DHT.map((t,i)=>`<button class="dh-t" data-i="${i}" style="--c:${t[2]}"><span>${t[1]}</span><small>${t[0]}</small></button>`).join('')}</div>
- <div class="task" id="task"></div></div>`;
- $('#dq').onclick=()=>{dhStop();DH=null;location.hash='#dayhouse';route()};
- document.querySelectorAll('.dh-t').forEach(b=>b.onclick=()=>pickTime(+b.dataset.i,b));setSky(0);nextDay()}
-function dhhud(){$('#coins').textContent='🪙 '+DH.coins;$('#combo').textContent='🔥 '+DH.combo;$('#left').textContent=`🏠 ${Math.min(DH.ri+1,DH.rounds.length)}/${DH.rounds.length}`}
-function setSky(i){const t=DHT[i],sc=$('#scene'),sun=$('#sun');sc.style.setProperty('--sky',t[2]);sc.classList.toggle('night',i===3);
- sun.textContent=i===3?'🌙':i===2?'🌇':'☀️';sun.style.left=t[3]+'%';sun.style.top=(i===0||i===2?42:i===1?10:14)+'%'}
-function nextDay(){dhStop();if(DH.ri>=DH.rounds.length)return dayEnd();const r=DH.rounds[DH.ri],k=r.k;r.tries=0;DH.phase='time';dhhud();
- const say=k.me?`(You) I ${r.v[0]} ${r.t[0]}.`:`I ${r.v[0]} ${r.t[0]}.`;r.say=`I ${r.v[0]} ${r.t[0]}.`;
- $('#win').innerHTML=`<span class="dh-q">❔</span>`;
- $('#task').innerHTML=`<span class="item">${k.e}</span><div class="txt">${k.me?'<b>You</b> say':`<b>${k.n}</b> says`}: ${DH.level<2?`“${esc(r.say)}” <span class="cp-ic">${r.v[2]}</span>`:`🔊 … <span class="cp-ic">${r.v[2]}</span>`}<br><small>Tap the right time of day above! ☝️</small></div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
- $('#ts').onclick=()=>speak(r.say);speak(r.say)}
-function pickTime(i,b){if(!DH)return;setSky(i);tnClick(500+i*120);if(DH.phase!=='time')return;const r=DH.rounds[DH.ri];
- if(DHT[i]!==r.t){r.tries++;DH.combo=0;beep(false);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);
-  if(window.GOJU)GOJU.miss(`“${r.say}” — chose ${DHT[i][0]}`);$('#win').innerHTML=`<span class="dh-q">${i===3?'😴':'❔'}</span>`;
-  $('#tip').textContent=`It's ${DHT[i][0].replace('in the ','').replace('at ','')} now… but no ${r.v[2]}. Listen again!`;dhhud();return}
- beep(true);DH.phase='say';$('#win').innerHTML=`<span class="dh-who">${r.k.e}</span><span class="dh-act">${r.v[2]}</span>`;
- const D0=DH;DH.tm=setTimeout(()=>{if(DH===D0)askWhen(r)},700)}
-function askWhen(r){const k=r.k,L=DH.level,me=k.me,P=me?'I':cap(k.p),qt=me?`When do you ${r.v[0]}?`:`When does ${k.n==='Dad'||k.n==='Mom'||k.n.startsWith('Grand')?k.n:k.p} ${r.v[0]}?`;
- const verb=me?r.v[0]:r.v[1],ans=`${P} ${verb} ${r.t[0]}.`;r.ans=ans;
- const wrongT=r.t[0]==='at night'?'in the night':r.t[0].replace('in the ','at '),other=pick(DHT.filter(t=>t!==r.t))[0];
- const opts=[ans,me?`I ${r.v[1]} ${r.t[0]}.`:`${P} ${r.v[0]} ${r.t[0]}.`,`${P} ${verb} ${wrongT}.`,`${P} ${verb} ${other}.`];
- const sh=shuffle(L<2?opts.slice(0,3):opts);
- let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
- else{r.toks=shuffle(ans.split(' ').map(t=>({t})));r.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${r.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
- $('#task').innerHTML=`<span class="item">${r.t[1]}</span><div class="txt">There ${me?'you are':(k.p==='he'?'he is':'she is')}! <b>${esc(qt)}</b></div>${body}<div class="tip" id="tip"></div>`;speak(qt);
- const fin=(ok,b,got)=>{if(DH.phase!=='say')return;if(!ok){r.tries++;DH.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} — “${got}” → “${ans}”`);
-   $('#tip').textContent=me?'I + plain verb · in the morning / afternoon / evening · at night':`${P} + verb-s · in the morning / afternoon / evening · at night`;dhhud();return}
-  if(b)b.classList.add('good');beep(true);DH.phase='done';DH.total++;if(r.tries===0){DH.first++;DH.combo++}else DH.combo=0;const gain=(r.tries===0?12+Math.min(DH.combo-1,5)*2:5)+(r.v[3]?5:0);DH.coins+=gain;dhhud();
-  $('#tip').innerHTML=`✅ ${esc(ans)} <b>+${gain} 🪙</b>`;const D0=DH;speakThen(ans,()=>{if(DH!==D0)return;DH.ri++;nextDay()},1300)};
- if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
- else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=r.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(r.toks[x].t)}</button>`).join('');
-   bank.querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',r.put.includes(+b.dataset.k)));$('#chk').disabled=r.put.length!==r.toks.length;
-   sl.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{r.put.splice(+b.dataset.j,1);draw()})};
-  bank.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{const x=+b.dataset.k;if(!r.put.includes(x)){r.put.push(x);draw()}});
-  $('#clr').onclick=()=>{r.put=[];draw()};$('#chk').onclick=()=>{const g=r.put.map(x=>r.toks[x].t).join(' ');fin(g===ans,null,g);if(g!==ans){r.put=[];draw()}};draw()}}
-function dayEnd(){dhStop();DH.phase='end';const p=DH.first/DH.total,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=DH.level;
- logR('u3-day',s,DH.first,DH.total,lv);if(s>(ST['u3-day']||0))ST['u3-day']=s;const nb=DH.coins>(ST['day-best']||0);if(nb)ST['day-best']=DH.coins;
- const up=s>=2&&lv>=(ST['day-level']||1)&&lv<3;if(up)ST['day-level']=lv+1;save();if(s>=2)confetti();
- app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Day and Night House · Level ${lv}</div><div class="big">🌅🌤️🌆🌙</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Time master! ⏰':s===2?'Great timing!':'Keep practising — you can do it!'}</h2>
- <p>Right the first time: <b>${DH.first}/${DH.total}</b><br>Coins: <b>🪙 ${DH.coins}</b>${nb?' — new best! 🏆':''}</p>
+
+/* one gate = {pre, post, opts, ans, full, pics, rule, x} ; the blank sits between pre and post */
+function ddGate(level,acts,kind){const L=level,v=pick(acts),t=pick(U[3].times),n=L>=3?3:2;
+ const qs=L>=2?[...DDS1,...DDS2]:DDS1,stS=L>=2?[...DDS1,...DDS2,DDI,DDW]:[...DDS1,DDI];
+ const pool=kind==='stmt'||kind==='neg'?stS:qs,S=(o=>pick(pool.filter(x=>x.s===o)))(Math.random()<.5?1:0),sw=S.w,base=v[0].split(' ')[0],third=v[1].split(' ')[0],rest=v[0].split(' ').slice(1).join(' ');
+ const pics=`${S.e} ${v[2]} ${t[1]}`;let R=S.s?`${sw==='he'||sw==='she'?sw:sw+' = '+S.a} → does / verb-s`:`${sw==='you'||sw==='I'||sw==='we'||sw==='they'?sw:sw+' = they'} → do / plain verb`;
+ const fill=(o,a,more)=>{const opts=[a,o];if(n>2)opts.push(more);return shuffle(opts)};
+ let g;
+ if(kind==='yn'){const a=S.s?'Does':'Do';g={pre:'',post:` ${sw} ${v[0]} ${t[0]}?`,ans:a,opts:fill(S.s?'Do':'Does',a,S.s?'Is':'Are')}}
+ else if(kind==='when'){const a=S.s?'does':'do';g={pre:'When ',post:` ${sw} ${v[0]}?`,ans:a,opts:fill(S.s?'do':'does',a,S.s?'is':'are')}}
+ else if(kind==='stmt'){const a=S.s?third:base;g={pre:`${cap(sw)} `,post:`${rest?' '+rest:''} ${t[0]}.`,ans:a,opts:fill(S.s?base:third,a,base.replace(/e$/,'')+'ing')}}
+ else if(kind==='neg'){const a=S.s?"doesn't":"don't";g={pre:`${cap(sw)} `,post:` ${v[0]} ${t[0]}.`,ans:a,opts:fill(S.s?"don't":"doesn't",a,S.s?"isn't":"aren't")}}
+ else{/* short answer */const yes=Math.random()<.5,q=`${S.s?'Does':'Do'} ${sw} ${v[0]} ${t[0]}?`,ap=S.a,sing=ap==='he'||ap==='she';
+  const a=yes?(sing?'does':'do'):(sing?"doesn't":"don't"),o=yes?(sing?'do':'does'):(sing?"don't":"doesn't");
+  g={q,pre:`${yes?'Yes':'No'}, ${ap} `,post:'.',ans:a,opts:fill(o,a,yes?(sing?'is':ap==='I'?'am':'are'):(sing?"isn't":"aren't")),yes};
+  R=sw==='you'?'Do you…? → Yes, I do. / No, I don\'t.':R}
+ return{...g,kind,full:g.pre+g.ans+g.post,pics,rule:R,x:!!v[3],sing:!!S.s}}
+
+function dayStart(level){dhStop();const acts=[...U[3].vp,...(ST['dash-addons']!==false?DHX:[])],N=level>=2?12:10;
+ const kinds=level>=2?['yn','when','stmt','neg','short']:['yn','when','stmt'];
+ let ks=[];while(ks.length<N)ks.push(...shuffle(kinds));ks=ks.slice(0,N);
+ const gates=ks.map(k=>ddGate(level,acts,k));
+ DH={level,gates,gi:0,coins:0,combo:0,first:0,total:0,hearts:level>=3?3:level>=2?4:5,sCount:0,phase:'run',lane:0,
+  dur:level>=3?5200:level>=2?6800:8500};
+ const lanes=level>=3?3:2;DH.lanes=lanes;
+ app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="dq" aria-label="Quit">✕</button><span class="pill">🚪 Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="hearts"></span><span class="pill" id="left"></span></div>
+ <div class="task dd-card" id="card"></div>
+ <div class="dd-scene" id="scene" style="--n:${lanes}"><span class="dd-sun" id="sun">🌅</span><div class="dd-wall"><span>🛋️ 🖼️ 🪴 🕰️ 📺 🧸 🛋️ 🖼️ 🪴 🕰️ 📺 🧸</span></div>
+  ${[...Array(lanes)].map((_,i)=>`<div class="dd-lane" style="--i:${i}"></div>`).join('')}
+  <span class="dd-run" id="run"><span>🏃</span></span><div class="dd-gate" id="gate"></div></div>
+ <div class="tip dd-tip" id="tip">Tap a door!</div></div>`;
+ $('#dq').onclick=()=>{dhStop();DH=null;location.hash='#doordash';route()};
+ nextGate()}
+function ddhud(){$('#coins').textContent='🪙 '+DH.coins;$('#combo').textContent='🔥 '+DH.combo;$('#hearts').textContent='❤️'.repeat(DH.hearts)||'💔';$('#left').textContent=`🚪 ${Math.min(DH.gi+1,DH.gates.length)}/${DH.gates.length}`}
+function ddSky(){const i=Math.min(3,Math.floor(DH.gi/DH.gates.length*4)),sc=$('#scene');sc.style.setProperty('--sky',DDT[i][0]);sc.classList.toggle('night',i===3);$('#sun').textContent=DDT[i][1]}
+function ddLane(i){DH.lane=i;$('#run').style.setProperty('--i',i)}
+function nextGate(){dhStop();if(!DH)return;if(DH.gi>=DH.gates.length||DH.hearts<=0)return dayEnd();
+ const g=DH.gates[DH.gi],D0=DH;DH.phase='run';DH.pick=null;g.tries=g.tries||0;ddhud();ddSky();
+ const blank='<b class="dd-blank">___</b>';
+ $('#card').innerHTML=`<div class="dd-pics">${g.pics}</div><div class="dd-sent">${g.q?`<small>${esc(g.q)}</small><br>${g.yes?'👍':'👎'} `:''}${esc(g.pre)}${blank}${esc(g.post)}</div>`;
+ $('#tip').textContent=DH.level<2?'Tap the right door!':'';
+ const lanes=DH.lanes;$('#gate').innerHTML=g.opts.slice(0,lanes).map((o,i)=>`<button class="dd-door" data-i="${i}" style="--i:${i}"><span>🚪</span><b>${esc(o)}</b></button>`).join('');
+ $('#gate').querySelectorAll('.dd-door').forEach(b=>b.onclick=()=>{if(DH!==D0||DH.phase!=='run')return;const i=+b.dataset.i;ddLane(i);tnClick(520+i*90);DH.pick=i;DH.fast=performance.now();DH.fastFrom=DH.pos});
+ ddLane(Math.floor((lanes-1)/2));DH.pos=100;const RX=16,t0=performance.now(),dur=DH.dur*Math.pow(.97,DH.gi);
+ const step=now=>{if(DH!==D0||DH.phase!=='run')return;
+  let p=100-(now-t0)/dur*(100-RX);if(DH.pick!=null){p=Math.min(p,DH.fastFrom-(now-DH.fast)/260*(DH.fastFrom-RX))}
+  DH.pos=p;$('#gate').style.left=Math.max(p,RX)+'%';if(p<=RX)return ddHit(g);DH.raf=requestAnimationFrame(step)};
+ DH.raf=requestAnimationFrame(step)}
+function ddHit(g){const D0=DH;DH.phase='res';const lane=DH.pick!=null?DH.pick:DH.lane,chosen=g.opts[lane],ok=chosen===g.ans,doors=$('#gate').querySelectorAll('.dd-door');
+ DH.total++;const sent=`${esc(g.pre)}<b class="dd-ans ${ok?'ok':'no'}">${esc(g.ans)}</b>${esc(g.post)}`;
+ if(ok){DH.first++;DH.combo++;if(g.sing&&g.kind==='stmt')DH.sCount++;const gain=10+Math.min(DH.combo-1,5)*2+(g.x?5:0);DH.coins+=gain;beep(true);
+  doors[lane].classList.add('open');$('#run').classList.add('jump');
+  $('#card').querySelector('.dd-sent').innerHTML=(g.q?`<small>${esc(g.q)}</small><br>${g.yes?'👍':'👎'} `:'')+sent;$('#tip').innerHTML=`✅ <b>+${gain} 🪙</b>${DH.combo>=3?` · 🔥 ${DH.combo} in a row!`:''}`}
+ else{DH.combo=0;DH.hearts--;beep(false);doors[lane]&&doors[lane].classList.add('bonk');$('#run').classList.add('bonk');
+  doors.forEach((d,i)=>{if(g.opts[i]===g.ans)d.classList.add('right')});
+  if(window.GOJU)GOJU.miss(`${g.q?g.q+' → ':''}${g.pre}___${g.post} — chose “${chosen}” → “${g.ans}”`);
+  $('#card').querySelector('.dd-sent').innerHTML=(g.q?`<small>${esc(g.q)}</small><br>${g.yes?'👍':'👎'} `:'')+sent;$('#tip').innerHTML=`💥 Bonk! <b>${esc(g.rule)}</b>`}
+ ddhud();const say=(g.q?g.q+' ':'')+g.full;
+ speakThen(say,()=>{if(DH!==D0)return;$('#run').classList.remove('jump','bonk');DH.gi++;nextGate()},ok?900:2200)}
+function dayEnd(){dhStop();DH.phase='end';const tot=DH.gates.length,p=DH.first/tot,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=DH.level,out=DH.hearts<=0&&DH.gi<tot;
+ logR('u3-dash',s,DH.first,tot,lv);if(s>(ST['u3-dash']||0))ST['u3-dash']=s;const nb=DH.coins>(ST['dash-best']||0);if(nb)ST['dash-best']=DH.coins;
+ const up=s>=2&&lv>=(ST['dash-level']||1)&&lv<3;if(up)ST['dash-level']=lv+1;save();if(s>=2)confetti();
+ app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Door Dash · Level ${lv}</div><div class="big">${out?'💔🏃':'🏃🚪🎉'}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
+ <h2 style="font-size:36px">${s===3?'Door Dash champion! 🏆':s===2?'Great dashing!':out?'Out of hearts — try again!':'Keep practising — you can do it!'}</h2>
+ <p>Right doors: <b>${DH.first}/${tot}</b>${DH.sCount?` · he/she verb-<b>s</b> sentences: <b>${DH.sCount}</b>`:''}<br>Coins: <b>🪙 ${DH.coins}</b>${nb?' — new best! 🏆':''}</p>
+ <div class="dd-rule"><span><b>I · you · we · they</b> → do · watch</span><span><b>he · she · Mia</b> → does · watch<b>es</b></span></div>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 3</button></div></div></div>`;
  $('#nl').onclick=()=>dayStart(up?lv+1:lv);$('#bk').onclick=()=>{DH=null;location.hash='#unit-3'}}
+window.__ddGate=(lv,k)=>ddGate(lv,[...U[3].vp],k);
 
 /* ---------- Unit 4 feature game: Ride Along ---------- */
 const RAV={bus:'road',subway:'under',airplane:'sky',train:'rail',car:'road',taxi:'road',ferry:'water',bicycle:'road'};
@@ -1136,7 +1172,7 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  if(m=h.match(/^unit-(\d+)$/)){const n=+m[1];if(U[n])return unit(n)}
  if(h==='petshop')return petIntro();
  if(h==='lunchtrain')return trainIntro();
- if(h==='dayhouse')return dayIntro();
+ if(h==='doordash'||h==='dayhouse')return dayIntro();
  if(h==='ridealong')return rideIntro();
  if(h==='clinic')return clinicIntro();
  if(h==='lostfound')return lostIntro();
