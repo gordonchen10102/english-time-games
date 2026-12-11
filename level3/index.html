@@ -706,9 +706,9 @@ function lostIntro(){const lv=ST['claw-level']||1,best=ST['claw-best']||0,own=CM
 
 function lostStart(level){lfStop();const pool=[...U[6].items,...(ST['claw-addons']!==false?LFX:[])],own=CMO.slice(0,level>=2?6:4),slots=level>=3?7:level>=2?6:5,N=level>=2?8:6;
  // plural and singular prizes both appear; every owner gets used
- const items=shuffle(pool).slice(0,Math.max(N,slots)).map((it,i)=>({it,o:own[i%own.length]}));
+ const items=shuffle(pool).map((it,i)=>({it,o:own[i%own.length]}));
  const rounds=shuffle(items).slice(0,N).map((p,i)=>({...p,far:level>=2&&i%3===2}));
- LF={level,own,slots,rounds,ri:0,coins:0,combo:0,first:0,total:0,phase:'aim',box:shuffle(items).slice(0,slots),got:[],speed:level>=3?1500:level>=2?2000:2600};
+ LF={level,own,slots,rounds,items,last:-1,ri:0,coins:0,combo:0,first:0,total:0,phase:'aim',box:shuffle(items).slice(0,slots),got:[],speed:level>=3?1500:level>=2?2000:2600};
  // make sure every round's prize can be found in the box
  app.innerHTML=`<div class="town"><div class="hud"><button class="back" id="lq" aria-label="Quit">✕</button><span class="pill">🕹️ Level ${level}</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="combo">🔥 0</span><span class="pill" id="left"></span></div>
  <div class="cm-wrap"><div class="cm-mach"><div class="cm-sign">✨ CLAW MACHINE ✨</div><div class="cm-box" id="box"><div class="cm-rail"></div><div class="cm-claw" id="claw"><i></i><span class="cm-hand">🪝</span><span class="cm-held" id="held"></span></div><div class="cm-floor" id="floor"></div></div>
@@ -717,8 +717,11 @@ function lostStart(level){lfStop();const pool=[...U[6].items,...(ST['claw-addons
  $('#lq').onclick=()=>{lfStop();LF=null;location.hash='#clawmachine';route()};
  $('#drop').onclick=()=>cmDrop();nextLost()}
 function lfhud(){$('#coins').textContent='🪙 '+LF.coins;$('#combo').textContent='🔥 '+LF.combo;$('#left').textContent=`🎁 ${Math.min(LF.ri+1,LF.rounds.length)}/${LF.rounds.length}`}
-function cmFloor(){const r=LF.rounds[LF.ri];if(r&&!LF.box.includes(r)){const emp=LF.box.map((p,i)=>p?-1:i).filter(i=>i>=0),later=LF.rounds.slice(LF.ri+1),free=LF.box.map((p,i)=>p&&!later.includes(p)?i:-1).filter(i=>i>=0);LF.box[pick(emp.length?emp:free.length?free:[0])]=r}
- // refill empty slots with spare prizes so the box never looks empty
+function cmFloor(){const r=LF.rounds[LF.ri];
+ // fresh shake of the machine each round: the target lands in a new random spot (never where the last prize was)
+ const others=shuffle(LF.items.filter(p=>p!==r&&!LF.got.includes(p))).slice(0,LF.slots-1),box=shuffle([r,...others]);while(box.length<LF.slots)box.push(null);
+ let t=box.indexOf(r);if(t===LF.last){const k=(t+1+Math.floor(Math.random()*(LF.slots-1)))%LF.slots;[box[t],box[k]]=[box[k],box[t]]}
+ LF.box=box;
  $('#floor').innerHTML=LF.box.map((p,i)=>p?`<div class="cm-prize${p.it[3]?' x':''}" style="--s:${i};--n:${LF.slots}" data-i="${i}"><span>${p.it[1]}</span>${cmTag(p.o)}</div>`:'').join('')}
 function cmSwing(){const C=$('#claw'),L0=LF,t0=performance.now();
  C.classList.remove('glide');const step=now=>{if(LF!==L0||LF.phase!=='aim')return;const ph=((now-t0)/LF.speed)%2,x=ph<1?ph:2-ph;LF.cx=x;C.style.left=(4+x*92)+'%';LF.raf=requestAnimationFrame(step)};LF.raf=requestAnimationFrame(step)}
@@ -732,7 +735,7 @@ function cmDrop(){if(!LF||LF.phase!=='aim')return;LF.phase='drop';lfStop();tnCli
  LF.tm=setTimeout(()=>{if(LF!==L0)return;
   if(p===r){beep(true);const el=$('#floor').querySelector(`[data-i="${slot}"]`);el&&el.classList.add('gone');$('#held').innerHTML=r.it[1];C.classList.remove('down');
    LF.tm=setTimeout(()=>{if(LF!==L0)return;C.style.left='4%';LF.tm=setTimeout(()=>{if(LF!==L0)return;$('#held').innerHTML='';$('#chute').innerHTML=`<span class="cm-out${r.it[3]?' x':''}">${r.it[1]}</span>`;tnClick(780);
-    LF.box[slot]=null;r.grabbed=1;if(r.far)return cmDone(r);cmAsk(r)},550)},500)}
+    LF.box[slot]=null;LF.last=slot;r.grabbed=1;if(r.far)return cmDone(r);cmAsk(r)},550)},500)}
   else{beep(false);LF.combo=0;r.miss=(r.miss||0)+1;lfhud();C.classList.remove('down');
    $('#tip').textContent=p?`Oops — that's the ${p.it[0]}! It slips out of the claw. Try again!`:'Nothing there! Try again!';
    LF.tm=setTimeout(()=>{if(LF!==L0)return;LF.phase='aim';cmSwing()},700)}},650)}
