@@ -25,13 +25,30 @@
   if (pm && id && id.lvl && +pm[1] > id.lvl) location.replace('../?books=1');
 
   /* Daily screen-time limit for students who come in from the portal (not the hidden Test account).
-     Counts only time the page is on screen; several open tabs share one clock. Resets at midnight Taipei time. */
+     Counts only time the page is on screen; several open tabs share one clock. Resets at midnight Taipei time.
+     Each device checks in with the portal about once a minute, so the day's total is shared by every
+     phone, tablet and computer the student uses. The minutes come from the portal (etMinutes);
+     LIMIT_MIN is only used until the portal first answers, or if it can't be reached. */
   var LIMIT_MIN = 30;
   if (id && id.pass && id.cls !== 'Teacher test') (function () {
     var LIMIT = LIMIT_MIN * 60000, TK = 'goju-time:' + (id.cls || '') + ':' + (id.name || ''), warned = {}, pill = null, locked = false;
     function today() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
     function read() { var t = null; try { t = JSON.parse(localStorage.getItem(TK) || 'null'); } catch (e) {}
-      if (!t || t.d !== today()) t = { d: today(), ms: 0, last: 0 }; return t; }
+      if (!t || t.d !== today()) t = { d: today(), ms: 0, last: 0, un: 0, srv: 0, sync: 0 }; return t; }
+    function used(t) { return Math.max(t.ms, (t.srv || 0) + (t.un || 0)); }
+    function limit(t) { return t.lim != null ? t.lim * 60000 : LIMIT; }
+    function sync(force) {
+      var t = read(), now = Date.now();
+      if (!id.log || (!force && now - (t.sync || 0) < 55000)) return;
+      var send = t.un || 0; t.sync = now; write(t);   // one tab checks in for all of them
+      fetch(id.log + (id.log.indexOf('?') < 0 ? '?' : '&') + 't=ettime&add=' + Math.round(send) + '&pass=' + encodeURIComponent(id.pass))
+        .then(function (r) { return r.json(); })
+        .then(function (o) {
+          if (!o || o.err || typeof o.ms !== 'number') return;
+          var u = read(); if (o.day && o.day !== u.d) return;
+          u.un = Math.max(0, (u.un || 0) - send); u.srv = o.ms; u.lim = Number(o.limit) || 0; write(u); tick(true);
+        }).catch(function () {});
+    }
     function write(t) { try { localStorage.setItem(TK, JSON.stringify(t)); } catch (e) {} }
     function css() {
       if (document.getElementById('goju-time-css')) return;
@@ -50,7 +67,7 @@
       try { speechSynthesis.cancel(); } catch (e) {}
       var d = document.createElement('div'); d.id = 'goju-lock'; d.setAttribute('role', 'dialog');
       d.innerHTML = '<div class="b"><div class="e">🌙</div><h2>Great job today' + (id.name ? ', ' + id.name.replace(/[<>&"]/g, '') : '') + '!</h2>' +
-        '<p>You played English Time for <b>' + LIMIT_MIN + ' minutes</b> today. ⭐</p><p>Time to rest your eyes. 👀<br>Come back tomorrow for more games!</p></div>';
+        '<p>You played English Time for <b>' + Math.round(limit(read()) / 60000) + ' minutes</b> today. ⭐</p><p>Time to rest your eyes. 👀<br>Come back tomorrow for more games!</p></div>';
       document.body.appendChild(d); if (pill) pill.remove();
       // keep it closed even if a game script redraws the page
       new MutationObserver(function () { if (!document.getElementById('goju-lock')) document.body.appendChild(d); }).observe(document.body, { childList: true });
@@ -62,22 +79,24 @@
       if (m <= 5 && !warned[5]) { warned[5] = 1; if (m > 2) toast('⏳ 5 minutes left today!'); }
       if (m <= 2 && !warned[2]) { warned[2] = 1; warned[5] = 1; toast('⏳ 2 minutes left — finish your game!'); }
     }
-    function tick() {
+    function tick(quiet) {
       if (locked) return;
       var t = read(), now = Date.now();
       if (document.visibilityState === 'visible') {
         // add the time since the last tick from ANY open tab, so two tabs never count double
-        if (t.last && now - t.last < 20000 && now > t.last) t.ms += now - t.last;
+        if (t.last && now - t.last < 20000 && now > t.last) { t.ms += now - t.last; t.un = (t.un || 0) + now - t.last; }
         t.last = now; write(t);
+        if (!quiet) sync(false);
       }
-      var left = LIMIT - t.ms;
+      if (t.lim === 0) { if (pill) { pill.remove(); pill = null; } return; }   // the portal says: no limit
+      var left = limit(t) - used(t);
       if (left <= 0) return lock();
       show(left);
     }
-    function start() { tick(); setInterval(tick, 5000);
+    function start() { tick(true); sync(true); setInterval(function () { tick(false); }, 5000);
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { var t = read(); t.last = Date.now(); write(t); tick(); } }); }
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-    window.GOJU_TIME = { left: function () { return Math.max(0, LIMIT - read().ms); } };
+    window.GOJU_TIME = { left: function () { var t = read(); return t.lim === 0 ? Infinity : Math.max(0, limit(t) - used(t)); } };
   })();
 
   // wrong answers: every game marks the tapped wrong option with class "wrong" and the right one with "good"
