@@ -132,7 +132,7 @@ const FOCUS={
  if(r===0)return{lab:'Ask',vis:`<div class="big">${v[2]} ❓</div>`,q:`What ___ ${p[0]} think about ${v[1]}?`,ans:p[4],opts:['do','does','is','are'],say:`What ${p[4]} ${p[0]} think about ${v[1]}?`};
  if(r===1)return{lab:'-ing word',vis:`<div class="big">${p[3]} ${v[2]} ${a[1]}</div>`,q:`${p[1]} ${p[2]} ___ is ${a[0]}.`,ans:v[1],opts:[v[1],v[0],'to '+v[0]],say:`${p[1]} ${p[2]} ${v[1]} is ${a[0]}.`};
  return{lab:'Opinion',vis:`<div class="big">${p[3]} ${v[2]} ${a[1]}</div>`,q:`${p[1]} ___ ${v[1]} is ${a[0]}.`,ans:p[2],opts:['think','thinks','thinking'],say:`${p[1]} ${p[2]} ${v[1]} is ${a[0]}.`}},
-9(){const v=pick(U[9].vp),f=Math.random()<.5,t=f?pick(U[9].fors):pick(U[9].sinces),p=pick([['I',"I've",'have','🙋'],['He',"He's",'has','👦'],['She',"She's",'has','👧']]),r=rnd(3);
+9(){const v=pick(U[9].vp),f=Math.random()<.5,p=pick([['I',"I've",'have','🙋'],['He',"He's",'has','👦'],['She',"She's",'has','👧']]),t=(f?pick(U[9].fors):pick(U[9].sinces)).replace('he was six',`${p[0]==='I'?'I':p[0].toLowerCase()} was six`),r=rnd(3);
  if(r===0)return{lab:'for or since?',vis:`<div class="big">${p[3]} ${v[2]} ⏳</div>`,q:`${p[1]} ${v[1]} ___ ${t.replace(/^(for|since) /,'')}.`,ans:f?'for':'since',opts:['for','since'],say:`${p[1]} ${v[1]} ${t}.`};
  if(r===1)return{lab:'Ask',vis:`<div class="big">${p[3]} ${v[2]} ❓</div>`,q:`How long ___ ${p[0]==='I'?'you':p[0].toLowerCase()} ${v[1]}?`,ans:p[0]==='I'?'have':'has',opts:['have','has','did','do'],say:`How long ${p[0]==='I'?'have you':p[2]+' '+p[0].toLowerCase()} ${v[1]}?`};
  return{lab:'Present perfect',vis:`<div class="big">${p[3]} ${v[2]}</div>`,q:`${p[1]} ___ ${t}.`,ans:v[1],opts:opt4(v[1],[v[0],...U[9].vp.map(x=>x[1])]),say:`${p[1]} ${v[1]} ${t}.`}},
@@ -167,7 +167,7 @@ const uniq=(make,k)=>{const out=[],seen=new Set();let g=0;while(out.length<k&&g+
 const GAMES=[
  {id:'listen',name:'Word Listen',ic:'🎧',d:'Hear a word and tap it',make:n=>uniq(()=>qListen(n),8)},
  {id:'spell',name:'Spell It',ic:'🔤',d:'Hear it, then spell it',make:n=>shuffle(spellPool(n)).slice(0,6).map(w=>qSpell(n,w))},
- {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practise the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
+ {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practice the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
  {id:'build',name:'Sentence Builder',ic:'🧩',d:'Put the words in order',make:n=>uniq(()=>SENT[n](),6)}];
 const REV=[{id:1,units:[1,2,3,4,5],name:'Review of Units 1–5'},{id:2,units:[6,7,8,9,10],name:'Review of Units 6–10'}];
 const reviewQs=r=>{const qs=[],k=15,us=shuffle(Array.from({length:k},(_,i)=>r.units[i%r.units.length]));for(let i=0;i<k;i++){const n=us[i],t=rnd(3);qs.push(t===0?qListen(n):t===1?qFocus(n):SENT[n]())}return qs};
@@ -273,7 +273,7 @@ function done(ok,ans,say){G.lock=true;beep(ok);if(ok)G.ok++;else if(G.hearts!=nu
 }
 function results(){const n=G.qs.length,p=G.ok/n,fail=G.hearts===0;let s=fail?0:p>=.9?3:p>=.7?2:p>=.4?1:0;
  logR(G.key,s,G.ok,G.i>=n?n:G.i+1,'');if(s>(ST[G.key]||0)){ST[G.key]=s;save()}
- const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practising — you can do it!';
+ const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practicing — you can do it!';
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${esc(G.title)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${msg}</h2><p>You got <b>${G.ok}</b> of <b>${fail?G.i+1:n}</b> right.</p>
  <div class="row"><button class="btn" id="re">Play again</button><button class="btn alt" id="bk">Back</button></div></div></div>`;
@@ -313,7 +313,7 @@ function featEnd(n,S,o){S.phase='end';const p=S.ok/Math.max(1,S.total),s=p>=.9?3
  logR(FEAT[n].key,s,S.ok,S.total,lv);if(s>(ST[FEAT[n].key]||0))ST[FEAT[n].key]=s;const nb=S.coins>(ST[k+'-best']||0);if(nb)ST[k+'-best']=S.coins;
  const up=s>=2&&lv>=(ST[k+'-level']||1)&&lv<3;if(up)ST[k+'-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${esc(FEAT[n].name)} · Level ${lv}</div><div class="big">${o.big}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?o.w3:s===2?o.w2:'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?o.w3:s===2?o.w2:'Keep practicing — you can do it!'}</h2>
  <p>Right the first time: <b>${S.ok}/${S.total}</b>${o.more?o.more:''}<br>Coins: <b>🪙 ${S.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit ${n}</button></div></div></div>`;
@@ -362,7 +362,7 @@ function sdBuzz(i){const S=SD;if(!S||S.phase!=='buzz')return;const v=S.vars[i];
  $('#tip').innerHTML=bonus?`⚡ Speed bonus +${bonus} 🪙`:'';
  S.tm=setTimeout(()=>{if(!S.alive())return;sayQ(S,{ans,opts:[ans,`The ${v.c} ${it} ${sdBe(it)} ${a[1]}.`,`The ${v.c} ${it} ${sdBe(it)} the ${a[0]}est.`,`The ${v.c} ${it} ${sdBe(it)==='is'?'are':'is'} ${sup}.`],label:`Say it! 🏆 ${SDA[S.a1][0]}`,em:S.it[1],ctx:`${it} ${sup}`,tip:`All three → ${sup}`,coins:10+(S.it[2]?5:0),done:sdCompare})},900)}
 function sdCompare(){const S=SD;const a2=pick(Object.keys(SDA).filter(x=>x!==S.a1)),[x,y]=shuffle([0,1,2]).slice(0,2),hi=sdVal(S.vars[x],a2)>sdVal(S.vars[y],a2)?x:y,lo=hi===x?y:x,A=S.vars[hi],B=S.vars[lo],it=S.it[0],a=sdAdj(a2);
- sdDraw();$(`.sd-c[data-i="${hi}"]`).classList.add('cmp');$(`.sd-c[data-i="${lo}"]`).classList.add('cmp');$('#q').innerHTML=`Compare the ${A.c} and ${B.c} ${esc(it)}! ${SDA[a2][0]}`;speak(`Compare them!`);
+ sdDraw();$(`.sd-c[data-i="${hi}"]`).classList.add('cmp');$(`.sd-c[data-i="${lo}"]`).classList.add('cmp');$('#q').innerHTML=`Compare the ${A.c} and ${B.c} ${esc(sdPl(it)?it:it.replace(/(ch|sh|x)$/,'$1e')+'s')}! ${SDA[a2][0]}`;speak(`Compare them!`);
  const ans=`The ${A.c} ${it} ${sdBe(it)} ${a[1]} than the ${B.c} ${sdOne(it)}.`;
  sayQ(S,{ans,opts:[ans,`The ${B.c} ${it} ${sdBe(it)} ${a[1]} than the ${A.c} ${sdOne(it)}.`,`The ${A.c} ${it} ${sdBe(it)} ${a[2]} than the ${B.c} ${sdOne(it)}.`,`The ${A.c} ${it} ${sdBe(it)} ${a[0]==='good'?'gooder':a[0]==='bad'?'badder':'more '+a[0]+'er'} than the ${B.c} ${sdOne(it)}.`],
   label:`Compare the ${SDA[a2][1]} ${SDA[a2][0]}!`,em:'⚖️',ctx:`${A.c} vs ${B.c} ${a2}`,tip:`Two things → ${a[1]} than${a2==='bad'?' (worse = fewer stars)':''}`,coins:10,done:()=>{S.ri++;nextShow()}})}
@@ -774,7 +774,7 @@ function phPick(b,ok,q){if(P.lock||b.classList.contains('wrong'))return;
 function phonEnd(){const n=P.n,t=P.qs.length,p=P.ok/t,s=p>=.9?3:p>=.7?2:p>=.4?1:0,key=`u${n}-phonics`;
  logR(key,s,P.ok,t,'');if(s>(ST[key]||0)){ST[key]=s;save()}if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Focus Time · ${esc(P.ph.t)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Sharp focus! 🎯':s===2?'Nice work!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Sharp focus! 🎯':s===2?'Nice work!':'Keep practicing — you can do it!'}</h2>
  <p>Right on the first try: <b>${P.ok}/${t}</b> · Coins: <b>🪙 ${P.coins}</b></p>
  <div class="row"><button class="btn" id="nl">Play again</button><button class="btn alt" id="bk">Back to Unit ${n}</button></div></div></div>`;
  $('#nl').onclick=()=>phonStart(n);$('#bk').onclick=()=>{P=null;location.hash='#unit-'+n}}
