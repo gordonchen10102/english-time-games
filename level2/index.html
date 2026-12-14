@@ -124,8 +124,8 @@ const FOCUS={
  return{lab:'❌ not now',vis:`<div class="big">${s[3]} ${v[2]} ❌</div>`,q:`${cap(s[0])} ___ ${v[1]}.`,ans:"aren't",opts:["aren't","isn't","not","don't"],say:`${s[2]} ${v[1]}.`}},
 4(){const v=pick(U[4].vp),w=pick([['he',"He's",'👦','is'],['she',"She's",'👧','is'],['it',"It's",'🐶','is'],['they',"They're",'👫','are'],['you',"We're",'🧑‍🤝‍🧑','are']]),r=rnd(3);
  if(r===0)return{lab:'Ask',vis:`<div class="big">${w[2]} ❓</div>`,q:`What ___ ${w[0]} doing?`,ans:w[3],opts:['is','are','am','do'],say:w[3]==='is'?`What's ${w[0]} doing?`:`What are ${w[0]} doing?`};
- if(r===1)return{lab:'What are they doing?',vis:`<div class="big">${w[2]} ${v[2]}</div>`,q:`${w[1]} ___.`,ans:v[1],opts:shuffle([v[1],v[0],v[1].split(' ')[0].replace(/ing$/,'s')+(v[0].includes(' ')?' '+v[0].split(' ').slice(1).join(' '):''),'to '+v[0]].filter((x,i,a)=>a.indexOf(x)===i)),say:`${w[1]} ${v[1]}.`};
- return{lab:'What is it doing?',vis:`<div class="big">${w[2]} ${v[2]}</div>`,q:`___ ${v[1]}.`,ans:w[1],opts:shuffle([w[1],...shuffle(["He's","She's","It's","They're","We're"].filter(x=>x!==w[1])).slice(0,3)]),say:`${w[1]} ${v[1]}.`}},
+ if(r===1)return{lab:w[3]==='is'?`What's ${w[0]} doing?`:`What are ${w[0]} doing?`,vis:`<div class="big">${w[2]} ${v[2]}</div>`,q:`${w[1]} ___.`,ans:v[1],opts:shuffle([v[1],v[0],v[1].split(' ')[0].replace(/ing$/,'s')+(v[0].includes(' ')?' '+v[0].split(' ').slice(1).join(' '):''),'to '+v[0]].filter((x,i,a)=>a.indexOf(x)===i)),say:`${w[1]} ${v[1]}.`};
+ return{lab:w[3]==='is'?`What's ${w[0]} doing?`:`What are ${w[0]} doing?`,vis:`<div class="big">${w[2]} ${v[2]}</div>`,q:`___ ${v[1]}.`,ans:w[1],opts:shuffle([w[1],...shuffle(["He's","She's","It's","They're","We're"].filter(x=>x!==w[1])).slice(0,3)]),say:`${w[1]} ${v[1]}.`}},
 5(){const r=rnd(3);
  if(r===0){const n=pick(U[5].nums);return{lab:'Which number?',vis:`<div class="big">${n[1]}</div>`,q:`___`,ans:n[0],opts:shuffle([n[0],...shuffle(U[5].nums.filter(x=>x!==n)).slice(0,3).map(x=>x[0])]),say:n[0]}}
  const h=1+rnd(12),m=r===1?pick(MINS.slice(1)):MINS[0];
@@ -138,7 +138,7 @@ const FOCUS={
  if(r===0)return{lab:near?'👉 near':'👉 far',vis:`<div class="big">${near?'👉':'👉 ➖ ➖'} ${c[1]}${c[1]}</div>`,q:`What are ___?`,ans:d,opts:['these','those','this','that'],say:`What are ${d}?`};
  if(r===1)return{lab:`What are ${d}?`,vis:`<div class="big">${c[1]}${c[1]}</div>`,q:`___ ${c[0]}.`,ans:"They're",opts:["They're","It's","There","They"],say:`They're ${c[0]}.`};
  return{lab:`What are ${d}?`,vis:`<div class="big">${c[1]}${c[1]}</div>`,q:`They're ___.`,ans:c[0],opts:shuffle([c[0],...shuffle(U[7].words.filter(x=>x!==c)).slice(0,3).map(x=>x[0])]),say:`They're ${c[0]}.`}},
-8(){const f=pick(U[8].words.filter(w=>['desk','chair','table','shelf','cupboard'].includes(w[0]))),p=pick(U[8].preps),pl=Math.random()<.4,r=rnd(3),th=pl?'📚':'📕',it=pl?"They're":"It's";
+8(){const f=pick(U[8].words.filter(w=>['desk','chair','table','shelf','cupboard'].includes(w[0]))),p=pick(U[8].preps.filter(x=>x!=='in'||['desk','cupboard'].includes(f[0]))),pl=Math.random()<.4,r=rnd(3),th=pl?'📚':'📕',it=pl?"They're":"It's";
  const vis=posHTML(th,f[1],p);
  if(r===0)return{lab:`${pl?'Where are the books?':"Where's the book?"}`,vis,q:`${it} ___ the ${f[0]}.`,ans:p,opts:['in','on','under','next to'],say:`${it} ${p} the ${f[0]}.`};
  if(r===1)return{lab:'Ask',vis,q:`Where ___ the ${pl?'books':'book'}?`,ans:pl?'are':'is',opts:['is','are','am','do'],say:pl?'Where are the books?':"Where's the book?"};
@@ -167,7 +167,7 @@ const SENT={
 5(){const h=1+rnd(12),m=pick(MINS);return['What time is it?',timeSay(h,m)]},
 6(){const c=pick(U[6].words),d=pick(['This is',"That's",'These are','Those are']),pl=/^Th[eo]se/.test(d);return[null,Math.random()<.5?`${d} ${c[0]}.`:`${d} ${pl?'':(c[0]==='orange'?'an ':'a ')}${c[0]} ${pl?'flowers':'flower'}.`,'s',`🌷 ${c[1]}`]},
 7(){const c=pick(U[7].words);return[`What are ${pick(['these','those'])}?`,`They're ${c[0]}.`]},
-8(){const f=pick(['desk','chair','table','shelf']),p=pick(U[8].preps);return Math.random()<.5?["Where's the book?",`It's ${p} the ${f}.`]:['Where are the books?',`They're ${p} the ${f}.`]},
+8(){const f=pick(['desk','chair','table','shelf']),p=pick(U[8].preps.filter(x=>x!=='in'||f==='desk'));return Math.random()<.5?["Where's the book?",`It's ${p} the ${f}.`]:['Where are the books?',`They're ${p} the ${f}.`]},
 9(){const f=pick(U[9].words),s=pick(['I','You','We','They']),y=Math.random()<.5;return[null,y?`${s} have ${f[0]}.`:`${s} don't have ${f[0]}.`,'s',`${f[1]} ${y?'✅':'❌'}`]},
 10(){const a=pick(U[10].words),s=pick(['He','She']),y=Math.random()<.5;return[null,y?`${s} has a ${a[0]}.`:`${s} doesn't have a ${a[0]}.`,'s',`${a[1]} ${y?'✅':'❌'}`]},
 11(){const a=pick(U[11].words),s=pick(['he','she']),y=Math.random()<.5;return[`Does ${s} have ${a[0]}?`,`${y?'Yes':'No'}, ${s} ${y?'does':"doesn't"}.`]},
@@ -204,7 +204,7 @@ const uniq=(make,k)=>{const out=[],seen=new Set();let g=0;while(out.length<k&&g+
 const GAMES=[
  {id:'listen',name:'Word Listen',ic:'🎧',d:'Hear a word and tap it',make:n=>uniq(()=>qListen(n),8)},
  {id:'spell',name:'Spell It',ic:'🔤',d:'Hear it, then spell it',make:n=>shuffle(spellPool(n)).slice(0,6).map(w=>qSpell(n,w))},
- {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practise the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
+ {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practice the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
  {id:'build',name:'Sentence Builder',ic:'🧩',d:'Put the words in order',make:n=>uniq(()=>SENT[n](),6)}];
 const REV=[{id:1,units:[1,2,3],name:'Review of Units 1–3'},{id:2,units:[4,5,6],name:'Review of Units 4–6'},{id:3,units:[7,8,9],name:'Review of Units 7–9'},{id:4,units:[10,11,12],name:'Review of Units 10–12'}];
 const reviewQs=r=>{const qs=[],k=15,us=shuffle(Array.from({length:k},(_,i)=>r.units[i%r.units.length]));for(let i=0;i<k;i++){const n=us[i],t=rnd(3);qs.push(t===0?qListen(n):t===1?qFocus(n):SENT[n]())}return qs};
@@ -310,7 +310,7 @@ function done(ok,ans,say){G.lock=true;beep(ok);if(ok)G.ok++;else if(G.hearts!=nu
 }
 function results(){const n=G.qs.length,p=G.ok/n,fail=G.hearts===0;let s=fail?0:p>=.9?3:p>=.7?2:p>=.4?1:0;
  logR(G.key,s,G.ok,G.i>=n?n:G.i+1,'');if(s>(ST[G.key]||0)){ST[G.key]=s;save()}
- const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practising — you can do it!';
+ const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practicing — you can do it!';
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${esc(G.title)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${msg}</h2><p>You got <b>${G.ok}</b> of <b>${fail?G.i+1:n}</b> right.</p>
  <div class="row"><button class="btn" id="re">Play again</button><button class="btn alt" id="bk">Back</button></div></div></div>`;
@@ -350,7 +350,7 @@ function featEnd(n,S,o){S.phase='end';const p=S.ok/Math.max(1,S.total),s=p>=.9?3
  logR(FEAT[n].key,s,S.ok,S.total,lv);if(s>(ST[FEAT[n].key]||0))ST[FEAT[n].key]=s;const nb=S.coins>(ST[k+'-best']||0);if(nb)ST[k+'-best']=S.coins;
  const up=s>=2&&lv>=(ST[k+'-level']||1)&&lv<3;if(up)ST[k+'-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${esc(FEAT[n].name)} · Level ${lv}</div><div class="big">${o.big}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?o.w3:s===2?o.w2:'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?o.w3:s===2?o.w2:'Keep practicing — you can do it!'}</h2>
  <p>Right the first time: <b>${S.ok}/${S.total}</b>${o.more?o.more:''}<br>Coins: <b>🪙 ${S.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit ${n}</button></div></div></div>`;
@@ -577,7 +577,7 @@ const fsSent=(p,c,fl)=>fl?`${p.d} ${p.pl?'':an(c)+' '}${c} ${p.pl?'flowers':'flo
 function nextFlower(){const S=FS;fsStop();if(S.ri>=S.n)return featEnd(6,S,fsO);S.phase='paint';S.tries=0;S.pick=null;S.col=FSP.map(()=>null);fsDraw();
  $('#pots').querySelectorAll('.fs-pot').forEach(x=>x.classList.remove('on'));S.t=rnd(4);S.c=pick(S.cols);S.fl=Math.random()<.6;S.hud();
  const say=fsSent(FSP[S.t],S.c,S.fl);S.say=say;
- $('#task').innerHTML=`<span class="item">🧕</span><div class="txt">Customer: ${S.level<2?`“${esc(say)}” Paint them!`:'Listen! 👂 Pick a paint, then tap the flowers.'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip">near = this / these · far = that / those</div>`;
+ $('#task').innerHTML=`<span class="item">🧕</span><div class="txt">Customer: ${S.level<2?`“${esc(say)}” Paint ${FSP[S.t].pl?'them':'it'}!`:'Listen! 👂 Pick a paint, then tap the flowers.'}</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip">near = this / these · far = that / those</div>`;
  $('#ts').onclick=()=>speak(say);speak(say)}
 function paintSpot(i){const S=FS;if(!S||S.phase!=='paint')return;if(!S.pick){$('#tip').textContent='First pick a paint color! 🎨';return}
  S.col[i]=S.pick;fsDraw();tnClick(800);const p=FSP[i];
@@ -680,8 +680,8 @@ function nextBelt(){const S=SR;srStop();if(S.ri>=S.n)return featEnd(9,S,srO);S.w
  const gap=S.level<2?1500:1100;let k=0;const send=()=>{if(!S.alive()||S.phase!=='belt')return;if(k<S.queue.length){srSend(S.queue[k++]);S.tms.push(setTimeout(send,gap))}};S.tms.push(setTimeout(send,500))}
 function srSend(it){const S=SR,b=document.createElement('button');b.className='sr-it'+(it[2]?' x':'');b.innerHTML=`<span>${it[1]}</span><small>${esc(it[0])}</small>`;b.style.animationDuration=(S.level<2?6:4.5)+'s';
  b.onclick=()=>{if(S.phase!=='belt'||b.classList.contains('took'))return;if(S.want.includes(it)){b.classList.add('took');S.got.push(it);tnClick(800);srList();srCheck()}
-  else{S.bad++;S.combo=0;beep(false);b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350);if(window.GOJU)GOJU.miss(`${S.w[0]} list ${S.want.map(x=>x[0]).join(', ')} — grabbed ${it[0]}`);$('#tip').textContent=`${it[0]} isn't on the list!`;S.hud()}};
- b.addEventListener('animationend',()=>{b.remove();if(S.alive()&&S.phase==='belt'&&S.want.includes(it)&&!S.got.includes(it)){S.bad++;$('#tip').textContent=`You missed the ${it[0]}! It's coming back…`;S.queue.push(it);srSend(it)}else srCheck()});
+  else{S.bad++;S.combo=0;beep(false);b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350);if(window.GOJU)GOJU.miss(`${S.w[0]} list ${S.want.map(x=>x[0]).join(', ')} — grabbed ${it[0]}`);$('#tip').textContent=`${cap(it[0])} ${it[0].endsWith('s')?"aren't":"isn't"} on the list!`;S.hud()}};
+ b.addEventListener('animationend',()=>{b.remove();if(S.alive()&&S.phase==='belt'&&S.want.includes(it)&&!S.got.includes(it)){S.bad++;$('#tip').textContent=`You missed the ${it[0]}! ${it[0].endsWith('s')?"They're":"It's"} coming back…`;S.queue.push(it);srSend(it)}else srCheck()});
  $('#belt').appendChild(b)}
 function srCheck(){const S=SR;if(S.phase!=='belt')return;const need=S.want.filter(x=>x!==S.out);if(!need.every(x=>S.got.includes(x)))return;
  S.phase='done';srStop();beep(true);S.total++;if(!S.bad){S.ok++;S.combo++;S.coins+=12}else{S.combo=0;S.coins+=4}S.hud();
@@ -840,7 +840,7 @@ function phPick(b,ok,q){if(P.lock)return;
 function phonEnd(){const n=P.n,t=P.qs.length,p=P.ok/t,s=p>=.9?3:p>=.7?2:p>=.4?1:0,key=`u${n}-phonics`;
  logR(key,s,P.ok,t,'');if(s>(ST[key]||0)){ST[key]=s;save()}if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Phonics Time · ${esc(P.ph.t)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super listener! 👂':s===2?'Nice sounds!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super listener! 👂':s===2?'Nice sounds!':'Keep practicing — you can do it!'}</h2>
  <p>Right on the first try: <b>${P.ok}/${t}</b> · Coins: <b>🪙 ${P.coins}</b></p>
  <div class="row"><button class="btn" id="nl">Play again</button><button class="btn alt" id="bk">Back to Unit ${n}</button></div></div></div>`;
  $('#nl').onclick=()=>phonStart(n);$('#bk').onclick=()=>{P=null;location.hash='#unit-'+n}}
