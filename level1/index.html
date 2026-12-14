@@ -183,7 +183,7 @@ const uniq=(make,k)=>{const out=[],seen=new Set();let g=0;while(out.length<k&&g+
 const GAMES=[
  {id:'listen',name:'Word Listen',ic:'🎧',d:'Hear a word and tap it',make:n=>uniq(()=>qListen(n),8)},
  {id:'spell',name:'Spell It',ic:'🔤',d:'Hear it, then spell it',make:n=>shuffle(spellPool(n)).slice(0,6).map(w=>qSpell(n,w))},
- {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practise the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
+ {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practice the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
  {id:'build',name:'Sentence Builder',ic:'🧩',d:'Put the words in order',make:n=>uniq(()=>SENT[n](),6)}];
 const REV=[{id:1,units:[1,2,3],name:'Review of Units 1–3'},{id:2,units:[4,5,6],name:'Review of Units 4–6'},{id:3,units:[7,8,9],name:'Review of Units 7–9'},{id:4,units:[10,11,12],name:'Review of Units 10–12'}];
 const reviewQs=r=>{const qs=[],k=15,us=shuffle(Array.from({length:k},(_,i)=>r.units[i%r.units.length]));for(let i=0;i<k;i++){const n=us[i],t=rnd(3);qs.push(t===0?qListen(n):t===1?qFocus(n):SENT[n]())}return qs};
@@ -289,7 +289,7 @@ function done(ok,ans,say){G.lock=true;beep(ok);if(ok)G.ok++;else if(G.hearts!=nu
 }
 function results(){const n=G.qs.length,p=G.ok/n,fail=G.hearts===0;let s=fail?0:p>=.9?3:p>=.7?2:p>=.4?1:0;
  logR(G.key,s,G.ok,G.i>=n?n:G.i+1,'');if(s>(ST[G.key]||0)){ST[G.key]=s;save()}
- const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practising — you can do it!';
+ const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practicing — you can do it!';
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${esc(G.title)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${msg}</h2><p>You got <b>${G.ok}</b> of <b>${fail?G.i+1:n}</b> right.</p>
  <div class="row"><button class="btn" id="re">Play again</button><button class="btn alt" id="bk">Back</button></div></div></div>`;
@@ -329,7 +329,7 @@ function featEnd(n,S,o){S.phase='end';const p=S.ok/Math.max(1,S.total),s=p>=.9?3
  logR(FEAT[n].key,s,S.ok,S.total,lv);if(s>(ST[FEAT[n].key]||0))ST[FEAT[n].key]=s;const nb=S.coins>(ST[k+'-best']||0);if(nb)ST[k+'-best']=S.coins;
  const up=s>=2&&lv>=(ST[k+'-level']||1)&&lv<3;if(up)ST[k+'-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${esc(FEAT[n].name)} · Level ${lv}</div><div class="big">${o.big}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?o.w3:s===2?o.w2:'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?o.w3:s===2?o.w2:'Keep practicing — you can do it!'}</h2>
  <p>Right the first time: <b>${S.ok}/${S.total}</b>${o.more?o.more:''}<br>Coins: <b>🪙 ${S.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit ${n}</button></div></div></div>`;
@@ -379,7 +379,7 @@ function pickGuest(b){const S=MP;if(S.phase!=='who'||b.classList.contains('wrong
  $('#bub').innerHTML=esc(mpSay(g));
  S.tm=setTimeout(()=>{if(!S.alive())return;$('#cards').innerHTML='';const all=['girl','boy','dog'].concat(g[4]?[g[2]]:[]),w=all.filter(x=>x!==g[2]);
   sayQ(S,{ans:`You're ${g[0]}.`,opts:[`You're ${g[0]}.`,`I'm ${g[0]}.`,`You're ${pick(S.guests.filter(x=>x!==g))[0]}.`,`You ${g[0]}.`],label:`Say hello to your friend! 👋`,em:g[1],ctx:`hello ${g[0]}`,tip:'Talking to a friend → You\'re …',
-   done:()=>{if(S.ri%2===0){mpJoin();return}sayQ(S,{ans:`You're ${an(g[2])} ${g[2]}.`,opts:[`You're ${an(g[2])} ${g[2]}.`,`You're ${an(w[0])} ${w[0]}.`,`You're ${an(w[1])} ${w[1]}.`,`I'm ${an(g[2])} ${g[2]}.`],label:`Is ${g[0]} a girl, a boy or a dog?`,em:g[1],ctx:`${g[0]} ${g[2]}`,tip:`Look! ${g[1]}`,done:mpJoin})}})},1200)}
+   done:()=>{if(S.ri%2===0){mpJoin();return}sayQ(S,{ans:`You're ${an(g[2])} ${g[2]}.`,opts:[`You're ${an(g[2])} ${g[2]}.`,`You're ${an(w[0])} ${w[0]}.`,`You're ${an(w[1])} ${w[1]}.`,`I'm ${an(g[2])} ${g[2]}.`],label:`Is ${g[0]} a girl, a boy${g[4]?`, a dog or ${an(g[2])} ${g[2]}`:' or a dog'}?`,em:g[1],ctx:`${g[0]} ${g[2]}`,tip:`Look! ${g[1]}`,done:mpJoin})}})},1200)}
 function mpJoin(){const S=MP;S.floor.push(S.g);mpTune([660,880,990],110);$('#guest').className='mp-guest';$('#guest').innerHTML='';$('#bub').className='mp-bub';S.ri++;S.tm=setTimeout(()=>{if(S.alive())nextGuestMP()},500)}
 function myTurn(g,mask){const S=MP;S.phase='me';$('#bub').className='mp-bub';
  $('#guest').className='mp-guest in me';$('#guest').innerHTML=`<span class="mp-face">${g[1]}</span><span class="mp-you">YOU!</span>`;mpTune([440,554,659,880],120);
@@ -387,7 +387,7 @@ function myTurn(g,mask){const S=MP;S.phase='me';$('#bub').className='mp-bub';
  $('#wear').onclick=()=>{if(S.phase!=='me')return;S.phase='me2';mpTune([392,523,659],100);$('#guest').insertAdjacentHTML('beforeend',`<span class="mp-mask on">${mask}</span>`);
   sayQ(S,{ans:`I'm ${g[0]}.`,opts:[`I'm ${g[0]}.`,`You're ${g[0]}.`,`I'm ${pick(S.guests.filter(x=>x!==g))[0]}.`,`I ${g[0]}.`],label:`Tell everyone your name! You are ${esc(g[0])}.`,em:g[1],ctx:`I'm ${g[0]}`,tip:'Talking about me → I\'m …',
    done:()=>{const w=['girl','boy','dog'].filter(x=>x!==g[2]);
-    sayQ(S,{ans:`I'm ${an(g[2])} ${g[2]}.`,opts:[`I'm ${an(g[2])} ${g[2]}.`,`I'm ${an(w[0])} ${w[0]}.`,`You're ${an(g[2])} ${g[2]}.`,`I'm ${an(w[1]||'boy')} ${w[1]||'boy'}.`],label:`Are you a girl, a boy or a dog? ${g[1]}`,em:g[1],ctx:`I'm a ${g[2]}`,tip:`Look at you! ${g[1]}`,
+    sayQ(S,{ans:`I'm ${an(g[2])} ${g[2]}.`,opts:[`I'm ${an(g[2])} ${g[2]}.`,`I'm ${an(w[0])} ${w[0]}.`,`You're ${an(g[2])} ${g[2]}.`,`I'm ${an(w[1]||'boy')} ${w[1]||'boy'}.`],label:`Are you a girl, a boy${g[4]?`, a dog or ${an(g[2])} ${g[2]}`:' or a dog'}? ${g[1]}`,em:g[1],ctx:`I'm a ${g[2]}`,tip:`Look at you! ${g[1]}`,
      done:()=>{$('#guest').classList.add('pop');mpTune([523,659,784,1047],90);confetti();if(g[2]==='dog')mpVoice('Woof woof!',.7);S.tm=setTimeout(()=>{if(S.alive())mpJoin()},900)}})}})}}
 function mpDance(){const S=MP;S.phase='dance';mpFloor();$('#guest').className='mp-guest';$('#guest').innerHTML='';$('#bub').className='mp-bub';$('#cards').innerHTML='';
  $('#task').innerHTML=`<span class="item">🪩</span><div class="txt">Everyone is here! Time to DANCE! 💃🕺</div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="dance">🎶 Dance party!</button></div>`;
@@ -723,11 +723,11 @@ function ssTap(i){const S=SS;if(S.phase!=='pick')return;const f=S.items[i];if(S.
    S.phase='sort';S.tries=0;$('#task').innerHTML=`<span class="item">${S.c[1]}</span><div class="txt">${S.level<2?esc(a):'Listen! 👂'} Blender or shelf?</div><button class="back" id="ts" aria-label="Hear it again">🔊</button>
    <div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="inb">🌀 Into the blender!</button><button class="btn alt" id="outb">↩️ Back on the shelf</button></div><div class="tip" id="tip"></div>`;
    $('#ts').onclick=()=>mpVoice(a,S.c[2]);
-   const pickIt=put=>{if(S.phase!=='sort')return;if(put!==y){S.tries++;S.combo=0;beep(false);if(window.GOJU)GOJU.miss(`${S.c[0]}: “${a}” — ${put?'blended':'shelved'} ${f[0]}`);$('#tip').textContent=`Listen again: ${y?'“Yes, I do!” = likes it 😋':'“No, I don\'t!” = doesn\'t like it 😖'}`;mpVoice(a,S.c[2]);S.hud();return}
+   const pickIt=put=>{if(S.phase!=='sort')return;if(put!==y){S.tries++;S.combo=0;beep(false);if(window.GOJU)GOJU.miss(`${S.c[0]}: “${a}” — ${put?'blended':'shelved'} ${f[0]}`);$('#tip').textContent=`Listen again: ${y?'“Yes, I do!” = likes them 😋':'“No, I don\'t!” = doesn\'t like them 😖'}`;mpVoice(a,S.c[2]);S.hud();return}
     beep(true);S.total++;if(!S.tries){S.ok++;S.combo++;S.coins+=10+(f[2]?5:0)}else{S.combo=0;S.coins+=4}S.hud();S.done.push(f);if(put){S.inb.push(f);ssJug()}S.phase='next';S.tm=setTimeout(()=>{if(S.alive())ssPick()},500)};
    $('#inb').onclick=()=>pickIt(true);$('#outb').onclick=()=>pickIt(false)}})}
 function meAsked(f){const S=SS,q=`Do you like ${f[0]}?`;$('#bub').className='ss-bub on';$('#bub').innerHTML=S.level<2?esc(q):'🔊 …';mpVoice(q,S.c[2]);S.phase='me';
- $('#task').innerHTML=`<span class="item">${S.c[1]}</span><div class="txt">${esc(S.c[0])} asks: ${S.level<2?'“'+esc(q)+'”':'🔊'} Do YOU like it?</div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="y">😋 Yes!</button><button class="btn alt" id="n">😖 No!</button></div>`;
+ $('#task').innerHTML=`<span class="item">${S.c[1]}</span><div class="txt">${esc(S.c[0])} asks: ${S.level<2?'“'+esc(q)+'”':'🔊'} Do YOU like them?</div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="y">😋 Yes!</button><button class="btn alt" id="n">😖 No!</button></div>`;
  const go=y=>{if(S.phase!=='me')return;S.phase='me2';const a=y?'Yes, I do.':"No, I don't.";
   sayQ(S,{ans:a,opts:y?[a,"No, I don't.",'Yes, I am.','Yes, I like.']:[a,'Yes, I do.',"No, I'm not.","No, I not."],label:`Answer ${esc(S.c[0])}! ${y?'😋':'😖'}`,em:'🙋',ctx:`me — ${q} ${y?'yes':'no'}`,tip:y?'😋 → Yes, I do.':'😖 → No, I don\'t.',
    done:()=>{S.done.push(f);if(y){S.inb.push(f);ssJug()}ssPick()}})};
@@ -947,7 +947,7 @@ function phPick(b,ok,q){if(P.lock)return;
 function phonEnd(){const n=P.n,t=P.qs.length,p=P.ok/t,s=p>=.9?3:p>=.7?2:p>=.4?1:0,key=`u${n}-phonics`;
  logR(key,s,P.ok,t,'');if(s>(ST[key]||0)){ST[key]=s;save()}if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Phonics Time · ${esc(P.ph.t)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super listener! 👂':s===2?'Nice sounds!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super listener! 👂':s===2?'Nice sounds!':'Keep practicing — you can do it!'}</h2>
  <p>Right on the first try: <b>${P.ok}/${t}</b> · Coins: <b>🪙 ${P.coins}</b></p>
  <div class="row"><button class="btn" id="nl">Play again</button><button class="btn alt" id="bk">Back to Unit ${n}</button></div></div></div>`;
  $('#nl').onclick=()=>phonStart(n);$('#bk').onclick=()=>{P=null;location.hash='#unit-'+n}}
