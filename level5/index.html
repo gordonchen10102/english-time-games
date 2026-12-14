@@ -185,7 +185,7 @@ const uniq=(make,k)=>{const out=[],seen=new Set();let g=0;while(out.length<k&&g+
 const GAMES=[
  {id:'listen',name:'Word Listen',ic:'🎧',d:'Hear a word and tap it',make:n=>uniq(()=>qListen(n),8)},
  {id:'spell',name:'Spell It',ic:'🔤',d:'Hear it, then spell it',make:n=>shuffle(spellPool(n)).slice(0,6).map(w=>qSpell(n,w))},
- {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practise the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
+ {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practice the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
  {id:'build',name:'Sentence Builder',ic:'🧩',d:'Put the words in order',make:n=>uniq(()=>SENT[n](),6)}];
 const REV=[{id:1,units:[1,2,3,4,5],name:'Review of Units 1–5'},{id:2,units:[6,7,8,9,10],name:'Review of Units 6–10'}];
 const reviewQs=r=>{const qs=[],k=15,us=shuffle([...r.units,...r.units,...r.units]);for(let i=0;i<k;i++){const n=us[i],t=rnd(3);qs.push(t===0?qListen(n):t===1?qFocus(n):SENT[n]())}return qs};
@@ -291,7 +291,7 @@ function done(ok,ans,say){G.lock=true;beep(ok);if(ok)G.ok++;else if(G.hearts!=nu
 }
 function results(){const n=G.qs.length,p=G.ok/n,fail=G.hearts===0;let s=fail?0:p>=.9?3:p>=.7?2:p>=.4?1:0;
  logR(G.key,s,G.ok,G.i>=n?n:G.i+1,'');if(s>(ST[G.key]||0)){ST[G.key]=s;save()}
- const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practising — you can do it!';
+ const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practicing — you can do it!';
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${esc(G.title)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${msg}</h2><p>You got <b>${G.ok}</b> of <b>${fail?G.i+1:n}</b> right.</p>
  <div class="row"><button class="btn" id="re">Play again</button><button class="btn alt" id="bk">Back</button></div></div></div>`;
@@ -478,7 +478,7 @@ function shiftDone(){dinerStop();D.phase='done';confetti();dhud();
 function managerQs(){D.phase='ask';D.qs=shuffle(D.cust.map(c=>{const o=pick(c.items);return{c,o}}));D.qi=0;
  document.querySelector('.dgrid').innerHTML=`<div class="trayb" style="grid-column:1/-1"><div class="line" id="line"></div><div id="mgr"></div></div>`;askD()}
 function askD(){const {c,o}=D.qs[D.qi],pr=c.c[1],Pr=cap(pr),it=o.it;dhud();
- const q=o.n===1?`How much ${it.f} did ${pr} have?`:`How many ${it.p} of ${it.f} did ${pr} have?`,ans=`${Pr} had ${qp(it,o.n)}.`;
+ const q=o.n===1&&!/s$/.test(it.f)?`How much ${it.f} did ${pr} have?`:`How many ${it.p} of ${it.f} did ${pr} have?`,ans=`${Pr} had ${qp(it,o.n)}.`;
  const other=D.menu.filter(m=>m.c!==it.c),wc=pick(other.length?other:D.menu),pool=new Set();
  pool.add(`${Pr} had ${qp(it,o.n===3?2:o.n+1)}.`);pool.add(`${Pr} had ${o.n===1?`one ${wc.c} of ${it.f}`:`${NW[o.n]} ${wc.p} of ${it.f}`}.`);
  if(o.n>1)pool.add(`${Pr} had ${NW[o.n]} ${it.c} of ${it.f}.`);pool.add(`${Pr} had ${qp(it,o.n===1?2:1)}.`);pool.delete(ans);
@@ -540,7 +540,7 @@ function fgEnd(){const c=S.c,t=S.a[1]+S.b[1],p=t?(S.a[0]+S.b[0])/t:0,s=p>=.9?3:p
  logR(c.key,s,S.a[0]+S.b[0],t,lv);if(s>(ST[c.key]||0))ST[c.key]=s;const nb=S.coins>(ST[c.hash+'-best']||0);if(nb)ST[c.hash+'-best']=S.coins;
  const up=s>=2&&lv>=(ST[c.hash+'-level']||1)&&lv<3;if(up)ST[c.hash+'-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${c.name} · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?c.win:s===2?'Great work!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?c.win:s===2?'Great work!':'Keep practicing — you can do it!'}</h2>
  <p>${c.p1n}: <b>${S.a[0]}/${S.a[1]}</b> · ${c.p2n}: <b>${S.b[0]}/${S.b[1]}</b>${S.extra?'<br>'+S.extra:''}<br>Coins: <b>🪙 ${S.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit ${S.n}</button></div></div></div>`;
@@ -799,7 +799,7 @@ function chWrong(msg){const c=C.cur;c.tries++;C.combo=0;beep(false);$('#tip').te
 function tapSt(i,el){if(!C||C.phase!=='play'||!C.cur)return;const c=C.cur;
  if(C.sel==null){$('#tip').textContent='👇 First tap a family member!';return}
  const f=C.fam[C.sel];
- if(i!==c.i){el.classList.add('shake');return chWrong(`That's not where ${fill(c.s[0],PR.I)} happens — look for ${c.s[2]}.`)}
+ if(i!==c.i){el.classList.add('shake');return chWrong(`That's not where you ${fill(c.s[0],PR.you)} — look for ${c.s[2]}.`)}
  const q=c.req.findIndex((r,j)=>!c.got[j]&&r.includes(f));
  if(q<0){if(c.got.some(g=>g===f))return;return chWrong(c.alone?(c.myst?`“by ${c.req[0][0].pr.refl}” — who can that be?`:'Read the note again — who did the chore?'):`Read again: who didn't do it alone, and who helped?`)}
  c.got[q]=f;C.placed[i].push(f);C.sel=null;C.pop=i;beep(true);
@@ -809,7 +809,7 @@ function tapSt(i,el){if(!C||C.phase!=='play'||!C.cur)return;const c=C.cur;
   C.log.push({s:c.s,main,helper:c.alone?null:c.got[1],alone:c.alone});
   drawHouse();drawFam();chud();const st=$(`.st[data-s="${i}"]`);if(st)st.insertAdjacentHTML('beforeend',`<span class="plus">+${gain}</span>`);
   $('#tip').innerHTML=`✅ ${esc(sent)}${tip?` ⏱️ +${tip}`:''}${c.x?' ⭐ new word +5':''}`;C.cur=null;const Cn=C;speakThen(sent,()=>{if(C===Cn&&C.phase==='play'&&!C.cur)nextChore()},1700)}
- else{drawHouse();drawFam();$('#tip').textContent=`Good! ${cap(f.n)} is there. Who else?`}}
+ else{drawHouse();drawFam();$('#tip').textContent=`Good! ${f.pr===PR.I?"You're":cap(f.n)+(f.pr===PR.they?' are':' is')} there. Who else?`}}
 function choresDone(){C.phase='done';chud();confetti();beep(true);drawHouse();drawFam();
  $('#task').innerHTML=`<span class="item">🎉</span><div class="txt">All the chores are done! ${C.first}/${C.total} on the first try.</div><div class="tip">Look carefully at who is in each room. The curtains will close soon — remember who did what, and who had help!</div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="mem">🧠 Start the memory check</button></div>`;
  $('#mem').onclick=chMemo;speak('All the chores are done!')}
@@ -834,7 +834,7 @@ function askCh(){const q=C.qs[C.qi],f=q.f,me=f.pr===PR.I,sj=me?'you':f.n,pr=me?P
  $('#peek').onclick=()=>{if(C.coins<15){$('#peek').textContent='Not enough coins!';return}C.coins-=15;chud();$('#hw').classList.remove('fog');setTimeout(()=>{if(C&&C.phase==='ask')$('#hw').classList.add('fog')},2500)};
  $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(C.lock)return;C.lock=1;const ok=b.dataset.a===ans;C.qN++;if(ok){C.qOk++;C.coins+=15;C.combo++}else C.combo=0;beep(ok);chud();
   $('#task').querySelectorAll('.opt').forEach(x=>{if(x.dataset.a===ans)x.classList.add('good')});if(!ok)b.classList.add('wrong');
-  const why=q.e.alone?`${cap(q.e.main.n)} did it alone.`:`${cap(q.e.main.n)} and ${q.e.helper.n} did it together.`;
+  const why=q.e.alone?`${cap(q.e.main.n)} did it alone.`:(q.e.main.pr===PR.I?`${cap(q.e.helper.n)} and I did it together.`:`${cap(q.e.main.n)} and ${q.e.helper.n} did it together.`);
   speak(ans);$('#hw').classList.remove('fog');
   $('#tip').innerHTML=`<b>${ok?'Correct! +15 🪙':'Oops!'}</b> ${esc(ans)} <small>(${esc(why)})</small> <button class="btn" id="nx" style="margin-left:8px">${C.qi===C.qs.length-1?'Finish':'Next →'}</button>`;
   $('#nx').onclick=()=>{C.lock=0;C.qi++;if(C.qi>=C.qs.length)choreEnd();else{$('#hw').classList.add('fog');askCh()}}})}
@@ -842,7 +842,7 @@ function choreEnd(){chStop();C.phase='end';const p=(C.first+C.qOk)/(C.total+C.qN
  logR('u3-chores',s,C.first+C.qOk,C.total+C.qN,lv);if(s>(ST['u3-chores']||0))ST['u3-chores']=s;const nb=C.coins>(ST['chores-best']||0);if(nb)ST['chores-best']=C.coins;
  const up=s>=2&&lv>=(ST['chores-level']||1)&&lv<3;if(up)ST['chores-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Chore House · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Chore champion!':s===2?'Super helper!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Chore champion!':s===2?'Super helper!':'Keep practicing — you can do it!'}</h2>
  <p>Chores on the first try: <b>${C.first}/${C.total}</b> · Memory check: <b>${C.qOk}/${C.qN}</b><br>Coins: <b>🪙 ${C.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 3</button></div></div></div>`;
@@ -919,7 +919,7 @@ function studioEnd(){M.phase='end';const p=(M.first+M.qOk)/(M.total+M.qN),s=p>=.
  logR('u4-studio',s,M.first+M.qOk,M.total+M.qN,lv);if(s>(ST['u4-studio']||0))ST['u4-studio']=s;const nb=M.coins>(ST['studio-best']||0);if(nb)ST['studio-best']=M.coins;
  const up=s>=2&&lv>=(ST['studio-level']||1)&&lv<3;if(up)ST['studio-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Movie Studio · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Superstar director!':s===2?'Great show!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Superstar director!':s===2?'Great show!':'Keep practicing — you can do it!'}</h2>
  <p>Schedules right the first time: <b>${M.first}/${M.total}</b> · Red carpet: <b>${M.qOk}/${M.qN}</b><br>Coins: <b>🪙 ${M.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 4</button></div></div></div>`;
@@ -1000,7 +1000,7 @@ function calEnd(){calStop();Q.phase='end';const p=(Q.first+Q.qOk)/(Q.total+Q.qN)
  logR('u5-calendar',s,Q.first+Q.qOk,Q.total+Q.qN,lv);if(s>(ST['u5-calendar']||0))ST['u5-calendar']=s;const nb=Q.coins>(ST['calendar-best']||0);if(nb)ST['calendar-best']=Q.coins;
  const up=s>=2&&lv>=(ST['calendar-level']||1)&&lv<3;if(up)ST['calendar-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Time-Lapse Town · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Time master!':s===2?'Great counting!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Time master!':s===2?'Great counting!':'Keep practicing — you can do it!'}</h2>
  <p>Fast-forward right the first time: <b>${Q.first}/${Q.total}</b> · Survey: <b>${Q.qOk}/${Q.qN}</b><br>Coins: <b>🪙 ${Q.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 5</button></div></div></div>`;
@@ -1067,7 +1067,7 @@ function bandEnd(){B.phase='end';const p=(B.first+B.qOk)/(B.total+B.qN),s=p>=.9?
  logR('u6-talent',s,B.first+B.qOk,B.total+B.qN,lv);if(s>(ST['u6-talent']||0))ST['u6-talent']=s;const nb=B.coins>(ST['talent-best']||0);if(nb)ST['talent-best']=B.coins;
  const up=s>=2&&lv>=(ST['talent-level']||1)&&lv<3;if(up)ST['talent-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Band Conductor · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Maestro!':s===2?'Great conducting!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Maestro!':s===2?'Great conducting!':'Keep practicing — you can do it!'}</h2>
  <p>Notes right the first time: <b>${B.first}/${B.total}</b> · Judging: <b>${B.qOk}/${B.qN}</b><br>Coins: <b>🪙 ${B.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 6</button></div></div></div>`;
@@ -1154,7 +1154,7 @@ function zooEnd(){Z.phase='end';const p=(Z.first+Z.qOk)/(Z.total+Z.qN),s=p>=.9?3
  logR('u7-zoo',s,Z.first+Z.qOk,Z.total+Z.qN,lv);if(s>(ST['u7-zoo']||0))ST['u7-zoo']=s;const nb=Z.coins>(ST['zoo-best']||0);if(nb)ST['zoo-best']=Z.coins;
  const up=s>=2&&lv>=(ST['zoo-level']||1)&&lv<3;if(up)ST['zoo-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Zoo Escape · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Zoo hero!':s===2?'Great spotting!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Zoo hero!':s===2?'Great spotting!':'Keep practicing — you can do it!'}</h2>
  <p>Animals caught the first time: <b>${Z.first}/${Z.total}</b> · Report: <b>${Z.qOk}/${Z.qN}</b><br>Coins: <b>🪙 ${Z.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 7</button></div></div></div>`;
@@ -1226,10 +1226,10 @@ function runMini(r,done){const L=W.level,m=MINI[r.v[0]]||MINI['count to ten'],ha
   $('#tg').onclick=()=>{if(over)return;tries++;const ok=x>=z0-1&&x<=z0+Z+1;if(ok){hits++;beepSoft();$('#stk').textContent+=m.e;z0=rnd(100-Z);$('#zn').style.left=z0+'%'}else{beep(false);const t=$('#tico');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')}
    $('#c2').textContent=`${hits} / ${H} · tries left: ${T-tries}`;if(hits>=H)fin(true);else if(T-tries<H-hits)fin(false)}}}
 function nextTrip(){if(W.i>=W.rounds.length)return tripsDone();const r=W.rounds[W.i++],L=W.level;W.cur=r;r.tries=0;r.sel=[null,null];
- $('#task').innerHTML=`<span class="item">⏳</span><div class="txt">Back to when ${r.p.pr===PR.I?'<b>I</b> was':r.p.pr===PR.you?'<b>you</b> were':r.p.pr===PR.we?'<b>we</b> were':`<b>${esc(r.p.n)}</b> ${r.p.pr.be}`} little! Can little ${esc(r.p.pr===PR.I?'me':r.p.pr===PR.you?'you':r.p.pr===PR.we?'us':r.p.n)} <b>${esc(r.v[0])}</b>?</div><div class="tip" id="tip">🎮 You play as the little one. Let's see!</div>`;
+ $('#task').innerHTML=`<span class="item">⏳</span><div class="txt">Back to when ${r.p.pr===PR.I?'<b>I</b> was':r.p.pr===PR.you?'<b>you</b> were':r.p.pr===PR.we?'<b>we</b> were':`<b>${esc(r.p.n)}</b> ${r.p.pr.be}`} little! Can ${esc(littleName(r.p).replace(/^The /,'the ').replace(/^Little /,'little '))} <b>${esc(r.v[0])}</b>?</div><div class="tip" id="tip">🎮 You play as the little one. Let's see!</div>`;
  $('#stage').innerHTML=`<div class="warp">🌀</div><div class="row"><button class="btn" id="ready">▶ I'm ready!</button></div>`;whud();
  $('#ready').onclick=()=>runMini(r,ok=>{if(!W||W.cur!==r)return;r.cd=ok;r.sent=tmSent(r);
-  $('#stage').innerHTML=`<div class="mres ${ok?'ok':'no'}"><span class="bbs">${babyOf(r.p)}</span><span class="big3">${ok?'😄':'😭'}</span><span class="it${r.v[2]?' x':''}">${r.v[1]}</span><b>${ok?`${esc(littleName(r.p))} did it! ✅`:`Too hard for ${esc(littleName(r.p))}! ❌`}</b></div><div id="lev"></div>`;
+  $('#stage').innerHTML=`<div class="mres ${ok?'ok':'no'}"><span class="bbs">${babyOf(r.p)}</span><span class="big3">${ok?'😄':'😭'}</span><span class="it${r.v[2]?' x':''}">${r.v[1]}</span><b>${ok?`${esc(littleName(r.p))} did it! ✅`:`Too hard for ${esc(littleName(r.p).replace(/^The /,'the ').replace(/^Little /,'little '))}! ❌`}</b></div><div id="lev"></div>`;
   $('#tip').textContent=ok?'Now say it with the time machine levers!':'That’s OK — little kids can’t do everything! Now say it with the levers.';levers(r)})}
 
 function levers(r){const L=W.level,beO=L>=3?['was','were','is','are']:['was','were'],coO=L>=3?['could',"couldn't",'can',"can't"]:['could',"couldn't"];
@@ -1256,7 +1256,7 @@ function askAlbum(){const r=W.qs[W.qi],L=W.level,p=r.p,you=p.pr===PR.you,me=p.pr
  const opts=shuffle(o);whud();
  $('#task').innerHTML=`<span class="item">📸</span><div class="txt">${esc(cap(q))}</div><button class="back" id="ts" aria-label="Hear it">🔊</button><div class="tip">Photo ${W.qi+1} of ${W.qs.length}</div>`;
  $('#ts').onclick=()=>speak(q);speak(q);
- $('#stage').innerHTML=`<div class="album2"><div class="ph2"><small>Now</small><span>${p.e}</span><b>${r.v[1]} ✅</b><em>${esc(me?'Me':you?'You':cap(p.n))} can ${esc(r.v[0])} now.</em></div><div class="ph2 back2" id="flip"><small>${esc(littleName(p))}</small><span>❓</span><b>?</b></div></div>
+ $('#stage').innerHTML=`<div class="album2"><div class="ph2"><small>Now</small><span>${p.e}</span><b>${r.v[1]} ✅</b><em>${esc(me?'I':you?'You':cap(p.n))} can ${esc(r.v[0])} now.</em></div><div class="ph2 back2" id="flip"><small>${esc(littleName(p))}</small><span>❓</span><b>?</b></div></div>
  <div class="qcard"><div class="ans">${opts.map(x=>`<button class="opt" data-a="${esc(x)}">${esc(x)}</button>`).join('')}</div><div id="fb8"></div></div>`;
  $('#stage').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(W.lock)return;W.lock=1;const ok=b.dataset.a===ans;W.qN++;if(ok){W.qOk++;W.coins+=15;W.combo++}else W.combo=0;beep(ok);whud();
   $('#stage').querySelectorAll('.opt').forEach(x=>{if(x.dataset.a===ans)x.classList.add('good')});if(!ok)b.classList.add('wrong');speak(ans);
@@ -1267,7 +1267,7 @@ function tmEnd(){W.phase='end';const p=(W.first+W.qOk)/(W.total+W.qN),s=p>=.9?3:
  logR('u8-album',s,W.first+W.qOk,W.total+W.qN,lv);if(s>(ST['u8-album']||0))ST['u8-album']=s;const nb=W.coins>(ST['album-best']||0);if(nb)ST['album-best']=W.coins;
  const up=s>=2&&lv>=(ST['album-level']||1)&&lv<3;if(up)ST['album-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Time Machine · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Time traveler!':s===2?'Great memory!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Time traveler!':s===2?'Great memory!':'Keep practicing — you can do it!'}</h2>
  <p>Trips right the first time: <b>${W.first}/${W.total}</b> · Photo album: <b>${W.qOk}/${W.qN}</b><br>Coins: <b>🪙 ${W.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 8</button></div></div></div>`;
@@ -1351,7 +1351,7 @@ function pilotEnd(){Y.phase='end';const p=(Y.first+Y.qOk)/(Y.total+Y.qN),s=p>=.9
  logR('u9-pilot',s,Y.first+Y.qOk,Y.total+Y.qN,lv);if(s>(ST['u9-pilot']||0))ST['u9-pilot']=s;const nb=Y.coins>(ST['pilot-best']||0);if(nb)ST['pilot-best']=Y.coins;
  const up=s>=2&&lv>=(ST['pilot-level']||1)&&lv<3;if(up)ST['pilot-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Sky Pilot · Level ${lv}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Captain of the skies!':s===2?'Smooth landing!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Captain of the skies!':s===2?'Smooth landing!':'Keep practicing — you can do it!'}</h2>
  <p>Perfect flights: <b>${Y.first}/${Y.total}</b> · Passport control: <b>${Y.qOk}/${Y.qN}</b><br>Coins: <b>🪙 ${Y.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 9</button></div></div></div>`;
