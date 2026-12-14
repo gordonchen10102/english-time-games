@@ -982,5 +982,11 @@ window.__ET1={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'
 var lum=function(c){var m=(c||'').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return 0;var h=m[1];if(h.length===3)h=h.replace(/./g,function(x){return x+x});return (0.299*parseInt(h.slice(0,2),16)+0.587*parseInt(h.slice(2,4),16)+0.114*parseInt(h.slice(4,6),16))/255};
 function fix(){var els=document.querySelectorAll('.stop[style*="--c"],.uhead[style*="--c"]');for(var i=0;i<els.length;i++){var e=els[i],L=lum(e.style.getPropertyValue('--c'))>0.62;e.classList.toggle(e.classList.contains('stop')?'dot-dark':'ink-dark',L)}}
 var a=document.getElementById('app');if(a&&window.MutationObserver)new MutationObserver(fix).observe(a,{childList:true});fix()})()</script>
+<script id="polish-scroll">(function(){/* every page change starts at the top; coming back to the book map returns to the same spot on the trail */
+try{history.scrollRestoration='manual'}catch(e){}
+var mapY=0,isMap=function(h){return !h||h==='#'||h==='#home'};
+window.addEventListener('scroll',function(){if(isMap(location.hash))mapY=window.scrollY},{passive:true});
+window.addEventListener('hashchange',function(e){var y=isMap(location.hash)?mapY:0;
+ window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y)});if(y)setTimeout(function(){if(isMap(location.hash))window.scrollTo(0,y)},350)})})()</script>
 </body>
 </html>
