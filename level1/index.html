@@ -600,6 +600,8 @@ const mmAll=(S)=>S.fe;
 function mmScene(f,stage,who){const m=MM[f[0]];$('#scene').textContent=stage>=1?m[0]:'';$('#scene').className='mm-scene s-'+f[0];
  $('#act').textContent=stage>=2?(who==='you'?m[1].replace(/… Momo is/g,'… you are').replace(/… Momo's/g,'… your').replace(/Momo is/g,'You are').replace(/Momo's/g,'Your'):m[1]):'';$('#face').textContent=stage>=3?m[2]:'';$('#face').classList.toggle('on',stage>=3);
  $('#bear').className='mm-bear '+(stage>=1?m[5]:'');$('#bear').textContent=who==='you'?'🧒':'🐻';$('#name').textContent=who==='you'?'You! 🪞':'Momo'}
+function mmTalk(t,who,cb){const S=FL;let done=0;const go=()=>{if(done)return;done=1;clearTimeout(tt);if(cb&&S&&S.alive())setTimeout(cb,250)};
+ const tt=setTimeout(go,t.split(' ').length*600+1800);if(who==='momo')mpVoice(t,1.7,go);else speak(t,go)}
 function mmSay(id,t){const e=$('#'+id);e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.toggle('pop',!!t)}
 function nextFeel(){const S=FL;flStop();if(!S.alive())return;if(S.ri>=S.n)return flParty();S.f=S.order[S.ri];S.hud();
  mmSay('me','');mmSay('mo','');$('#bal').innerHTML='';$('#room').classList.remove('you','happy');
@@ -611,20 +613,20 @@ function nextFeel(){const S=FL;flStop();if(!S.alive())return;if(S.ri>=S.n)return
  // more clues every few seconds until the face shows
  const more=()=>{if(!S.alive()||S.phase!=='guess'||S.stage>=maxStage)return;S.stage++;mmScene(S.f,S.stage,'momo');tnClick(700);S.ct=setTimeout(more,L<2?5000:6500)};S.ct=setTimeout(more,L<2?5000:6500);
  $('#bal').querySelectorAll('.mm-b').forEach(b=>b.onclick=()=>{if(S.phase!=='guess'||b.classList.contains('popped'))return;S.phase='asking';
-  const g=b.dataset.f,q=`Are you ${g}?`;mmSay('me',q);mmSay('mo','');speak(q);b.classList.add('asked');
-  S.tm=setTimeout(()=>{if(!S.alive())return;
-   if(g!==S.f[0]){S.wrong++;S.combo=0;b.classList.add('popped');beep(false);mmSay('mo',"No, I'm not.");$('#bear').classList.add('no');mpVoice("No, I'm not.",1.7);
+  const g=b.dataset.f,q=`Are you ${g}?`;mmSay('me',q);mmSay('mo','');b.classList.add('asked');
+  mmTalk(q,'kid',()=>{if(!S.alive())return;
+   if(g!==S.f[0]){S.wrong++;S.combo=0;b.classList.add('popped');beep(false);mmSay('mo',"No, I'm not.");$('#bear').classList.add('no');
     if(window.GOJU)GOJU.miss(`Momo (${S.f[0]}): asked “Are you ${g}?”`);
     if(S.stage<maxStage){S.stage++;mmScene(S.f,S.stage,'momo')}
     $('#tip').textContent=S.stage>=3?`Look at Momo's face: ${MM[S.f[0]][2]}`:'Not that one! Look at the next clue… 👀';S.hud();
-    S.tm=setTimeout(()=>{if(!S.alive())return;$('#bear').classList.remove('no');S.phase='guess'},900);return}
+    mmTalk("No, I'm not.",'momo',()=>{$('#bear').classList.remove('no');S.phase='guess'});return}
    // right!
    clearTimeout(S.ct);S.phase='yes';beep(true);b.classList.add('good');mmScene(S.f,3,'momo');$('#bear').classList.add('yes');
    const ans=`Yes, I am! I'm ${S.f[0]}.`;mmSay('mo',ans);
    S.total++;if(!S.wrong){S.ok++;S.combo++}else S.combo=0;
    const gain=(S.wrong===0?(S.stage<=1?15:12):S.wrong===1?8:4)+(S.f[2]?5:0);S.coins+=gain;S.hud();
    $('#tip').innerHTML=`✅ “${esc(q)}” — “Yes, I am!” <b>+${gain} 🪙</b>${S.wrong===0&&S.stage<=1?' · 🔍 First clue!':''}`;
-   mpVoice('Yes, I am! I\'m '+S.f[0]+'.',1.7,()=>{});S.tm=setTimeout(()=>{if(S.alive()){$('#bear').classList.remove('yes');helpIt('momo')}},2000)},700)})}
+   mmTalk('Yes, I am! I\'m '+S.f[0]+'.','momo',()=>{$('#bear').classList.remove('yes');helpIt('momo')})})})}
 // give the right thing (Momo helps you on "your turn")
 function helpIt(who){const S=FL,f=S.f;S.phase='help';S.htries=0;$('#bal').innerHTML='';
  const its=shuffle(S.fe.filter(x=>x!==f)).slice(0,S.level<2?2:3).concat([f]);
@@ -635,22 +637,23 @@ function helpIt(who){const S=FL,f=S.f;S.phase='help';S.htries=0;$('#bal').innerH
   if(b.dataset.f!==f[0]){S.htries++;b.classList.add('wrong');beep(false);mmSay('mo','No, thank you.');$('#tip').textContent=`Hmm… does ${MM[b.dataset.f][3]} help when you are ${f[0]}?`;return}
   S.phase='helped';b.classList.add('good');S.coins+=S.htries?2:5;S.hud();flHappy(who)})}
 function flHappy(who){const S=FL;S.hearts++;$('#face').textContent='😊';$('#face').classList.add('on');$('#bear').className='mm-bear bounce';$('#scene').textContent='💖 ✨ 🎵';$('#act').textContent=who==='you'?'Now you feel great!':'Momo feels better!';
- $('#room').classList.add('happy');mmSay('mo',who==='you'?'Here you are!':'Thank you!');mpTune([523,659,784,1047],90);confetti();mpVoice(who==='you'?'Here you are!':'Thank you!',1.7);S.hud();
- S.tm=setTimeout(()=>{if(!S.alive())return;S.ri++;nextFeel()},1700)}
+ $('#room').classList.add('happy');mmSay('mo',who==='you'?'Here you are!':'Thank you!');mpTune([523,659,784,1047],90);confetti();S.hud();
+ mmTalk(who==='you'?'Here you are!':'Thank you!','momo',()=>{S.tm=setTimeout(()=>{if(!S.alive())return;S.ri++;nextFeel()},500)})}
 // your turn: Momo asks you, you answer Yes, I am. / No, I'm not.
 function mirrorTurn(){const S=FL,f=S.f,y=Math.random()<.5,a=y?f:pick(S.fe.filter(x=>x!==f));S.phase='mirror';
  $('#room').classList.add('you');mmScene(f,3,'you');mpTune([659,784],150);
- const q=`Are you ${a[0]}?`;mmSay('mo',q);mpVoice(q,1.7);
+ const q=`Are you ${a[0]}?`;mmSay('mo',q);
  const ans=y?'Yes, I am.':"No, I'm not.";
- sayQ(S,{ans,mc:S.level<3,opts:[ans,y?"No, I'm not.":'Yes, I am.',y?'Yes, you are.':"No, I am.",y?'Yes, I is.':"No, I not."],
+ $('#task').innerHTML=`<span class="item">🐻</span><div class="txt">🪞 Your turn! Listen… Momo is asking you a question.</div>`;
+ mmTalk(q,'momo',()=>sayQ(S,{ans,mc:S.level<3,opts:[ans,y?"No, I'm not.":'Yes, I am.',y?'Yes, you are.':"No, I am.",y?'Yes, I is.':"No, I not."],
   label:`🪞 Your turn! Look at YOU: ${MM[f[0]][2]}<br>Momo asks: <b>“${esc(q)}”</b>`,em:'🐻',ctx:`me ${f[0]} — ${q}`,tip:`Look at yourself: ${MM[f[0]][2]} — are you ${a[0]}?`,
   done:()=>{mmSay('me',ans);if(y){S.tm=setTimeout(()=>{if(S.alive())helpIt('you')},300);return}
-   const st=`I'm ${f[0]}.`,o=shuffle(S.fe.filter(x=>x!==f));mmSay('mo','How do you feel?');mpVoice('How do you feel?',1.7);
-   sayQ(S,{ans:st,mc:S.level<3,opts:[st,`I'm ${o[0][0]}.`,`You're ${f[0]}.`,`I'm ${o[1][0]}.`],label:`Momo asks: <b>“How do you feel?”</b> ${MM[f[0]][2]}`,em:'🐻',ctx:`I'm ${f[0]}`,tip:`Look at yourself: ${MM[f[0]][2]}`,
-    done:()=>{mmSay('me',st);S.tm=setTimeout(()=>{if(S.alive())helpIt('you')},300)}})}})}
+   const st=`I'm ${f[0]}.`,o=shuffle(S.fe.filter(x=>x!==f));mmSay('mo','How do you feel?');
+   mmTalk('How do you feel?','momo',()=>sayQ(S,{ans:st,mc:S.level<3,opts:[st,`I'm ${o[0][0]}.`,`You're ${f[0]}.`,`I'm ${o[1][0]}.`],label:`Momo asks: <b>“How do you feel?”</b> ${MM[f[0]][2]}`,em:'🐻',ctx:`I'm ${f[0]}`,tip:`Look at yourself: ${MM[f[0]][2]}`,
+    done:()=>{mmSay('me',st);S.tm=setTimeout(()=>{if(S.alive())helpIt('you')},300)}}))}}))}
 function flParty(){const S=FL;S.phase='party';$('#bal').innerHTML='';mmSay('me','');mmSay('mo','');$('#room').className='mm-room happy';$('#bear').textContent='🐻';$('#bear').className='mm-bear bounce';$('#face').textContent='🥳';$('#face').classList.add('on');$('#scene').textContent='🎈 🎉 🎈';$('#act').textContent='Momo is so happy!';$('#name').textContent='Momo';
  $('#task').innerHTML=`<span class="item">🐻</span><div class="txt">You helped Momo ${S.hearts} times! Momo says: “I'm happy!” 😊</div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="hug">🤗 Give Momo a hug!</button></div>`;
- $('#hug').onclick=()=>{if(S.phase!=='party')return;S.phase='hug';$('#bear').textContent='🐻🤗🧒';mpTune([523,587,659,784,880,1047],100);confetti();mpVoice("Thank you! I'm happy!",1.7);S.tm=setTimeout(()=>{if(S.alive())featEnd(6,S,flO)},2000)}}
+ $('#hug').onclick=()=>{if(S.phase!=='party')return;S.phase='hug';$('#bear').textContent='🐻🤗🧒';mpTune([523,587,659,784,880,1047],100);confetti();mmTalk("Thank you! I'm happy!",'momo',()=>featEnd(6,S,flO))}}
 window.__mm=()=>FL;
 
 /* ---------- Unit 7 feature game: Feed the Dino ---------- */
