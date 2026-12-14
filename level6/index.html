@@ -815,5 +815,13 @@ var mapY=0,isMap=function(h){return !h||h==='#'||h==='#home'};
 window.addEventListener('scroll',function(){if(isMap(location.hash))mapY=window.scrollY},{passive:true});
 window.addEventListener('hashchange',function(e){var y=isMap(location.hash)?mapY:0;
  window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y)});if(y)setTimeout(function(){if(isMap(location.hash))window.scrollTo(0,y)},350)})})()</script>
+<script id="polish-speech">(function(){/* speak only after the new screen has been drawn: some browsers (Safari especially) freeze
+   while a voice starts, and a freeze in the middle of drawing leaves boxes half-painted for a second or two */
+var ss=window.speechSynthesis;if(!ss||ss.__deferred)return;var sp=ss.speak.bind(ss),cn=ss.cancel.bind(ss),gen=0;
+ss.speak=function(u){var g=gen;requestAnimationFrame(function(){setTimeout(function(){if(g===gen)sp(u)},30)})};
+ss.cancel=function(){gen++;cn()};ss.__deferred=1;
+/* iPhones only allow speech that starts from a tap: a silent sentence on the first tap unlocks it for the rest of the visit */
+var unlock=function(){try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;sp(u)}catch(e){}document.removeEventListener('pointerdown',unlock,true);document.removeEventListener('touchend',unlock,true)};
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('touchend',unlock,true)})()</script>
 </body>
 </html>
