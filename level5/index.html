@@ -52,7 +52,7 @@ const PR={
  we:{s:'we',be:'were',refl:'ourselves',p:'our',t:0,ll:"we'll"},
  they:{s:'they',be:'were',refl:'themselves',p:'their',t:0,ll:"they'll"}};
 const PRS=Object.values(PR);
-const fill=(ph,pr)=>ph.replace('{p}',pr.p);
+const fill=(ph,pr)=>{const t=ph.replace('{p}',pr.p);return pr.s==='we'||pr.s==='they'?t.replace(/\b(our|their) (favorite )?(chair|jacket|pencil|umbrella|friend)\b/,'$&s'):t};
 const QA=[['you','I'],['he','he'],['she','she'],['they','they']];
 const NUM=['two','three','four','five'];
 
