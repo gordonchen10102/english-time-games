@@ -205,7 +205,7 @@ const uniq=(make,k)=>{const out=[],seen=new Set();let g=0;while(out.length<k&&g+
 const GAMES=[
  {id:'listen',name:'Word Listen',ic:'🎧',d:'Hear a word and tap it',make:n=>uniq(()=>qListen(n),8)},
  {id:'spell',name:'Spell It',ic:'🔤',d:'Hear it, then spell it',make:n=>shuffle(spellPool(n)).slice(0,6).map(w=>qSpell(n,w))},
- {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practise the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
+ {id:'focus',name:'Focus Challenge',ic:'🎯',d:'Practice the Focus Time words',make:n=>uniq(()=>qFocus(n),8)},
  {id:'build',name:'Sentence Builder',ic:'🧩',d:'Put the words in order',make:n=>uniq(()=>SENT[n](),6)}];
 const REV=[{id:1,units:[1,2,3],name:'Review of Units 1–3'},{id:2,units:[4,5,6],name:'Review of Units 4–6'},{id:3,units:[7,8,9],name:'Review of Units 7–9'},{id:4,units:[10,11,12],name:'Review of Units 10–12'}];
 const reviewQs=r=>{const qs=[],k=15,us=shuffle(Array.from({length:k},(_,i)=>r.units[i%r.units.length]));for(let i=0;i<k;i++){const n=us[i],t=rnd(3);qs.push(t===0?qListen(n):t===1?qFocus(n):SENT[n]())}return qs};
@@ -311,7 +311,7 @@ function done(ok,ans,say){G.lock=true;beep(ok);if(ok)G.ok++;else if(G.hearts!=nu
 }
 function results(){const n=G.qs.length,p=G.ok/n,fail=G.hearts===0;let s=fail?0:p>=.9?3:p>=.7?2:p>=.4?1:0;
  logR(G.key,s,G.ok,G.i>=n?n:G.i+1,'');if(s>(ST[G.key]||0)){ST[G.key]=s;save()}
- const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practising — you can do it!';
+ const msg=fail?'Out of hearts! Try the quest again.':s===3?'Perfect play!':s===2?'Nice work!':s===1?'Good try — play again for more stars.':'Keep practicing — you can do it!';
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">${esc(G.title)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
  <h2 style="font-size:36px">${msg}</h2><p>You got <b>${G.ok}</b> of <b>${fail?G.i+1:n}</b> right.</p>
  <div class="row"><button class="btn" id="re">Play again</button><button class="btn alt" id="bk">Back</button></div></div></div>`;
@@ -355,7 +355,7 @@ function nextRound(){psStop();if(PS.ri>=PS.rounds.length)return petEnd();const r
  const say=`${me} want ${an(r.a[0])} ${r.a[0]}. ${me} ${dn} want ${an(r.b[0])} ${r.b[0]}.`;r.say=say;
  $('#kid').innerHTML=`${k.e}<small>${cap(k.n)}</small>`;$('#bub').innerHTML=PS.level<2?`“${esc(say)}”<br><span class="pp-ic">${r.a[1]}✅ ${r.b[1]}❌</span>`:'🔊 …';$('#box').innerHTML='';
  drawRoom(r);
- $('#task').innerHTML=`<span class="item">🥅</span><div class="txt">${PS.level<2?'Read and listen':'Listen'}! Catch the pet ${cap(k.n)} ${k.s==='They'?'want':'wants'}.</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
+ $('#task').innerHTML=`<span class="item">🥅</span><div class="txt">${PS.level<2?'Read and listen':'Listen'}! Catch the pet ${k.n} ${k.s==='They'?'want':'wants'}.</div><button class="back" id="ts" aria-label="Hear it again">🔊</button><div class="tip" id="tip"></div>`;
  $('#ts').onclick=()=>speak(say);speak(say)}
 function catchPet(el,p){if(!PS||PS.phase!=='catch')return;const r=PS.rounds[PS.ri],k=r.k;
  if(p!==r.a){r.tries++;PS.combo=0;beep(false);el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),500);
@@ -369,7 +369,7 @@ function sayIt(r){const k=r.k,L=PS.level,pos=`${k.s} ${k.w} ${an(r.a[0])} ${r.a[
  const sh=shuffle(L<2?opts.slice(0,3):opts);
  let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
  else{r.toks=shuffle(ans.split(' ').map(t=>({t})));r.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${r.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
- $('#task').innerHTML=`<span class="item">${k.e}</span><div class="txt">🥅 Got it! Now say it about ${cap(k.n)}: <span class="pp-ic">${r.neg?r.b[1]+' ❌':r.a[1]+' ✅'}</span></div>${body}<div class="tip" id="tip"></div>`;
+ $('#task').innerHTML=`<span class="item">${k.e}</span><div class="txt">🥅 Got it! Now say it about ${k.n}: <span class="pp-ic">${r.neg?r.b[1]+' ❌':r.a[1]+' ✅'}</span></div>${body}<div class="tip" id="tip"></div>`;
  const fin=(ok,b,got)=>{if(PS.phase!=='say')return;if(!ok){r.tries++;PS.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${r.neg?'❌':'✅'} ${cap(k.n)} — “${got}” → “${ans}”`);
    $('#tip').textContent=k.s==='They'?`They want · They don't want`:`${k.s} wants · ${k.s} doesn't want`;pshud();return}
   if(b)b.classList.add('good');beep(true);PS.phase='done';PS.total++;if(r.tries===0){PS.first++;PS.combo++}else PS.combo=0;const gain=(r.tries===0?12+Math.min(PS.combo-1,5)*2:5)+(r.a[2]?5:0);PS.coins+=gain;PS.caught.push(r.a);pshud();
@@ -384,7 +384,7 @@ function petEnd(){psStop();PS.phase='end';const p=PS.first/PS.total,s=p>=.9?3:p>
  logR('u1-pets',s,PS.first,PS.total,lv);if(s>(ST['u1-pets']||0))ST['u1-pets']=s;const nb=PS.coins>(ST['pets-best']||0);if(nb)ST['pets-best']=PS.coins;
  const up=s>=2&&lv>=(ST['pets-level']||1)&&lv<3;if(up)ST['pets-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Pet Shop Catch · Level ${lv}</div><div class="big">${PS.caught.map(p=>p[1]).join('')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super pet shop helper! 🐾':s===2?'Happy customers!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super pet shop helper! 🐾':s===2?'Happy customers!':'Keep practicing — you can do it!'}</h2>
  <p>Perfect customers (right pet + right sentence): <b>${PS.first}/${PS.total}</b><br>Coins: <b>🪙 ${PS.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 1</button></div></div></div>`;
@@ -454,7 +454,7 @@ function trainEnd(){ltStop();LT.phase='end';const p=LT.first/LT.total,s=p>=.9?3:
  logR('u2-train',s,LT.first,LT.total,lv);if(s>(ST['u2-train']||0))ST['u2-train']=s;const nb=LT.coins>(ST['train-best']||0);if(nb)ST['train-best']=LT.coins;
  const up=s>=2&&lv>=(ST['train-level']||1)&&lv<3;if(up)ST['train-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Lunch Train · Level ${lv}</div><div class="big">${LT.trays.map(r=>r.k.e+r.got[1]).join(' ')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super lunch helper! 🚂':s===2?'Yummy lunches!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super lunch helper! 🚂':s===2?'Yummy lunches!':'Keep practicing — you can do it!'}</h2>
  <p>Perfect lunches (question + food + answer): <b>${LT.first}/${LT.total}</b><br>Coins: <b>🪙 ${LT.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 2</button></div></div></div>`;
@@ -545,7 +545,7 @@ function dayEnd(){dhStop();DH.phase='end';const tot=DH.gates.length,p=DH.first/t
  logR('u3-dash',s,DH.first,tot,lv);if(s>(ST['u3-dash']||0))ST['u3-dash']=s;const nb=DH.coins>(ST['dash-best']||0);if(nb)ST['dash-best']=DH.coins;
  const up=s>=2&&lv>=(ST['dash-level']||1)&&lv<3;if(up)ST['dash-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Door Dash · Level ${lv}</div><div class="big">${out?'💔🏃':'🏃🚪🎉'}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Door Dash champion! 🏆':s===2?'Great dashing!':out?'Out of hearts — try again!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Door Dash champion! 🏆':s===2?'Great dashing!':out?'Out of hearts — try again!':'Keep practicing — you can do it!'}</h2>
  <p>Right doors: <b>${DH.first}/${tot}</b>${DH.sCount?` · he/she verb-<b>s</b> sentences: <b>${DH.sCount}</b>`:''}<br>Coins: <b>🪙 ${DH.coins}</b>${nb?' — new best! 🏆':''}</p>
  <div class="dd-rule"><span><b>I · you · we · they</b> → do · watch</span><span><b>he · she · Mia</b> → does · watch<b>es</b></span></div>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
@@ -598,7 +598,7 @@ function askHow(r){RA.phase='say';const k=r.k,L=RA.level,me=k.me;
  const opts=[ans,`${k.s} ${bad} to ${k.w} by ${r.v[0]}.`,`${k.s} ${go} to ${k.w} on ${r.v[0]}.`,`${k.s} ${go} to ${k.w} by ${other}.`];const sh=shuffle(L<2?opts.slice(0,3):opts);
  let body;if(L<3)body=`<div class="ans">${sh.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
  else{r.toks=shuffle(ans.split(' ').map(t=>({t})));r.put=[];body=`<div class="slots" id="slots"></div><div class="bank" id="bank">${r.toks.map((o,x)=>`<button class="tok" data-k="${x}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">Clear</button><button class="btn" id="chk" disabled>Check</button></div>`}
- $('#task').innerHTML=`<span class="item">${r.v[1]}</span><div class="txt">They made it! 🎉 <b>${esc(qt)}</b></div>${body}<div class="tip" id="tip"></div>`;speak(qt);
+ $('#task').innerHTML=`<span class="item">${r.v[1]}</span><div class="txt">${k.me?'You':k.s} made it! 🎉 <b>${esc(qt)}</b></div>${body}<div class="tip" id="tip"></div>`;speak(qt);
  const fin=(ok,b,got)=>{if(RA.phase!=='say')return;if(!ok){r.tries++;RA.combo=0;beep(false);if(b)b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} — “${got}” → “${ans}”`);
    $('#tip').textContent=`${k.s} ${go} to ${k.w} by + ride.`;rahud();return}
   if(b)b.classList.add('good');beep(true);RA.phase='done';RA.total++;if(r.tries===0){RA.first++;RA.combo++}else RA.combo=0;const gain=(r.tries===0?12+Math.min(RA.combo-1,5)*2:5)+(r.v[3]?5:0);RA.coins+=gain;rahud();
@@ -613,7 +613,7 @@ function rideEnd(){raStop();RA.phase='end';const p=RA.first/RA.total,s=p>=.9?3:p
  logR('u4-ride',s,RA.first,RA.total,lv);if(s>(ST['u4-ride']||0))ST['u4-ride']=s;const nb=RA.coins>(ST['ride-best']||0);if(nb)ST['ride-best']=RA.coins;
  const up=s>=2&&lv>=(ST['ride-level']||1)&&lv<3;if(up)ST['ride-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Ride Along · Level ${lv}</div><div class="big">${RA.rounds.map(r=>r.v[1]).join('')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super traveller! 🚀':s===2?'Great rides!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super traveler! 🚀':s===2?'Great rides!':'Keep practicing — you can do it!'}</h2>
  <p>Right the first time: <b>${RA.first}/${RA.total}</b><br>Coins: <b>🪙 ${RA.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 4</button></div></div></div>`;
@@ -676,7 +676,7 @@ function clinicEnd(){tcStop();TC.phase='end';const p=TC.first/TC.total,s=p>=.9?3
  logR('u5-clinic',s,TC.first,TC.total,lv);if(s>(ST['u5-clinic']||0))ST['u5-clinic']=s;const nb=TC.coins>(ST['clinic-best']||0);if(nb)ST['clinic-best']=TC.coins;
  const up=s>=2&&lv>=(ST['clinic-level']||1)&&lv<3;if(up)ST['clinic-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Teddy Clinic · Level ${lv}</div><div class="big">🩹🧸💖</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super nurse! 🧑‍⚕️':s===2?'Great care!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super nurse! 🧑‍⚕️':s===2?'Great care!':'Keep practicing — you can do it!'}</h2>
  <p>Patients helped right the first time: <b>${TC.first}/${TC.total}</b><br>Coins: <b>🪙 ${TC.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 5</button></div></div></div>`;
@@ -758,7 +758,7 @@ function cmAsk(r){LF.phase='ask';const L=LF.level,pl=r.it[2],dem=r.far?(pl?'thos
    $('#tip').innerHTML=`${o.e} ${o.t} → <b>${o.o}</b> · ${pl?"more than one → They're":"one → It's"}`;lfhud();return}
   if(b)b.classList.add('good');beep(true);LF.phase='said';$('#tip').innerHTML=`✅ ${esc(ans)}`;const L0=LF;
   speakThen(ans,()=>{if(LF!==L0)return;if(r.far&&!r.grabbed){/* now grab it as the reward */LF.phase='aim';$('#drop').disabled=false;$('#floor').querySelector('.point')&&$('#floor').querySelector('.point').classList.remove('point');
-    $('#task').innerHTML=`<span class="item">🎯</span><div class="txt">Right! Now grab the <b>${esc(r.it[0])}</b> ${r.it[1]} for ${o.k==='me'?'yourself':o.k==='us'?'you both':o.t}!</div><div class="tip" id="tip"></div>`;cmSwing();return}
+    $('#task').innerHTML=`<span class="item">🎯</span><div class="txt">Right! Now grab the <b>${esc(r.it[0])}</b> ${r.it[1]} for ${o.k==='me'?'yourself':o.k==='us'?'you both':o.k==='twins'?'the twins':o.t}!</div><div class="tip" id="tip"></div>`;cmSwing();return}
    cmDone(r)},900)};
  if(L<3)$('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!b.classList.contains('wrong'))fin(b.dataset.a===ans,b,b.dataset.a)});
  else{const sl=$('#slots'),bank=$('#bank'),draw=()=>{sl.innerHTML=r.put.map((x,j)=>`<button class="tok" data-j="${j}">${esc(r.toks[x].t)}</button>`).join('');
@@ -769,7 +769,7 @@ function cmAsk(r){LF.phase='ask';const L=LF.level,pl=r.it[2],dem=r.far?(pl?'thos
 function cmDone(r){LF.phase='done';LF.total++;const clean=r.tries===0;if(clean){LF.first++;LF.combo++}else LF.combo=0;
  const gain=(clean?12+Math.min(LF.combo-1,5)*2:5)+(r.miss?0:3)+(r.it[3]?5:0);LF.coins+=gain;LF.got.push(r);lfhud();
  $('#sam').innerHTML=`🧒<small>Thanks!</small>`;$('#chute').innerHTML=`<span class="cm-out fly">${r.it[1]}</span>`;
- $('#task').innerHTML=`<span class="item">${r.o.e}</span><div class="txt">✅ ${esc(r.q)} — <b>${esc(r.ans)}</b><br>The ${esc(r.it[0])} goes to ${r.o.k==='me'?'you':r.o.k==='us'?'you and Sam':r.o.k==='sam'?'Sam':r.o.t}! <b>+${gain} 🪙</b>${r.miss?'':' <small>(perfect grab +3)</small>'}</div>`;
+ $('#task').innerHTML=`<span class="item">${r.o.e}</span><div class="txt">✅ ${esc(r.q)} — <b>${esc(r.ans)}</b><br>The ${esc(r.it[0])} ${r.it[2]?'go':'goes'} to ${r.o.k==='me'?'you':r.o.k==='us'?'you and Sam':r.o.k==='sam'?'Sam':r.o.k==='twins'?'the twins':r.o.t}! <b>+${gain} 🪙</b>${r.miss?'':' <small>(perfect grab +3)</small>'}</div>`;
  const L0=LF;LF.tm=setTimeout(()=>{if(LF!==L0)return;LF.ri++;nextLost()},1300)}
 function lostEnd(){lfStop();LF.phase='end';const p=LF.first/LF.total,s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=LF.level;
  logR('u6-claw',s,LF.first,LF.total,lv);if(s>(ST['u6-claw']||0))ST['u6-claw']=s;const nb=LF.coins>(ST['claw-best']||0);if(nb)ST['claw-best']=LF.coins;
@@ -778,7 +778,7 @@ function lostEnd(){lfStop();LF.phase='end';const p=LF.first/LF.total,s=p>=.9?3:p
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Claw Machine · Level ${lv}</div>
  <div class="cm-shelf">${byO.map(x=>`<div>${cmTag(x.o)}<span>${x.its.map(r=>r.it[1]).join('')}</span><small>${x.o.o}</small></div>`).join('')}</div>
  <div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Claw master! 🏆':s===2?'Great grabbing!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Claw master! 🏆':s===2?'Great grabbing!':'Keep practicing — you can do it!'}</h2>
  <p>Perfect prizes (question + answer first try): <b>${LF.first}/${LF.total}</b><br>Coins: <b>🪙 ${LF.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 6</button></div></div></div>`;
@@ -833,8 +833,8 @@ function openDoor(c,i){if(CC.phase!=='open')return;const d=c.doors[i];if(d.open)
 function goShop(){CC.phase='shop';const list=[...new Map(CC.miss.map(m=>[m[0],m])).values()].slice(0,3).map(it=>({it,price:1+rnd(5)}));CC.list=list;CC.si=0;cchud();shopItem()}
 function shopItem(){if(CC.si>=CC.list.length)return cabEnd();const s=CC.list[CC.si];s.tries=0;CC.phase='shop';cchud();
  $('#room').innerHTML=`<div class="cc-store"><div class="cc-sign">💊 DRUGSTORE 💊</div><div class="cc-shelf">${CC.list.map((x,i)=>`<span class="cc-prod${i===CC.si?' on':''}${i<CC.si?' sold':''}">${x.it[1]}<i>$${x.price}</i></span>`).join('')}</div></div>`;
- const qt=`How much is the ${s.it[0]}?`,ans=`It's ${NUMW3[s.price]} dollar${s.price>1?'s':''}.`;s.ans=ans;
- const opts=shuffle([...new Set([ans,`It's ${NUMW3[s.price]} dollar${s.price>1?'':'s'}.`,`It's ${NUMW3[s.price%5+1]} dollar${s.price%5+1>1?'s':''}.`])]);
+ const pl=/s$/.test(s.it[0]),its=pl?"They're":"It's",qt=`How much ${pl?'are':'is'} the ${s.it[0]}?`,ans=`${its} ${NUMW3[s.price]} dollar${s.price>1?'s':''}.`;s.ans=ans;
+ const opts=shuffle([...new Set([ans,`${its} ${NUMW3[s.price]} dollar${s.price>1?'':'s'}.`,`${its} ${NUMW3[s.price%5+1]} dollar${s.price%5+1>1?'s':''}.`])]);
  $('#task').innerHTML=`<span class="item">🧑‍💼</span><div class="txt">You need ${esc(s.it[0])}! <b>${esc(qt)}</b> Look at the price tag 🏷️</div><div class="ans">${opts.map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tip" id="tip"></div>`;speak(qt);
  $('#task').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(CC.phase!=='shop'||b.classList.contains('wrong'))return;
   if(b.dataset.a!==ans){s.tries++;beep(false);b.classList.add('wrong');if(window.GOJU)GOJU.miss(`${qt} ($${s.price}) — “${b.dataset.a}”`);$('#tip').textContent=`Look at the tag: $${s.price}`;return}
@@ -842,12 +842,12 @@ function shopItem(){if(CC.si>=CC.list.length)return cabEnd();const s=CC.list[CC.
 function payUI(s){let paid=0;$('#task').innerHTML=`<span class="item">💵</span><div class="txt">Pay <b>${s.price} dollar${s.price>1?'s':''}</b>! Tap the dollars.</div><div class="cc-pay"><button class="cc-bill" id="bill">💵 +1</button><span class="cc-paid" id="paid">0</span><button class="btn alt" id="undo">↺</button><button class="btn" id="pay">Pay</button></div><div class="tip" id="tip"></div>`;
  $('#bill').onclick=()=>{paid++;tnClick(600+paid*60);$('#paid').textContent=paid+' 💵'};$('#undo').onclick=()=>{paid=0;$('#paid').textContent='0'};
  $('#pay').onclick=()=>{if(CC.phase!=='pay')return;if(paid!==s.price){s.tries++;beep(false);$('#tip').textContent=paid<s.price?'Not enough! Add more.':'Too much! Tap ↺ and count again.';return}
-  CC.phase='paid';beep(true);CC.qN=(CC.qN||0)+1;if(s.tries===0)CC.qOk=(CC.qOk||0)+1;CC.coins+=10;cchud();$('#tip').innerHTML=`✅ Thank you! Here's your ${esc(s.it[0])}. <b>+10 🪙</b>`;const C0=CC;speakThen(`Thank you! Here's your ${s.it[0]}.`,()=>{if(CC!==C0)return;CC.si++;shopItem()},1200)}}
+  CC.phase='paid';beep(true);CC.qN=(CC.qN||0)+1;if(s.tries===0)CC.qOk=(CC.qOk||0)+1;CC.coins+=10;cchud();$('#tip').innerHTML=`✅ Thank you! ${/s$/.test(s.it[0])?'Here are':"Here's"} your ${esc(s.it[0])}. <b>+10 🪙</b>`;const C0=CC;speakThen(`Thank you! ${/s$/.test(s.it[0])?'Here are':"Here's"} your ${s.it[0]}.`,()=>{if(CC!==C0)return;CC.si++;shopItem()},1200)}}
 function cabEnd(){ccStop();CC.phase='end';const qa=(CC.qOk||0),qn=(CC.qN||0),p=(CC.first+qa)/(CC.total+qn),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=CC.level;
  logR('u7-cabinet',s,CC.first+qa,CC.total+qn,lv);if(s>(ST['u7-cabinet']||0))ST['u7-cabinet']=s;const nb=CC.coins>(ST['cab-best']||0);if(nb)ST['cab-best']=CC.coins;
  const up=s>=2&&lv>=(ST['cab-level']||1)&&lv<3;if(up)ST['cab-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Cabinet Check · Level ${lv}</div><div class="big">🛍️${(CC.list||[]).map(x=>x.it[1]).join('')}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super shopper! 🛍️':s===2?'Great checking!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super shopper! 🛍️':s===2?'Great checking!':'Keep practicing — you can do it!'}</h2>
  <p>Sentences right the first time: <b>${CC.first}/${CC.total}</b> · Shopping: <b>${qa}/${qn}</b><br>Coins: <b>🪙 ${CC.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 7</button></div></div></div>`;
@@ -886,7 +886,7 @@ function nextPic(){npStop();if(NP.pi>=NP.pics.length)return paintEnd();const p=N
  $('#ts').onclick=()=>speak(say);speak(say);
  $('#done').onclick=()=>{if(NP.phase!=='paint')return;const miss=p.yes.filter(it=>!p.on.includes(it)),extra=p.on.filter(it=>!p.yes.includes(it));
   if(miss.length||extra.length){p.tries++;NP.combo=0;beep(false);if(window.GOJU)GOJU.miss(`“${say}” — painted ${p.on.map(i=>i[0]).join(', ')||'nothing'}`);
-   $('#tip').textContent=extra.length?`Hmm… ${npS(extra[0],0)} Take it off!`:`Something is missing. Listen again!`;if(NP.level<2&&extra.length)speak(npS(extra[0],0));nphud();return}
+   $('#tip').textContent=extra.length?`Hmm… ${npS(extra[0],0)} Take ${extra[0][2]?'them':'it'} off!`:`Something is missing. Listen again!`;if(NP.level<2&&extra.length)speak(npS(extra[0],0));nphud();return}
   beep(true);NP.phase='say';confetti();NP.total++;if(p.tries===0){NP.first++;NP.combo++}else NP.combo=0;const gain=(p.tries===0?15:6)+p.yes.filter(i=>i[6]).length*5;NP.coins+=gain;nphud();
   $('#tip').innerHTML=`🖼️ Beautiful! <b>+${gain} 🪙</b>`;p.qs=shuffle([...p.yes.map(it=>[it,1]),...p.no.map(it=>[it,0])]).slice(0,2);p.qi=0;const N0=NP;NP.tm=setTimeout(()=>{if(NP===N0)describe(p)},900)}}
 function describe(p){if(p.qi>=p.qs.length){NP.pi++;return nextPic()}const [it,h]=p.qs[p.qi],L=NP.level,ans=npS(it,h),q={tries:0};NP.phase="say";NP.ans=ans;
@@ -909,7 +909,7 @@ function paintEnd(){npStop();NP.phase='end';const qa=NP.qOk||0,qn=NP.qN||0,p=(NP
  logR('u8-painter',s,NP.first+qa,NP.total+qn,lv);if(s>(ST['u8-painter']||0))ST['u8-painter']=s;const nb=NP.coins>(ST['paint-best']||0);if(nb)ST['paint-best']=NP.coins;
  const up=s>=2&&lv>=(ST['paint-level']||1)&&lv<3;if(up)ST['paint-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Nature Painter · Level ${lv}</div><div class="big">🖼️🎨</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Master painter! 🎨':s===2?'Beautiful pictures!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Master painter! 🎨':s===2?'Beautiful pictures!':'Keep practicing — you can do it!'}</h2>
  <p>Pictures right the first time: <b>${NP.first}/${NP.total}</b> · Descriptions: <b>${qa}/${qn}</b><br>Coins: <b>🪙 ${NP.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 8</button></div></div></div>`;
@@ -966,12 +966,12 @@ function ask(it,ans,opts,label,done){const L=PB.level,q={tries:0};const ph=PB.ph
 function peek(it){const b=PB.baskets[PB.bi],y=b.yes.has(it);PB.phase='answer';$('#lid').classList.add('open');tnClick(500);
  $('#inside').innerHTML=y?`<span class="pb-pop">${it[1]}</span>`:`<span class="pb-pop no">${it[1]}</span>`;
  const ans=pbA(it,y),all=[pbA(it,!y),`${y?'Yes':'No'}, there ${it[2]?(y?'is':"isn't"):(y?'are':"aren't")}.`,`${y?'No':'Yes'}, there ${it[2]?(y?"isn't":'is'):(y?'are':"aren't")}.`];
- ask(it,ans,PB.level<2?[ans,all[0],all[1]]:[ans,...all],y?'You see it! Answer:':'It\'s not there! Answer:',()=>{if(y)b.plate.push(it);b.qi++;nextItem()})}
+ ask(it,ans,PB.level<2?[ans,all[0],all[1]]:[ans,...all],y?`You see ${it[2]?'them':'it'}! Answer:`:`${it[2]?"They're":"It's"} not there! Answer:`,()=>{if(y)b.plate.push(it);b.qi++;nextItem()})}
 function picnicEnd(){pbStop();PB.phase='end';const p=PB.ok/Math.max(1,PB.total),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=PB.level;
  logR('u9-picnic',s,PB.ok,PB.total,lv);if(s>(ST['u9-picnic']||0))ST['u9-picnic']=s;const nb=PB.coins>(ST['pic-best']||0);if(nb)ST['pic-best']=PB.coins;
  const up=s>=2&&lv>=(ST['pic-level']||1)&&lv<3;if(up)ST['pic-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Picnic Basket · Level ${lv}</div><div class="big">🧺🍽️</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Perfect picnic! 🧺':s===2?'Yummy work!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Perfect picnic! 🧺':s===2?'Yummy work!':'Keep practicing — you can do it!'}</h2>
  <p>Right the first time: <b>${PB.ok}/${PB.total}</b><br>Coins: <b>🪙 ${PB.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 9</button></div></div></div>`;
@@ -1030,7 +1030,7 @@ function townEnd(){twStop();TW.phase='end';const p=TW.ok/Math.max(1,TW.total),s=
  logR('u10-town',s,TW.ok,TW.total,lv);if(s>(ST['u10-town']||0))ST['u10-town']=s;const nb=TW.coins>(ST['town-best']||0);if(nb)ST['town-best']=TW.coins;
  const up=s>=2&&lv>=(ST['town-level']||1)&&lv<3;if(up)ST['town-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Town Memory Walk · Level ${lv}</div><div class="big">🗺️👣</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super memory! 🧠':s===2?'Great remembering!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super memory! 🧠':s===2?'Great remembering!':'Keep practicing — you can do it!'}</h2>
  <p>Right the first time: <b>${TW.ok}/${TW.total}</b><br>Coins: <b>🪙 ${TW.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 10</button></div></div></div>`;
@@ -1083,13 +1083,13 @@ function reveal(m){const r=HS.rounds[HS.ri],w=r.w,y=m===r.hid;r.seen.push(m);if(
  const ans=`${y?'Yes':'No'}, ${w[0]} ${y?w[3]:w[4]}.`,ob=w[3]==='was'?['were',"weren't"]:['was',"wasn't"];
  hsQ([ans,`${y?'No':'Yes'}, ${w[0]} ${y?w[4]:w[3]}.`,`${y?'Yes':'No'}, ${w[0]} ${y?ob[0]:ob[1]}.`,`${y?'Yes':'No'}, ${w[0]} ${y?'is':"isn't"}.`],ans,y?`${w[1]} Found ${w[0]==='they'?'them':w[0]==='he'?'him':'her'}! Answer:`:`Nobody there! Answer:`,y?w[1]:'🤷',()=>{
   if(!y)return nextHide();const st=`${cap(w[0])} ${w[3]} in the ${m[0]}.`;HS.phase='tell';
-  hsQ([st,`${cap(w[0])} ${w[3]==='was'?'were':'was'} in the ${m[0]}.`,`${cap(w[0])} ${w[4]} in the ${m[0]}.`,`${cap(w[0])} ${w[0]==='they'?'are':'is'} in the ${m[0]}.`],st,'Tell everyone where they were hiding!',m[1],()=>{
+  hsQ([st,`${cap(w[0])} ${w[3]==='was'?'were':'was'} in the ${m[0]}.`,`${cap(w[0])} ${w[4]} in the ${m[0]}.`,`${cap(w[0])} ${w[0]==='they'?'are':'is'} in the ${m[0]}.`],st,`Tell everyone where ${w[0]} ${w[3]} hiding!`,m[1],()=>{
    const g=Math.max(5,25-r.miss*4)+(m[2]?5:0);HS.coins+=g;hshud();confetti();$('#tip').innerHTML=`🎉 Found in ${r.miss+1} ${r.miss?'guesses':'guess'}! <b>+${g} 🪙</b>`;HS.phase='next';HS.ri++;const H0=HS;HS.tm=setTimeout(()=>{if(HS===H0)nextHide()},1300)})},HS.level>=3)}
 function hideEnd(){hsStop();HS.phase='end';const p=HS.ok/Math.max(1,HS.total),s=p>=.9?3:p>=.7?2:p>=.4?1:0,lv=HS.level;
  logR('u11-hide',s,HS.ok,HS.total,lv);if(s>(ST['u11-hide']||0))ST['u11-hide']=s;const nb=HS.coins>(ST['hide-best']||0);if(nb)ST['hide-best']=HS.coins;
  const up=s>=2&&lv>=(ST['hide-level']||1)&&lv<3;if(up)ST['hide-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Hide-and-Seek House · Level ${lv}</div><div class="big">🙈🏠</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super seeker! 🔦':s===2?'Great seeking!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super seeker! 🔦':s===2?'Great seeking!':'Keep practicing — you can do it!'}</h2>
  <p>Right the first time: <b>${HS.ok}/${HS.total}</b><br>Coins: <b>🪙 ${HS.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 11</button></div></div></div>`;
@@ -1145,7 +1145,7 @@ function bingoEnd(){bgStop();BG.phase='end';const p=BG.ok/Math.max(1,BG.total),s
  logR('u12-bingo',s,BG.ok,BG.total,lv);if(s>(ST['u12-bingo']||0))ST['u12-bingo']=s;const nb=BG.coins>(ST['bingo-best']||0);if(nb)ST['bingo-best']=BG.coins;
  const up=s>=2&&lv>=(ST['bingo-level']||1)&&lv<3;if(up)ST['bingo-level']=lv+1;save();if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Yesterday Bingo · Level ${lv}</div><div class="big">🎱🎉</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'BINGO champion! 🏆':s===2?'Great bingo!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'BINGO champion! 🏆':s===2?'Great bingo!':'Keep practicing — you can do it!'}</h2>
  <p>Right the first time: <b>${BG.ok}/${BG.total}</b> · Bingo lines: <b>${BG.lines.size}</b><br>Coins: <b>🪙 ${BG.coins}</b>${nb?' — new best! 🏆':''}</p>
  ${up?`<p><b>🔓 Level ${lv+1} unlocked!</b></p>`:''}
  <div class="row"><button class="btn" id="nl">${up?`Play Level ${lv+1} →`:'Play again'}</button><button class="btn alt" id="bk">Back to Unit 12</button></div></div></div>`;
@@ -1191,7 +1191,7 @@ function phPick(b,ok,q){if(P.lock)return;
 function phonEnd(){const n=P.n,t=P.qs.length,p=P.ok/t,s=p>=.9?3:p>=.7?2:p>=.4?1:0,key=`u${n}-phonics`;
  logR(key,s,P.ok,t,'');if(s>(ST[key]||0)){ST[key]=s;save()}if(s>=2)confetti();
  app.innerHTML=`<div class="wrap"><div class="qcard res"><div class="qlab">Phonics Time · ${esc(P.ph.t)}</div><div class="bigstar">${'★'.repeat(s)}<span style="opacity:.2">${'★'.repeat(3-s)}</span></div>
- <h2 style="font-size:36px">${s===3?'Super listener! 👂':s===2?'Nice sounds!':'Keep practising — you can do it!'}</h2>
+ <h2 style="font-size:36px">${s===3?'Super listener! 👂':s===2?'Nice sounds!':'Keep practicing — you can do it!'}</h2>
  <p>Right on the first try: <b>${P.ok}/${t}</b> · Coins: <b>🪙 ${P.coins}</b></p>
  <div class="row"><button class="btn" id="nl">Play again</button><button class="btn alt" id="bk">Back to Unit ${n}</button></div></div></div>`;
  $('#nl').onclick=()=>phonStart(n);$('#bk').onclick=()=>{P=null;location.hash='#unit-'+n}}
