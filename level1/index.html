@@ -896,7 +896,7 @@ function ptAsk(i){const S=PT;if(S.phase!=='pick'||S.tried.includes(i))return;con
      tip:`${k[0]} ${k[2]==='it'?'is a dog → it':'→ '+P} · ${k[0]} said ${c.can?'yes ✅':'no ❌'}`,extra:`<button class="back" id="rk" aria-label="Hear ${esc(k[0])} again">🔊</button>`,coins:10+(a[2]?5:0),
      done:()=>{if(c.can)return ptJoin(k);ptPick()}});const rb=$('#rk');if(rb)rb.onclick=()=>mpVoice(r,k[3])},1100)}})}
 function ptJoin(k){const S=PT;S.phase='join';S.team.push(k[1]+S.a[1]);$('#team').innerHTML=S.team.map(t=>`<span>${t}</span>`).join('');confetti();mpTune([523,659,784,1047],90);
- $('#task').innerHTML=`<span class="item">${k[1]}</span><div class="txt">${esc(k[0])} joins the team for the ${esc(PTE[S.a[0]])}! 🎉</div>`;S.tm=setTimeout(()=>{if(!S.alive())return;S.ri++;nextEvent()},1400)}
+ $('#task').innerHTML=`<span class="item">${k[1]}</span><div class="txt">${esc(k[0])} ${k[0]==='You'?'join':'joins'} the team for the ${esc(PTE[S.a[0]])}! 🎉</div>`;S.tm=setTimeout(()=>{if(!S.alive())return;S.ri++;nextEvent()},1400)}
 function coachMe(){const S=PT,a=S.a,q=`Can you ${a[0]}?`;S.phase='me';$('#kids').innerHTML=`<div class="pt-k me"><span>🙋</span><b>You!</b></div>`;mpVoice(q,1.1);
  $('#task').innerHTML=`<span class="item">🧑‍🏫</span><div class="txt">Coach asks YOU: ${S.level<2?'“'+esc(q)+'”':'🔊'} ${a[1]}</div><div class="row" style="flex-basis:100%;margin:0"><button class="btn" id="cy">💪 Yes!</button><button class="btn alt" id="cn">🙈 No!</button></div>`;
  const go=y=>{if(S.phase!=='me')return;S.phase='me2';const ans=y?'Yes, I can.':"No, I can't.";
