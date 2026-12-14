@@ -1157,7 +1157,7 @@ const phStop=()=>{if(P&&P.tm){clearTimeout(P.tm);P.tm=null}};
 function phonIntro(n){const ph=PH[n],best=ST[`u${n}-phonics`]||0;
  app.innerHTML=`<div class="town"><div class="top"><a class="back" href="#unit-${n}" aria-label="Back to Unit ${n}" style="display:grid;place-items:center">←</a><b>Unit ${n} · Phonics Time</b></div>
  <div class="uhead" style="--c:${U[n].c}"><h2>${ph.mode==='sort'?'🪣 Sound Sort':'🫧 Sound Pop'}</h2><p>${esc(ph.t)} · ${'★'.repeat(best)||'New!'}</p></div>
- <div class="task"><div class="txt" style="font-size:20px">${ph.mode==='sort'?'Listen to the word. What sound does the end make? Tap the right bucket!':'Listen to the word and look at the picture. Pop the bubble with the missing letters!'}</div>
+ <div class="task"><div class="txt" style="font-size:20px">${ph.mode==='sort'?(/final|^-/i.test(ph.t||'')?'Listen to the word. What sound does the end make? Tap the right bucket!':'Listen to the word. Which sound do you hear? Tap the right bucket!'):'Listen to the word and look at the picture. Pop the bubble with the missing letters!'}</div>
  <div class="tip">Tap 🔊 to hear the word again. Right the first time = 🔥 combo.</div></div>
  <div class="ph-words">${ph.w.map(w=>`<button class="chip" data-say="${esc(w[0])}">${w[2]} ${esc(w[0])}</button>`).join('')}</div>
  <div class="row"><button class="btn" id="go">Start · ${ph.mode==='sort'?'10':'8'} words</button></div></div>`;
