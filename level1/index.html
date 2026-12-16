@@ -95,6 +95,7 @@ U[12]={t:'At the Park',g:'Can you swim? Yes, I can.',c:'#c77dff',vp:[['swim','�
 U[12].words=U[12].vp.map(v=>[v[0],v[1]]);
 const opt4=(ans,pool)=>shuffle([ans,...shuffle(pool.filter(x=>x!==ans)).slice(0,3)]);
 const PEOPLE=[['He','👦','he'],['She','👧','she']];
+const PEOPLE9=[['He','👦',"He's","isn't"],['She','👧',"She's","isn't"],['He','👦',"He's","isn't"],['She','👧',"She's","isn't"],['It','🐶',"It's","isn't"],['They','👫',"They're","aren't"]];
 const FOCUS={
 1(){const c=pick(U[1].who),r=rnd(3),names=U[1].who.map(x=>x[0]);
  if(r===0)return{lab:'Who am I?',vis:`<div class="big">${c[1]}</div>`,q:`I'm ___.`,ans:c[0],opts:shuffle(names),say:`I'm ${c[0]}.`};
@@ -118,25 +119,28 @@ const FOCUS={
  const vis=`<div class="big" style="font-size:34px;line-height:1.2">${t[2].repeat(n)}</div>`;
  if(r===0)return{lab:`How many ${t[1]}?`,vis,q:`___ ${word}.`,ans:cap(U[5].nums[n-1]),opts:opt4(cap(U[5].nums[n-1]),U[5].nums.map(cap)),say:`${cap(U[5].nums[n-1])} ${word}.`};
  return{lab:`How many ${t[1]}?`,vis,q:`${cap(U[5].nums[n-1])} ___.`,ans:word,opts:[t[0],t[1]],say:`${cap(U[5].nums[n-1])} ${word}.`}},
-6(){const f=pick(U[6].words),y=Math.random()<.5,r=rnd(3),o=pick(U[6].words.filter(x=>x!==f));
- if(r===0)return{lab:'Ask',vis:`<div class="big">🫵 ${f[1]}</div>`,q:`___ you ${f[0]}?`,ans:'Are',opts:['Are','Is','Am','Do'],say:`Are you ${f[0]}?`};
- if(r===1)return y?{lab:`Are you ${f[0]}?`,vis:`<div class="big">🙋 ${f[1]}</div>`,q:'Yes, I ___.',ans:'am',opts:['am','is','are'],say:'Yes, I am.'}:{lab:`Are you ${o[0]}?`,vis:`<div class="big">🙋 ${f[1]}</div>`,q:'No, ___.',ans:"I'm not",opts:["I'm not",'I not','I am'],say:"No, I'm not."};
- return{lab:'How do you feel?',vis:`<div class="big">🙋 ${f[1]}</div>`,q:`I'm ___.`,ans:f[0],opts:opt4(f[0],U[6].words.map(x=>x[0])),say:`I'm ${f[0]}.`}},
-7(){const f=pick(U[7].words),y=Math.random()<.5,s=pick(['I','You']);
- return{lab:y?'😋':'😖',vis:`<div class="big">${s==='I'?'🙋':'🫵'} ${f[1]} ${y?'😋':'😖'}</div>`,q:`${s} ___ ${f[0]}.`,ans:y?'like':"don't like",opts:['like',"don't like",'likes'],say:`${s} ${y?'like':"don't like"} ${f[0]}.`}},
-8(){const f=pick(U[8].words),y=Math.random()<.5,r=rnd(2);
- if(r===0)return{lab:'Ask',vis:`<div class="big">🫵 ${f[1]} ❓</div>`,q:`___ you like ${f[0]}?`,ans:'Do',opts:['Do','Are','Is','Does'],say:`Do you like ${f[0]}?`};
- return{lab:`Do you like ${f[0]}?`,vis:`<div class="big">🙋 ${f[1]} ${y?'😋':'😖'}</div>`,q:`${y?'Yes':'No'}, I ___.`,ans:y?'do':"don't",opts:['do',"don't",'am'],say:`${y?'Yes, I do.':"No, I don't."}`}},
-9(){const p=pick(PEOPLE),w=pick(U[9].words),y=Math.random()<.5;
- if(y)return{lab:'✅',vis:`<div class="big">${p[1]} ${w[1]} ✅</div>`,q:`___ ${w[0]}.`,ans:`${p[0]}'s`,opts:["He's","She's","It's"],say:`${p[0]}'s ${w[0]}.`};
- return{lab:'❌',vis:`<div class="big">${p[1]} ${w[1]} ❌</div>`,q:`${p[0]} ___ ${w[0]}.`,ans:"isn't",opts:["isn't","is","not"],say:`${p[0]} isn't ${w[0]}.`}},
+6(){const f=pick(U[6].words),y=Math.random()<.5,r=rnd(4),o=pick(U[6].words.filter(x=>x!==f));
+ const s=pick([['you','🫵','I','am',"I'm not",'Are','🙋'],['you','🫵','I','am',"I'm not",'Are','🙋'],['he','👦','he','is',"he isn't",'Is','👦'],['she','👧','she','is',"she isn't",'Is','👧'],['they','👫','they','are',"they aren't",'Are','👫']]);
+ if(r===0)return{lab:'Ask',vis:`<div class="big">${s[1]} ${f[1]}</div>`,q:`___ ${s[0]} ${f[0]}?`,ans:s[5],opts:['Are','Is','Am','Do'],say:`${s[5]} ${s[0]} ${f[0]}?`};
+ if(r===1)return y?{lab:`${s[5]} ${s[0]} ${f[0]}?`,vis:`<div class="big">${s[6]} ${f[1]}</div>`,q:`Yes, ${s[2]} ___.`,ans:s[3],opts:['am','is','are'],say:`Yes, ${s[2]} ${s[3]}.`}:{lab:`${s[5]} ${s[0]} ${o[0]}?`,vis:`<div class="big">${s[6]} ${f[1]}</div>`,q:'No, ___.',ans:s[4],opts:shuffle([s[4],`${s[2]} not`,`${s[2]} ${s[3]}`]),say:`No, ${s[4]}.`};
+ if(r===2)return{lab:'How do you feel?',vis:`<div class="big">🙋 ${f[1]}</div>`,q:`I'm ___.`,ans:f[0],opts:opt4(f[0],U[6].words.map(x=>x[0])),say:`I'm ${f[0]}.`};
+ const b=pick([['I','🙋','am'],['You','🫵','are'],['He','👦','is'],['She','👧','is'],['It','🐶','is'],['We','🧑‍🤝‍🧑','are'],['They','👫','are']]);
+ return{lab:'am · is · are',vis:`<div class="big">${b[1]} ${f[1]}</div>`,q:`${b[0]} ___ ${f[0]}.`,ans:b[2],opts:['am','is','are'],say:`${b[0]} ${b[2]} ${f[0]}.`}},
+7(){const f=pick(U[7].words),y=Math.random()<.5,s=pick([['I','🙋'],['I','🙋'],['You','🫵'],['You','🫵'],['We','🧑‍🤝‍🧑'],['They','👫']]);
+ return{lab:y?'😋':'😖',vis:`<div class="big">${s[1]} ${f[1]} ${y?'😋':'😖'}</div>`,q:`${s[0]} ___ ${f[0]}.`,ans:y?'like':"don't like",opts:['like',"don't like",'likes'],say:`${s[0]} ${y?'like':"don't like"} ${f[0]}.`}},
+8(){const f=pick(U[8].words),y=Math.random()<.5,r=rnd(2),s=pick([['you','I','🙋','am'],['you','I','🙋','am'],['they','they','👫','are']]);
+ if(r===0)return{lab:'Ask',vis:`<div class="big">${s[0]==='you'?'🫵':'👫'} ${f[1]} ❓</div>`,q:`___ ${s[0]} like ${f[0]}?`,ans:'Do',opts:['Do','Are','Is','Does'],say:`Do ${s[0]} like ${f[0]}?`};
+ return{lab:`Do ${s[0]} like ${f[0]}?`,vis:`<div class="big">${s[2]} ${f[1]} ${y?'😋':'😖'}</div>`,q:`${y?'Yes':'No'}, ${s[1]} ___.`,ans:y?'do':"don't",opts:['do',"don't",s[3]],say:`${y?'Yes':'No'}, ${s[1]} ${y?'do':"don't"}.`}},
+9(){const p=pick(PEOPLE9),w=pick(U[9].words),y=Math.random()<.5;
+ if(y)return{lab:'✅',vis:`<div class="big">${p[1]} ${w[1]} ✅</div>`,q:`___ ${w[0]}.`,ans:p[2],opts:["He's","She's","It's","They're"],say:`${p[2]} ${w[0]}.`};
+ return{lab:'❌',vis:`<div class="big">${p[1]} ${w[1]} ❌</div>`,q:`${p[0]} ___ ${w[0]}.`,ans:p[3],opts:["isn't","aren't","not"],say:`${p[0]} ${p[3]} ${w[0]}.`}},
 10(){const p=pick(PEOPLE),j=pick(U[10].words),y=Math.random()<.5,g=y?j:pick(U[10].words.filter(x=>x!==j)),r=rnd(3);
  if(r===0)return{lab:'Ask',vis:`<div class="big">${p[1]} ${j[1]}</div>`,q:`Is ___ ${an(g[0])} ${g[0]}?`,ans:p[2],opts:['he','she'],say:`Is ${p[2]} ${an(g[0])} ${g[0]}?`};
  if(r===1)return{lab:`Is ${p[2]} ${an(g[0])} ${g[0]}?`,vis:`<div class="big">${p[1]} ${j[1]}</div>`,q:`${y?'Yes':'No'}, ${p[2]} ___.`,ans:y?'is':"isn't",opts:['is',"isn't"],say:`${y?'Yes':'No'}, ${p[2]} ${y?'is':"isn't"}.`};
  return{lab:'What job?',vis:`<div class="big">${p[1]} ${j[1]}</div>`,q:`${p[0]}'s ${an(j[0])} ___.`,ans:j[0],opts:opt4(j[0],U[10].words.map(x=>x[0])),say:`${p[0]}'s ${an(j[0])} ${j[0]}.`}},
-11(){const v=pick(U[11].vp),s=pick([['I','🙋'],['You','🫵'],['He','👦'],['She','👧'],['It','🐶']]),y=Math.random()<.5;
+11(){const v=pick(U[11].vp),s=pick([['I','🙋'],['You','🫵'],['He','👦'],['She','👧'],['It','🐶'],['We','🧑‍🤝‍🧑'],['They','👫']]),y=Math.random()<.5;
  return{lab:y?'✅ can':'❌ can\'t',vis:`<div class="big">${s[1]} ${v[1]} ${y?'✅':'❌'}</div>`,q:`${s[0]} ___ ${v[0]}.`,ans:y?'can':"can't",opts:['can',"can't",'cans'],say:`${s[0]} ${y?'can':"can't"} ${v[0]}.`}},
-12(){const v=pick(U[12].vp),s=pick([['you','🫵','I'],['he','👦','he'],['she','👧','she'],['it','🐶','it']]),y=Math.random()<.5,r=rnd(2);
+12(){const v=pick(U[12].vp),s=pick([['you','🫵','I'],['he','👦','he'],['she','👧','she'],['it','🐶','it'],['they','👫','they']]),y=Math.random()<.5,r=rnd(2);
  if(r===0)return{lab:'Ask',vis:`<div class="big">${s[1]} ${v[1]} ❓</div>`,q:`___ ${s[0]} ${v[0]}?`,ans:'Can',opts:['Can','Is','Do','Are'],say:`Can ${s[0]} ${v[0]}?`};
  return{lab:`Can ${s[0]} ${v[0]}?`,vis:`<div class="big">${s[1]} ${v[1]} ${y?'✅':'❌'}</div>`,q:`${y?'Yes':'No'}, ${s[2]} ___.`,ans:y?'can':"can't",opts:['can',"can't"],say:`${y?'Yes':'No'}, ${s[2]} ${y?'can':"can't"}.`}}
 };
@@ -146,13 +150,13 @@ const SENT={
 3(){const w=pick(U[3].words),d=pick(['this','that']);return[`What's ${d}?`,`It's a ${w[0]}.`]},
 4(){const w=pick(U[4].words),y=Math.random()<.5;return[`Is it ${an(w[0])} ${w[0]}?`,y?'Yes, it is.':"No, it isn't."]},
 5(){const t=pick(U[5].things),n=2+rnd(5);return[`How many ${t[1]}?`,`${cap(U[5].nums[n-1])} ${t[1]}.`]},
-6(){const f=pick(U[6].words),y=Math.random()<.5;return[`Are you ${f[0]}?`,y?'Yes, I am.':"No, I'm not."]},
-7(){const f=pick(U[7].words),y=Math.random()<.5,s=pick(['I','You']);return[null,`${s} ${y?'like':"don't like"} ${f[0]}.`,'s',`${f[1]} ${y?'😋':'😖'}`]},
-8(){const f=pick(U[8].words),y=Math.random()<.5;return[`Do you like ${f[0]}?`,y?'Yes, I do.':"No, I don't."]},
-9(){const p=pick(PEOPLE),w=pick(U[9].words),y=Math.random()<.5;return[null,y?`${p[0]}'s ${w[0]}.`:`${p[0]} isn't ${w[0]}.`,'s',`${p[1]} ${w[1]} ${y?'✅':'❌'}`]},
+6(){const f=pick(U[6].words),y=Math.random()<.5,s=pick([['Are you','I am',"I'm not"],['Are you','I am',"I'm not"],['Is he','he is',"he isn't"],['Is she','she is',"she isn't"],['Are they','they are',"they aren't"]]);return[`${s[0]} ${f[0]}?`,y?`Yes, ${s[1]}.`:`No, ${s[2]}.`]},
+7(){const f=pick(U[7].words),y=Math.random()<.5,s=pick(['I','I','You','You','We','They']);return[null,`${s} ${y?'like':"don't like"} ${f[0]}.`,'s',`${f[1]} ${y?'😋':'😖'}`]},
+8(){const f=pick(U[8].words),y=Math.random()<.5,s=pick([['you','I'],['you','I'],['they','they']]);return[`Do ${s[0]} like ${f[0]}?`,`${y?'Yes':'No'}, ${s[1]} ${y?'do':"don't"}.`]},
+9(){const p=pick(PEOPLE9),w=pick(U[9].words),y=Math.random()<.5;return[null,y?`${p[2]} ${w[0]}.`:`${p[0]} ${p[3]} ${w[0]}.`,'s',`${p[1]} ${w[1]} ${y?'✅':'❌'}`]},
 10(){const p=pick(PEOPLE),j=pick(U[10].words),y=Math.random()<.5;return[`Is ${p[2]} ${an(j[0])} ${j[0]}?`,y?`Yes, ${p[2]} is.`:`No, ${p[2]} isn't.`]},
-11(){const v=pick(U[11].vp),s=pick(['I','You','He','She','It']),y=Math.random()<.5;return[null,`${s} ${y?'can':"can't"} ${v[0]}.`,'s',`${v[1]} ${y?'✅':'❌'}`]},
-12(){const v=pick(U[12].vp),s=pick([['you','I'],['he','he'],['she','she']]),y=Math.random()<.5;return[`Can ${s[0]} ${v[0]}?`,`${y?'Yes':'No'}, ${s[1]} ${y?'can':"can't"}.`]}
+11(){const v=pick(U[11].vp),s=pick(['I','You','He','She','It','We','They']),y=Math.random()<.5;return[null,`${s} ${y?'can':"can't"} ${v[0]}.`,'s',`${v[1]} ${y?'✅':'❌'}`]},
+12(){const v=pick(U[12].vp),s=pick([['you','I'],['he','he'],['she','she'],['it','it'],['they','they']]),y=Math.random()<.5;return[`Can ${s[0]} ${v[0]}?`,`${y?'Yes':'No'}, ${s[1]} ${y?'can':"can't"}.`]}
 };
 for(const n in SENT){const f=SENT[n];SENT[n]=()=>{const [q,a,m,h]=f();
  if(m==='s')return{type:'build',target:a,hint:h,lab:'Build the sentence'};
