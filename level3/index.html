@@ -126,32 +126,33 @@ const FOCUS={
  if(r===0)return{lab:'How?',vis:`<div class="big">${w[1]}</div>`,q:`They go to school ___ ${w[0]}.`,ans:'by',opts:['by','on','in','at'],say:`They go to school by ${w[0]}.`};
  if(r===1)return{lab:'How?',vis:`<div class="big">${w[1]}</div>`,q:`${cap(pr)} ___ to work by ${w[0]}.`,ans:'goes',opts:['goes','go','going','gos'],say:`${cap(pr)} goes to work by ${w[0]}.`};
  return{lab:'Ask',q:`How ___ ${pr} go to work?`,ans:'does',opts:['does','do','is','are'],say:`How does ${pr} go to work?`}},
-5(){const p=pick(U[5].parts),w=pick([['👦','His','he'],['👧','Her','she'],['👭','Their','they'],['🙋','My','I']]),pl=Math.random()<.5&&p[0]!==p[1];
+5(){const p=pick(U[5].parts),w=pick([['👦','His','he'],['👧','Her','she'],['👭','Their','they'],['🙋','My','I'],['🫵','Your','you'],['🧑‍🤝‍🧑','Our','we'],['🐶','Its','it']]),pl=p[0]!==p[1]&&(w[2]==='they'||w[2]==='we'||Math.random()<.5);
  const noun=pl?p[1]:p[0],v=pl?'hurt':'hurts',r=rnd(2);
  if(r===0)return{lab:`${w[0]} ${p[2]} 🤕`,q:`${w[1]} ${noun} ___.`,ans:v,opts:['hurt','hurts','hurting','is hurt'],say:`${w[1]} ${noun} ${v}.`};
- const wrong={His:['He','Him'],Her:['She',"Hers"],Their:['They','Them'],My:['I','Me']}[w[1]];return{lab:`${w[0]} ${p[2]} 🤕`,q:`___ ${noun} ${v}.`,ans:w[1],opts:shuffle([w[1],...wrong,pick(['His','Her','Their','My'].filter(x=>x!==w[1]))]),say:`${w[1]} ${noun} ${v}.`}},
+ const wrong={His:['He','Him'],Her:['She',"Hers"],Their:['They','Them'],My:['I','Me'],Your:['You',"You're"],Our:['We','Us'],Its:['It',"It's"]}[w[1]];return{lab:`${w[0]} ${p[2]} 🤕`,q:`___ ${noun} ${v}.`,ans:w[1],opts:shuffle([w[1],...wrong,pick(['His','Her','Their','My','Your','Our','Its'].filter(x=>x!==w[1]))]),say:`${w[1]} ${noun} ${v}.`}},
 6(){const it=pick(U[6].items),who=pick([['🙋','mine'],['👦','his'],['👧','hers'],['👫','ours'],['👭','theirs'],['🫵','yours']]),near=Math.random()<.5,r=rnd(2);
  const dem=it[2]?(near?'these':'those'):(near?'this':'that');
  if(r===0)return{lab:near?'👉 near':'👉 far',vis:`<div class="big">${it[1]}</div>`,q:`Whose ${it[0]} ${it[2]?'are':'is'} ___?`,ans:dem,opts:it[2]?['these','those','this','that']:['this','that','these','those'],say:`Whose ${it[0]} ${it[2]?'are':'is'} ${dem}?`};
  const st=it[2]?"They're":"It's",w={mine:['my','me'],his:['he','him'],hers:['her','she'],ours:['our','us'],theirs:['their','them'],yours:['your','you']}[who[1]];
  return{lab:`${it[1]} → ${who[0]}`,q:`Whose ${it[0]} ${it[2]?'are these':'is this'}? ${st} ___.`,ans:who[1],opts:shuffle([who[1],...w,pick(['mine','his','hers','ours'].filter(x=>x!==who[1]))]),say:`${st} ${who[1]}.`}},
-7(){const w=pick(U[7].words),[nm,pr]=pick(NAMES),y=Math.random()<.5,r=rnd(2),he=r===1;
- if(y)return{lab:`${he?nm:'I'} ✅`,vis:`<div class="big">${w[1]} ✅</div>`,q:`${he?cap(pr):'I'} ___ some ${w[0]}.`,ans:he?'has':'have',opts:['has','have','haves','having'],say:`${he?cap(pr)+' has':'I have'} some ${w[0]}.`};
- return{lab:`${he?nm:'I'} ❌`,vis:`<div class="big">${w[1]} ❌</div>`,q:`${he?cap(pr)+" doesn't":"I don't"} have ___ ${w[0]}.`,ans:'any',opts:['any','some','a','many'],say:`${he?cap(pr)+" doesn't":"I don't"} have any ${w[0]}.`}},
+7(){const w=pick(U[7].words),[nm,pr]=pick(NAMES),y=Math.random()<.5;
+ const s=pick([[nm,cap(pr),'has',"doesn't"],[nm,cap(pr),'has',"doesn't"],['I','I','have',"don't"],['🫵','You','have',"don't"],['🧑‍🤝‍🧑','We','have',"don't"],['👫','They','have',"don't"]]);
+ if(y)return{lab:`${s[0]} ✅`,vis:`<div class="big">${w[1]} ✅</div>`,q:`${s[1]} ___ some ${w[0]}.`,ans:s[2],opts:['has','have','haves','having'],say:`${s[1]} ${s[2]} some ${w[0]}.`};
+ return{lab:`${s[0]} ❌`,vis:`<div class="big">${w[1]} ❌</div>`,q:`${s[1]} ${s[3]} have ___ ${w[0]}.`,ans:'any',opts:['any','some','a','many'],say:`${s[1]} ${s[3]} have any ${w[0]}.`}},
 8(){const n=pick(U[8].nat),y=Math.random()<.5,pl=n[2];
  if(y)return{lab:'✅',vis:`<div class="big">${n[1]} ✅</div>`,q:`There ___ some ${n[0]}.`,ans:pl?'are':'is',opts:['is','are','am','be'],say:`${pl?'There are':"There's"} some ${n[0]}.`};
  return{lab:'❌',vis:`<div class="big">${n[1]} ❌</div>`,q:`There ___ any ${n[0]}.`,ans:pl?"aren't":"isn't",opts:["isn't","aren't","don't","not"],say:`There ${pl?"aren't":"isn't"} any ${n[0]}.`}},
 9(){const c=pick(U[9].con),pl=c[2],y=Math.random()<.5,r=rnd(2);
  if(r===0)return{lab:'Ask',vis:`<div class="big">${c[1]}</div>`,q:`___ there any ${c[0]}?`,ans:pl?'Are':'Is',opts:['Is','Are','Do','Does'],say:`${pl?'Are':'Is'} there any ${c[0]}?`};
  const a=y?(pl?'are':'is'):(pl?"aren't":"isn't");return{lab:`${pl?'Are':'Is'} there any ${c[0]}? ${y?'✅':'❌'}`,vis:`<div class="big">${c[1]} ${y?'✅':'❌'}</div>`,q:`${y?'Yes':'No'}, there ___.`,ans:a,opts:y?['is','are','was','do']:["isn't","aren't","don't","not"],say:`${y?'Yes':'No'}, there ${a}.`}},
-10(){const p=pick(U[10].words),s=pick([['I','was',"wasn't"],['he','was',"wasn't"],['she','was',"wasn't"],['we','were',"weren't"],['they','were',"weren't"]]),y=Math.random()<.55;
+10(){const p=pick(U[10].words),s=pick([['I','was',"wasn't"],['you','were',"weren't"],['he','was',"wasn't"],['she','was',"wasn't"],['we','were',"weren't"],['they','were',"weren't"]]),y=Math.random()<.55;
  return{lab:'Yesterday',vis:`<div class="big">${p[1]} ${y?'✅':'❌'}</div>`,q:`${cap(s[0])} ___ at the ${p[0]}.`,ans:y?s[1]:s[2],opts:y?['was','were','is','are']:["wasn't","weren't","isn't","aren't"],say:`${cap(s[0])} ${y?s[1]:s[2]} at the ${p[0]}.`}},
-11(){const p=pick(U[11].words),s=pick([['he','was',"wasn't"],['she','was',"wasn't"],['they','were',"weren't"]]),r=rnd(2);
- if(r===0)return{lab:'Ask',vis:`<div class="big">${p[1]}</div>`,q:`___ ${s[0]} in the ${p[0]}?`,ans:cap(s[1]),opts:['Was','Were','Is','Did'],say:`${cap(s[1])} ${s[0]} in the ${p[0]}?`};
- const y=Math.random()<.5;return{lab:`${cap(s[1])} ${s[0]} in the ${p[0]}? ${y?'✅':'❌'}`,vis:`<div class="big">${p[1]} ${y?'✅':'❌'}</div>`,q:`${y?'Yes':'No'}, ${s[0]} ___.`,ans:y?s[1]:s[2],opts:y?['was','were','is','did']:["wasn't","weren't","isn't","didn't"],say:`${y?'Yes':'No'}, ${s[0]} ${y?s[1]:s[2]}.`}},
-12(){const v=pick(U[12].vp),y=Math.random()<.55,b=v[0].split(' '),p=v[1].split(' ')[0],rest=b.slice(1).join(' ');
- if(y)return{lab:'Yesterday ✅',vis:`<div class="big">${v[2]} ✅</div>`,q:`I ___${rest?' '+rest:''}.`,ans:p,opts:shuffle([p,b[0],b[0]+'s',b[0]+'ing']),say:`I ${v[1]}.`};
- return{lab:'Yesterday ❌',vis:`<div class="big">${v[2]} ❌</div>`,q:`I didn't ___${rest?' '+rest:''}.`,ans:b[0],opts:shuffle([b[0],p,b[0]+'s',b[0]+'ing']),say:`I didn't ${v[0]}.`}}
+11(){const p=pick(U[11].words),s=pick([['he','was',"wasn't",'he'],['she','was',"wasn't",'she'],['they','were',"weren't",'they'],['you','were',"weren't",'I','was',"wasn't"],['it','was',"wasn't",'it']]),r=rnd(2);
+ if(r===0)return{lab:'Ask',vis:`<div class="big">${s[0]==='it'?'🐱 ':''}${p[1]}</div>`,q:`___ ${s[0]} in the ${p[0]}?`,ans:cap(s[1]),opts:['Was','Were','Is','Did'],say:`${cap(s[1])} ${s[0]} in the ${p[0]}?`};
+ const y=Math.random()<.5,a=s[4]?[s[4],s[5]]:[s[1],s[2]];return{lab:`${cap(s[1])} ${s[0]} in the ${p[0]}? ${y?'✅':'❌'}`,vis:`<div class="big">${s[0]==='it'?'🐱 ':''}${p[1]} ${y?'✅':'❌'}</div>`,q:`${y?'Yes':'No'}, ${s[3]} ___.`,ans:y?a[0]:a[1],opts:y?['was','were','is','did']:["wasn't","weren't","isn't","didn't"],say:`${y?'Yes':'No'}, ${s[3]} ${y?a[0]:a[1]}.`}},
+12(){const s=pick([['I','🙋','my'],['I','🙋','my'],['You','🫵','your'],['He','👦','his'],['She','👧','her'],['We','🧑‍🤝‍🧑','our'],['They','👫','their']]),v0=pick(U[12].vp),v=v0.map(x=>x.replace(/\bmy\b/,s[2])),y=Math.random()<.55,b=v[0].split(' '),p=v[1].split(' ')[0],rest=b.slice(1).join(' ');
+ if(y)return{lab:'Yesterday ✅',vis:`<div class="big">${s[1]} ${v[2]} ✅</div>`,q:`${s[0]} ___${rest?' '+rest:''}.`,ans:p,opts:shuffle([p,b[0],b[0]+'s',b[0]+'ing']),say:`${s[0]} ${v[1]}.`};
+ return{lab:'Yesterday ❌',vis:`<div class="big">${s[1]} ${v[2]} ❌</div>`,q:`${s[0]} didn't ___${rest?' '+rest:''}.`,ans:b[0],opts:shuffle([b[0],p,b[0]+'s',b[0]+'ing']),say:`${s[0]} didn't ${v[0]}.`}}
 };
 
 /* ---------- sentence pairs (from Practice Time) ---------- */
@@ -165,14 +166,14 @@ const SENT={
  if(r===3)return Math.random()<.5?[`Does ${nm} ${v[0]} ${t[0]}?`,`Yes, ${p} does.`]:[`Does ${nm} ${v[0]} ${t[0]}?`,`No, ${p} doesn't. ${cap(p)} ${v[1]} ${pick(U[3].times.filter(x=>x!==t))[0]}.`];
  return Math.random()<.5?[`Do you ${v[0]} ${t[0]}?`,`Yes, I do.`]:[`Do you ${v[0]} ${t[0]}?`,`No, I don't. I ${v[0]} ${pick(U[3].times.filter(x=>x!==t))[0]}.`]},
 4(){const w=pick(U[4].words);if(Math.random()<.5)return['How do they go to school?',`They go to school by ${w[0]}.`];const p=pick(['he','she']);return[`How does ${p} go to work?`,`${cap(p)} goes to work by ${w[0]}.`]},
-5(){const p=pick(U[5].parts),w=pick(['His','Her','Their','My']),pl=Math.random()<.5;return[null,`${w} ${pl?p[1]:p[0]} ${pl?'hurt':'hurts'}.`,'s',`${p[2]} 🤕`]},
+5(){const p=pick(U[5].parts),w=pick(['His','Her','Their','My','Your','Our','Its']),pl=p[0]!==p[1]&&(w==='Their'||w==='Our'||Math.random()<.5);return[null,`${w} ${pl?p[1]:p[0]} ${pl?'hurt':'hurts'}.`,'s',`${p[2]} 🤕`]},
 6(){const it=pick(U[6].items),o=pick(['mine','his','hers','ours','theirs','yours']);return it[2]?[`Whose ${it[0]} are these?`,`They're ${o}.`]:[`Whose ${it[0]} is this?`,`It's ${o}.`]},
-7(){const w=pick(U[7].words),y=Math.random()<.5,he=Math.random()<.5;return[null,y?`${he?'He has':'I have'} some ${w[0]}.`:`${he?"He doesn't":"I don't"} have any ${w[0]}.`,'s',`${he?'👦':'🙋'} ${w[1]} ${y?'✅':'❌'}`]},
+7(){const w=pick(U[7].words),y=Math.random()<.5,s=pick([['He','has',"doesn't",'👦'],['She','has',"doesn't",'👧'],['I','have',"don't",'🙋'],['You','have',"don't",'🫵'],['We','have',"don't",'🧑‍🤝‍🧑'],['They','have',"don't",'👫']]);return[null,y?`${s[0]} ${s[1]} some ${w[0]}.`:`${s[0]} ${s[2]} have any ${w[0]}.`,'s',`${s[3]} ${w[1]} ${y?'✅':'❌'}`]},
 8(){const n=pick(U[8].nat),y=Math.random()<.5;return[null,y?`${n[2]?'There are':"There's"} some ${n[0]}.`:`There ${n[2]?"aren't":"isn't"} any ${n[0]}.`,'s',`${n[1]} ${y?'✅':'❌'}`]},
 9(){const c=pick(U[9].con),y=Math.random()<.5;return[`${c[2]?'Are':'Is'} there any ${c[0]}?`,`${y?'Yes':'No'}, there ${c[2]?(y?'are':"aren't"):(y?'is':"isn't")}.`]},
-10(){const p=pick(U[10].words),pl=Math.random()<.5,y=Math.random()<.55;return[null,`${pl?'They':'I'} ${pl?(y?'were':"weren't"):(y?'was':"wasn't")} at the ${p[0]}.`,'s',`${p[1]} ${y?'✅':'❌'}`]},
-11(){const p=pick(U[11].words),pl=Math.random()<.4,s=pl?'they':pick(['he','she']),y=Math.random()<.5;return[`${pl?'Were':'Was'} ${s} in the ${p[0]}?`,`${y?'Yes':'No'}, ${s} ${pl?(y?'were':"weren't"):(y?'was':"wasn't")}.`]},
-12(){const v=pick(U[12].vp),y=Math.random()<.55;return[null,y?`I ${v[1]}.`:`I didn't ${v[0]}.`,'s',`${v[2]} ${y?'✅':'❌'}`]}
+10(){const p=pick(U[10].words),s=pick([['I','was',"wasn't"],['You','were',"weren't"],['He','was',"wasn't"],['She','was',"wasn't"],['We','were',"weren't"],['They','were',"weren't"]]),y=Math.random()<.55;return[null,`${s[0]} ${y?s[1]:s[2]} at the ${p[0]}.`,'s',`${p[1]} ${y?'✅':'❌'}`]},
+11(){const p=pick(U[11].words),s=pick([['Was he','he was',"he wasn't"],['Was she','she was',"she wasn't"],['Were they','they were',"they weren't"],['Were you','I was',"I wasn't"],['Was it','it was',"it wasn't"]]),y=Math.random()<.5;return[`${s[0]} in the ${p[0]}?`,`${y?'Yes':'No'}, ${y?s[1]:s[2]}.`]},
+12(){const t=pick([['I','my'],['I','my'],['You','your'],['He','his'],['She','her'],['We','our'],['They','their']]),s=t[0],v=pick(U[12].vp).map(x=>x.replace(/\bmy\b/,t[1])),y=Math.random()<.55;return[null,y?`${s} ${v[1]}.`:`${s} didn't ${v[0]}.`,'s',`${v[2]} ${y?'✅':'❌'}`]}
 };
 for(const n in SENT){const f=SENT[n];SENT[n]=()=>{const [q,a,m,h]=f();
  if(m==='s')return{type:'build',target:a,hint:h,lab:'Build the sentence'};
