@@ -127,27 +127,30 @@ U[6].words=[...U[6].seasons,...U[6].vp.map(v=>[v[0],v[1]])];
 U[10].words=U[10].vp.map(v=>[v[0],v[2]]);
 U[12].words=U[12].jobs.map(j=>[j[0],j[3]]);
 const an=w=>/^[aeiou]/i.test(w)?'an':'a';
+const DID=[['you','I','🫵','do'],['you','I','🫵','do'],['he','he','👦','does'],['she','she','👧','does'],['they','they','👫','do']];
 const SUBJ=[['I','am',"I'm","I'm not"],['he','is',"he's","he isn't"],['she','is',"she's","she isn't"],['we','are',"we're","we aren't"],['they','are',"they're","they aren't"]];
 
 /* ---------- focus quizzes ---------- */
 const FOCUS={
-1(){const v=pick(U[1].vp),y=Math.random()<.5,r=rnd(3);
- if(r===0)return{lab:'Look at the picture',vis:`<div class="big">${v[2]} ${y?'✅':'❌'}</div>`,q:`Did you ${v[0]}?`,ans:y?'Yes, I did.':"No, I didn't.",opts:shuffle(['Yes, I did.',"No, I didn't.",'Yes, I do.',"No, I don't."]),say:`Did you ${v[0]}? ${y?'Yes, I did.':"No, I didn't."}`};
- if(r===1){const p=v[1].split(' ')[0],b=v[0].split(' ')[0];return{lab:'Yesterday at camp',vis:`<div class="big">${v[2]}</div>`,q:`Yesterday I ___ ${v[0].split(' ').slice(1).join(' ')}.`,ans:p,opts:shuffle([p,b,b+'s',b+'ing']),say:`Yesterday I ${v[1]}.`}}
- const o=pick(U[1].vp.filter(x=>x!==v));return{lab:'Look at the picture',vis:`<div class="big">${v[2]} ❌ &nbsp; ${o[2]} ✅</div>`,q:`Did you ${v[0]}? No, I didn't. I ___.`,ans:o[1],opts:mc(o[1],U[1].vp.map(x=>x[1])),say:`No, I didn't. I ${o[1]}.`}},
-2(){const v=pick(U[2].vp),[nm,pr]=pick(NAMES),p=v[1].split(' ')[0],rest=v[0].split(' ').slice(1).join(' ');
- if(Math.random()<.55)return{lab:'At the amusement park',vis:`<div class="big">${v[2]} ✅</div>`,q:`${nm} ___ ${rest}.`,ans:p,opts:shuffle([...new Set([p,...U[2].wrongPast[p],v[0].split(' ')[0]])]),say:`${nm} ${v[1]}.`};
- const b=v[0].split(' ')[0];return{lab:'At the amusement park',vis:`<div class="big">${v[2]} ❌</div>`,q:`${nm} didn't ___ ${rest}.`,ans:b,opts:shuffle([b,p,U[2].wrongPast[p][1],U[2].wrongPast[p][0]]),say:`${nm} didn't ${v[0]}.`}},
+1(){const v=pick(U[1].vp),y=Math.random()<.5,r=rnd(3),s=pick(DID);
+ if(r===0)return{lab:'Look at the picture',vis:`<div class="big">${s[2]} ${v[2]} ${y?'✅':'❌'}</div>`,q:`Did ${s[0]} ${v[0]}?`,ans:y?`Yes, ${s[1]} did.`:`No, ${s[1]} didn't.`,opts:shuffle([`Yes, ${s[1]} did.`,`No, ${s[1]} didn't.`,`Yes, ${s[1]} ${s[3]}.`,`No, ${s[1]} ${s[3]}n't.`]),say:`Did ${s[0]} ${v[0]}? ${y?`Yes, ${s[1]} did.`:`No, ${s[1]} didn't.`}`};
+ if(r===1){const p=v[1].split(' ')[0],b=v[0].split(' ')[0];return{lab:'Yesterday at camp',vis:`<div class="big">${s[2]} ${v[2]}</div>`,q:`Yesterday ${s[1]} ___ ${v[0].split(' ').slice(1).join(' ')}.`,ans:p,opts:shuffle([p,b,b+'s',b+'ing']),say:`Yesterday ${s[1]} ${v[1]}.`}}
+ const o=pick(U[1].vp.filter(x=>x!==v));return{lab:'Look at the picture',vis:`<div class="big">${s[2]} ${v[2]} ❌ &nbsp; ${o[2]} ✅</div>`,q:`Did ${s[0]} ${v[0]}? No, ${s[1]} didn't. ${cap(s[1])} ___.`,ans:o[1],opts:mc(o[1],U[1].vp.map(x=>x[1])),say:`No, ${s[1]} didn't. ${cap(s[1])} ${o[1]}.`}},
+2(){const v=pick(U[2].vp),[nm,pr]=pick(NAMES),p=v[1].split(' ')[0],rest=v[0].split(' ').slice(1).join(' '),s=pick([nm,nm,nm,'I','You','We','They']);
+ if(Math.random()<.55)return{lab:'At the amusement park',vis:`<div class="big">${v[2]} ✅</div>`,q:`${s} ___ ${rest}.`,ans:p,opts:shuffle([...new Set([p,...U[2].wrongPast[p],v[0].split(' ')[0]])]),say:`${s} ${v[1]}.`};
+ const b=v[0].split(' ')[0];return{lab:'At the amusement park',vis:`<div class="big">${v[2]} ❌</div>`,q:`${s} didn't ___ ${rest}.`,ans:b,opts:shuffle([b,p,U[2].wrongPast[p][1],U[2].wrongPast[p][0]]),say:`${s} didn't ${v[0]}.`}},
 3(){const v=pick(U[3].vp),[nm,pr]=pick(NAMES),p=v[1].split(' ')[0],rest=v[1].split(' ').slice(1).join(' ');
- return{lab:`What did ${nm} do?`,vis:`<div class="big">${v[2]}</div>`,q:`${cap(pr)} ___ ${rest}.`,ans:p,opts:shuffle([...new Set([p,...U[3].wrongPast[p],v[0].split(' ')[0]])]),say:`What did ${nm} do? ${cap(pr)} ${v[1]}.`}},
+ const s=pick([[`What did ${nm} do?`,cap(pr)],[`What did ${nm} do?`,cap(pr)],['What did they do?','They'],['What did you do?','I'],[`What did you and ${nm} do?`,'We']]);
+ return{lab:s[0],vis:`<div class="big">${v[2]}</div>`,q:`${s[1]} ___ ${rest}.`,ans:p,opts:shuffle([...new Set([p,...U[3].wrongPast[p],v[0].split(' ')[0]])]),say:`${s[0]} ${s[1]} ${v[1]}.`}},
 4(){const v=pick(U[4].vp),s=pick(SUBJ),neg=Math.random()<.45;
  if(!neg)return{lab:'Plans for Saturday',vis:`<div class="big">${v[1]} ✅</div>`,q:`${cap(s[0])} ___ going to ${v[0]}.`,ans:s[1],opts:['am','is','are','be'],say:`${cap(s[2])} going to ${v[0]}.`};
  const a={am:'am not',is:"isn't",are:"aren't"}[s[1]];return{lab:'Plans for Saturday',vis:`<div class="big">${v[1]} ❌</div>`,q:`${cap(s[0])} ___ going to ${v[0]}.`,ans:a,opts:shuffle(['am not',"isn't","aren't","don't"]),say:`${cap(s[3])} going to ${v[0]}.`}},
 5(){const f=pick(U[5].food),[nm,pr]=pick(NAMES);
  if(f[3]&&Math.random()<.4)return{lab:'More than one',vis:`<div class="big">${f[2].repeat(3)}</div>`,q:`three ___`,ans:f[1],opts:mc(f[1],[f[0],f[1]+'s',f[0]+'es',...U[5].food.filter(x=>x[3]).map(x=>x[1])]),say:`three ${f[1]}`};
- const a=f[3]?an(f[0]):'some';return{lab:`What's ${nm} going to have?`,vis:`<div class="big">${f[2]}</div>`,q:`${cap(pr)}'s going to have ___ ${f[0]}.`,ans:a,opts:['a','an','some','two'],say:`${cap(pr)}'s going to have ${a} ${f[0]}.`}},
-6(){const v=pick(U[6].vp),ok=Math.random()<.55,se=ok?U[6].seasons.find(s=>s[0]===v[2]):pick(U[6].seasons.filter(s=>s[0]!==v[2]));
- return{lab:'Which season?',vis:`<div class="big">${v[1]} ${se[1]}</div>`,q:`I ___ ${v[0]} in the ${se[0]}.`,ans:ok?'will':"won't",opts:['will',"won't",'am','did'],say:`I ${ok?'will':"won't"} ${v[0]} in the ${se[0]}.`}},
+ const a=f[3]?an(f[0]):'some',s=pick([[`What's ${nm} going to have?`,`${cap(pr)}'s`],[`What's ${nm} going to have?`,`${cap(pr)}'s`],['What are you going to have?',"I'm"],['What are they going to have?',"They're"],['What are you going to have?',"We're"]]);
+ return{lab:s[0],vis:`<div class="big">${f[2]}</div>`,q:`${s[1]} going to have ___ ${f[0]}.`,ans:a,opts:['a','an','some','two'],say:`${s[1]} going to have ${a} ${f[0]}.`}},
+6(){const v=pick(U[6].vp),ok=Math.random()<.55,se=ok?U[6].seasons.find(s=>s[0]===v[2]):pick(U[6].seasons.filter(s=>s[0]!==v[2])),s=pick(['I','I','You','He','She','We','They']);
+ return{lab:'Which season?',vis:`<div class="big">${v[1]} ${se[1]}</div>`,q:`${s} ___ ${v[0]} in the ${se[0]}.`,ans:ok?'will':"won't",opts:['will',"won't",'am','did'],say:`${s} ${ok?'will':"won't"} ${v[0]} in the ${se[0]}.`}},
 7(){const u=U[7],[a,b]=shuffle(u.words).slice(0,2),ad=pick(u.adj),m=u[ad[2]],bigger=(m[a[0]]-m[b[0]])*ad[3]>0;
  const right=bigger?ad[1]:u.adj.find(x=>x[2]===ad[2]&&x!==ad)[1];
  const W={bigger:['biger','more big'],smaller:['smallest','more small'],faster:['fastest','more fast'],slower:['slowest','more slow']},opp=u.adj.find(x=>x[2]===ad[2]&&x[1]!==right)[1];
@@ -157,35 +160,37 @@ const FOCUS={
  return{lab:'Choose the right word',vis:`<div class="big">${w[1]}</div>`,q:`The ${an_} is the ___.`,ans:sup,opts:shuffle([...new Set([sup,adj+'er','most '+adj,adj+'est'])]).slice(0,4),say:`The ${an_} is the ${sup}.`}},
 9(){const v=pick(U[9].vp),[nm,pr]=pick(NAMES),r=rnd(3);
  if(r===0)return{lab:'What does he/she like to do?',vis:`<div class="big">${v[1]}</div>`,q:`${nm} ___ to ${v[0]}.`,ans:'likes',opts:['likes','like','liking','is like'],say:`${nm} likes to ${v[0]}.`};
- if(r===1)return{lab:'Ask a question',q:`What ___ ${pr} like to do?`,ans:'does',opts:['does','do','is','did'],say:`What does ${pr} like to do?`};
- return{lab:'What do you like to do?',vis:`<div class="big">${v[1]}</div>`,q:`I like ___ ${v[0]}.`,ans:'to',opts:['to','for','at','-'],say:`I like to ${v[0]}.`}},
+ if(r===1){const s=pick([pr,pr,'they','you']),a=s==='he'||s==='she'?'does':'do';return{lab:'Ask a question',q:`What ___ ${s} like to do?`,ans:a,opts:['does','do','is','did'],say:`What ${a} ${s} like to do?`}}
+ const s=pick(['I','I','We','They','You']);return{lab:`What do ${s==='I'?'you':s==='We'?'you':s.toLowerCase()} like to do?`,vis:`<div class="big">${v[1]}</div>`,q:`${s} like ___ ${v[0]}.`,ans:'to',opts:['to','for','at','-'],say:`${s} like to ${v[0]}.`}},
 10(){const [a,b]=shuffle(U[10].vp).slice(0,2),[nm,pr]=pick(NAMES),r=rnd(3);
  if(r===0){const w=a[1].split(' ')[0];return{lab:`${a[2]} 👍`,q:`${nm} likes ___${a[1].includes(' ')?' '+a[1].split(' ').slice(1).join(' '):''}.`,ans:w,opts:shuffle([w,a[0].split(' ')[0],'to '+w,a[0].split(' ')[0]+'s']),say:`${nm} likes ${a[1]}.`}}
  if(r===1)return{lab:`${a[2]} 👍 ${b[2]} 👎`,q:`${nm} likes ${a[1]}, but ${pr} ___ like ${b[1]}.`,ans:"doesn't",opts:["doesn't","don't","isn't","not"],say:`${nm} likes ${a[1]}, but ${pr} doesn't like ${b[1]}.`};
- return{lab:`${a[2]} 👍 ${b[2]} 👎`,q:`We like ${a[1]}, but we ___ like ${b[1]}.`,ans:"don't",opts:["don't","doesn't","aren't","not"],say:`We like ${a[1]}, but we don't like ${b[1]}.`}},
+ const s=pick(['We','I','They','You']);return{lab:`${a[2]} 👍 ${b[2]} 👎`,q:`${s} like ${a[1]}, but ${s==='I'?'I':s.toLowerCase()} ___ like ${b[1]}.`,ans:"don't",opts:["don't","doesn't","aren't","not"],say:`${s} like ${a[1]}, but ${s==='I'?'I':s.toLowerCase()} don't like ${b[1]}.`}},
 11(){const p=pick(U[11].words),w=pick(U[11].who);
  return{lab:'At the telescope 🔭',vis:`<div class="big">${w[3]} ${p[1]}</div>`,q:`${cap(w[0])} ${w[1]} to see ${p[0]}. Let ___ look.`,ans:w[2],opts:shuffle([w[2],w[0]==='I'?'I':w[0],...others(U[11].who.map(x=>x[2]),w[2],2)].filter((x,i,a)=>a.indexOf(x)===i)).slice(0,4),say:`${cap(w[0])} ${w[1]} to see ${p[0]}. Let ${w[2]} look.`}},
-12(){const j=pick(U[12].jobs),[nm,pr]=pick(NAMES),me=Math.random()<.4;
- if(me)return{lab:`${j[3]} Why?`,q:`Why do you want to be ${an(j[0])} ${j[0]}? Because I ___ ${j[2]}.`,ans:'like',opts:['like','likes','liking','am like'],say:`Because I like ${j[2]}.`};
+12(){const j=pick(U[12].jobs),[nm,pr]=pick(NAMES),r=rnd(5);
+ if(r<2)return{lab:`${j[3]} Why?`,q:`Why do you want to be ${an(j[0])} ${j[0]}? Because I ___ ${j[2]}.`,ans:'like',opts:['like','likes','liking','am like'],say:`Because I like ${j[2]}.`};
+ if(r===2)return{lab:`${j[3]} Why?`,q:`Why do they want to be ${j[0]}s? Because they ___ ${j[2]}.`,ans:'like',opts:['like','likes','liking','are like'],say:`Because they like ${j[2]}.`};
  return{lab:`${j[3]} Why?`,q:`Why does ${pr} want to be ${an(j[0])} ${j[0]}? Because ${pr} ___ ${j[2]}.`,ans:'likes',opts:['likes','like','liking','is like'],say:`Because ${pr} likes ${j[2]}.`}}
 };
 
 /* ---------- sentence pairs (from Practice Time) ---------- */
 const SENT={
-1(){const v=pick(U[1].vp),y=Math.random()<.5,o=pick(U[1].vp.filter(x=>x!==v));return[`Did you ${v[0]}?`,y?'Yes, I did.':`No, I didn't. I ${o[1]}.`]},
-2(){const v=pick(U[2].vp),[nm,pr]=pick(NAMES),y=Math.random()<.55;return[null,y?`${cap(pr)} ${v[1]}.`:`${cap(pr)} didn't ${v[0]}.`,'s',`${nm==='x'?'':(pr==='he'?'👦':'👧')} ${v[2]} ${y?'✅':'❌'}`]},
-3(){const v=pick(U[3].vp),[nm,pr]=pick(NAMES);return[`What did ${pr} do?`,`${cap(pr)} ${v[1]}.`]},
+1(){const v=pick(U[1].vp),y=Math.random()<.5,o=pick(U[1].vp.filter(x=>x!==v)),s=pick(DID);return[`Did ${s[0]} ${v[0]}?`,y?`Yes, ${s[1]} did.`:`No, ${s[1]} didn't. ${cap(s[1])} ${o[1]}.`]},
+2(){const v=pick(U[2].vp),s=pick([['He','👦'],['She','👧'],['He','👦'],['She','👧'],['I','🙋'],['You','🫵'],['We','🧑‍🤝‍🧑'],['They','👫']]),y=Math.random()<.55;return[null,y?`${s[0]} ${v[1]}.`:`${s[0]} didn't ${v[0]}.`,'s',`${s[1]} ${v[2]} ${y?'✅':'❌'}`]},
+3(){const v=pick(U[3].vp),s=pick([['he','He'],['she','She'],['they','They'],['you','I']]);return[`What did ${s[0]} do?`,`${s[1]} ${v[1]}.`]},
 4(){const v=pick(U[4].vp),s=pick(SUBJ),y=Math.random()<.55;return[null,y?`${cap(s[2])} going to ${v[0]}.`:`${cap(s[3])} going to ${v[0]}.`,'s',`${v[1]} ${y?'✅':'❌'}`]},
-5(){const f=pick(U[5].food),a=f[3]?an(f[0])+' '+f[0]:'some '+f[0];
- if(Math.random()<.5)return['What are you going to have?',`I'm going to have ${a}.`];
+5(){const f=pick(U[5].food),a=f[3]?an(f[0])+' '+f[0]:'some '+f[0],r=rnd(5);
+ if(r<2)return['What are you going to have?',`I'm going to have ${a}.`];
+ if(r===2)return['What are they going to have?',`They're going to have ${a}.`];
  const p=pick(['he','she']);return[`What's ${p} going to have?`,`${cap(p)}'s going to have ${a}.`]},
-6(){const v=pick(U[6].vp),ok=Math.random()<.55,se=ok?v[2]:pick(U[6].seasons.filter(s=>s[0]!==v[2]))[0];return[null,ok?`I'll ${v[0]} in the ${se}.`:`I won't ${v[0]} in the ${se}.`,'s',`${v[1]} ${U[6].seasons.find(s=>s[0]===se)[1]} ${ok?'✅':'❌'}`]},
+6(){const v=pick(U[6].vp),ok=Math.random()<.55,se=ok?v[2]:pick(U[6].seasons.filter(s=>s[0]!==v[2]))[0],s=pick(['I','I','You','He','She','We','They']);return[null,ok?`${s}'ll ${v[0]} in the ${se}.`:`${s} won't ${v[0]} in the ${se}.`,'s',`${v[1]} ${U[6].seasons.find(s=>s[0]===se)[1]} ${ok?'✅':'❌'}`]},
 7(){const u=U[7],[a,b]=shuffle(u.words).slice(0,2),ad=pick(u.adj),m=u[ad[2]],w=(m[a[0]]-m[b[0]])*ad[3]>0?ad[1]:u.adj.find(x=>x[2]===ad[2]&&x!==ad)[1];return[null,`The ${a[0]} is ${w} than the ${b[0]}.`,'s',`${a[1]} ${b[1]}`]},
 8(){const [adj,sup,an_]=pick(U[8].sup);return[`Which one is the ${sup}?`,`The ${an_} is the ${sup}.`]},
-9(){const v=pick(U[9].vp);if(Math.random()<.5)return['What do you like to do?',`I like to ${v[0]}.`];const p=pick(['he','she']);return[`What does ${p} like to do?`,`${cap(p)} likes to ${v[0]}.`]},
-10(){const [a,b]=shuffle(U[10].vp).slice(0,2);if(Math.random()<.5)return[null,`We like ${a[1]}, but we don't like ${b[1]}.`,'s',`${a[2]} 👍 ${b[2]} 👎`];const p=pick(['he','she']);return[null,`${cap(p)} likes ${a[1]}, but ${p} doesn't like ${b[1]}.`,'s',`${a[2]} 👍 ${b[2]} 👎`]},
+9(){const v=pick(U[9].vp),r=rnd(5);if(r<2)return['What do you like to do?',`I like to ${v[0]}.`];if(r===2)return['What do they like to do?',`They like to ${v[0]}.`];const p=pick(['he','she']);return[`What does ${p} like to do?`,`${cap(p)} likes to ${v[0]}.`]},
+10(){const [a,b]=shuffle(U[10].vp).slice(0,2);if(Math.random()<.5){const s=pick(['We','I','They','You']),l=s==='I'?'I':s.toLowerCase();return[null,`${s} like ${a[1]}, but ${l} don't like ${b[1]}.`,'s',`${a[2]} 👍 ${b[2]} 👎`]}const p=pick(['he','she']);return[null,`${cap(p)} likes ${a[1]}, but ${p} doesn't like ${b[1]}.`,'s',`${a[2]} 👍 ${b[2]} 👎`]},
 11(){const p=pick(U[11].words),w=pick(U[11].who);return[`${cap(w[0])} ${w[1]} to see ${p[0]}.`,`Let ${w[2]} look.`]},
-12(){const j=pick(U[12].jobs);if(Math.random()<.5)return[`Why do you want to be ${an(j[0])} ${j[0]}?`,`Because I like ${j[2]}.`];const p=pick(['he','she']);return[`Why does ${p} want to be ${an(j[0])} ${j[0]}?`,`Because ${p} likes ${j[2]}.`]}
+12(){const j=pick(U[12].jobs),r=rnd(5);if(r<2)return[`Why do you want to be ${an(j[0])} ${j[0]}?`,`Because I like ${j[2]}.`];if(r===2)return[`Why do they want to be ${j[0]}s?`,`Because they like ${j[2]}.`];const p=pick(['he','she']);return[`Why does ${p} want to be ${an(j[0])} ${j[0]}?`,`Because ${p} likes ${j[2]}.`]}
 };
 for(const n in SENT){const f=SENT[n];SENT[n]=()=>{const [q,a,m,h]=f();
  if(m==='s')return{type:'build',target:a,hint:h,lab:'Build the sentence'};
