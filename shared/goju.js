@@ -31,23 +31,32 @@
      LIMIT_MIN is only used until the portal first answers, or if it can't be reached. */
   var LIMIT_MIN = 30;
   if (id && id.pass && id.cls !== 'Teacher test') (function () {
-    var LIMIT = LIMIT_MIN * 60000, TK = 'goju-time:' + (id.cls || '') + ':' + (id.name || ''), warned = {}, pill = null, locked = false;
-    function today() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+    var LIMIT = LIMIT_MIN * 60000, TK = 'goju-time:' + (id.cls || '') + ':' + (id.name || ''), warned = {}, pill = null, locked = false, heard = false, t0 = Date.now();
+    // yyyy-mm-dd in Taipei time, the same on every browser (Taiwan has no daylight saving, so UTC+8 is exact)
+    function today() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
     function read() { var t = null; try { t = JSON.parse(localStorage.getItem(TK) || 'null'); } catch (e) {}
-      if (!t || t.d !== today()) t = { d: today(), ms: 0, last: 0, un: 0, srv: 0, sync: 0 }; return t; }
-    function used(t) { return Math.max(t.ms, (t.srv || 0) + (t.un || 0)); }
+      if (!t || t.d !== today()) t = { d: today(), ms: 0, last: 0, un: 0, pend: 0, srv: 0, sync: 0 };
+      // minutes sent as a tab closed never get an answer; after 30 s count them as received
+      if (t.pend && Date.now() - (t.pendAt || 0) > 30000) { t.srv = (t.srv || 0) + t.pend; t.pend = 0; }
+      return t; }
+    function used(t) { return Math.max(t.ms, (t.srv || 0) + (t.un || 0) + (t.pend || 0)); }
     function limit(t) { return t.lim != null ? t.lim * 60000 : LIMIT; }
     function sync(force) {
       var t = read(), now = Date.now();
-      if (!id.log || (!force && now - (t.sync || 0) < 55000)) return;
-      var send = t.un || 0; t.sync = now; write(t);   // one tab checks in for all of them
-      fetch(id.log + (id.log.indexOf('?') < 0 ? '?' : '&') + 't=ettime&add=' + Math.round(send) + '&pass=' + encodeURIComponent(id.pass))
+      if (!id.log || (!force && now - (t.sync || 0) < 18000)) return;
+      if (t.pend && force === 'leave') return;            // a report is already on its way
+      if (force === 'leave' && !(t.un > 0)) return;       // nothing new to report
+      // minutes being sent move from "unsent" to "on the way", so they can never be sent twice
+      var send = t.un || 0; t.un = 0; t.pend = (t.pend || 0) + send; t.pendAt = now; t.sync = now; write(t);
+      fetch(id.log + (id.log.indexOf('?') < 0 ? '?' : '&') + 't=ettime&add=' + Math.round(send) + '&pass=' + encodeURIComponent(id.pass), { keepalive: true })
         .then(function (r) { return r.json(); })
         .then(function (o) {
-          if (!o || o.err || typeof o.ms !== 'number') return;
-          var u = read(); if (o.day && o.day !== u.d) return;
-          u.un = Math.max(0, (u.un || 0) - send); u.srv = o.ms; u.lim = Number(o.limit) || 0; write(u); tick(true);
-        }).catch(function () {});
+          var u = read();
+          if (!o || o.err || typeof o.ms !== 'number') { u.pend = Math.max(0, (u.pend || 0) - send); u.un = (u.un || 0) + send; write(u); return; }
+          u.pend = Math.max(0, (u.pend || 0) - send);
+          if (!o.day || o.day === u.d) { u.srv = o.ms; u.lim = Number(o.limit) || 0; heard = true; }
+          write(u); tick(true);
+        }).catch(function () { var u = read(); u.pend = Math.max(0, (u.pend || 0) - send); u.un = (u.un || 0) + send; write(u); });
     }
     function write(t) { try { localStorage.setItem(TK, JSON.stringify(t)); } catch (e) {} }
     function css() {
@@ -74,7 +83,10 @@
     }
     function show(left) {
       css(); if (!pill) { pill = document.createElement('div'); pill.id = 'goju-pill'; document.body.appendChild(pill); }
-      var m = Math.ceil(left / 60000); pill.textContent = '⏳ ' + m + ' min';
+      var m = Math.ceil(left / 60000);
+      // a fresh device (or one that forgot today's time) waits for the portal's total, up to 12 s
+      if (!heard && id.log && read().ms < 15000 && Date.now() - t0 < 12000) { pill.textContent = '⏳ …'; pill.className = ''; return; }
+      pill.textContent = '⏳ ' + m + ' min';
       pill.className = m <= 2 ? 'vlow' : m <= 5 ? 'low' : '';
       if (m <= 5 && !warned[5]) { warned[5] = 1; if (m > 2) toast('⏳ 5 minutes left today!'); }
       if (m <= 2 && !warned[2]) { warned[2] = 1; warned[5] = 1; toast('⏳ 2 minutes left — finish your game!'); }
@@ -94,7 +106,11 @@
       show(left);
     }
     function start() { tick(true); sync(true); setInterval(function () { tick(false); }, 5000);
-      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { var t = read(); t.last = Date.now(); write(t); tick(); } }); }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') { var t = read(); t.last = Date.now(); write(t); tick(); }
+        else { tick(true); sync('leave'); }   // leaving the page: count up to now and report it straight away
+      });
+      window.addEventListener('pagehide', function () { tick(true); sync('leave'); }); }
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
     window.GOJU_TIME = { left: function () { var t = read(); return t.lim === 0 ? Infinity : Math.max(0, limit(t) - used(t)); } };
   })();
