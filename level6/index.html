@@ -173,8 +173,9 @@ const REV=[{id:1,units:[1,2,3,4,5],name:'Review of Units 1–5'},{id:2,units:[6,
 const reviewQs=r=>{const qs=[],k=15,us=shuffle(Array.from({length:k},(_,i)=>r.units[i%r.units.length]));for(let i=0;i<k;i++){const n=us[i],t=rnd(3);qs.push(t===0?qListen(n):t===1?qFocus(n):SENT[n]())}return qs};
 
 /* ---------- storage, speech, sound ---------- */
-let ST={};try{ST=JSON.parse(localStorage.getItem('et6-stars')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('et6-stars',JSON.stringify(ST))}catch(e){}};
+const SK=window.GOJU&&GOJU.starKey?GOJU.starKey('et6-stars'):'et6-stars';
+let ST={};try{ST=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
 const logR=(key,s,ok,n,lv)=>{try{if(!window.GOJU)return;const m=key.match(/^u(\d+)-(.+)$/);let unit,game,focus;
  if(m){const un=+m[1];unit=`Unit ${un} · ${U[un].t}`;focus=U[un].g;const f=FEAT[un];game=f&&f.key===key?f.name:m[2]==='phonics'?'Focus Time · '+PH[un].t:((GAMES.find(g=>g.id===m[2])||{}).name||m[2])}
  else{const r=REV[+key.slice(1)-1]||{units:[]};unit=r.name||key;game='Review gate';focus=r.units.map(u=>U[u].g).join(', ')}
@@ -204,7 +205,7 @@ function home(){
 function unit(n){const u=U[n];
  app.innerHTML=`<div class="wrap"><div class="top"><a class="back" href="#" aria-label="Back to trail" style="display:grid;place-items:center">←</a><b>Level 6 · Unit ${n}</b></div>
  <div class="uhead" style="--c:${u.c}"><h2>${esc(u.t)}</h2><p>Focus: ${esc(u.g)} · ${starsTxt(uStars(n),uMax(n))}</p></div>
- ${FEAT[n]?`<a class="feat" href="#${FEAT[n].hash}"><span class="ic">${FEAT[n].ic}</span><span><b>${FEAT[n].name}</b><span>${FEAT[n].d} · Level ${ST[FEAT[n].hash+'-level']||1} · ${'★'.repeat(ST[FEAT[n].key]||0)||'New!'}</span></span></a>`:''}<a class="phx" style="--c:${u.c}" href="#phonics-${n}"><span class="ic">🎯</span><span><b>Focus Time</b><span>${esc(PH[n].t)} · ${'★'.repeat(ST[`u${n}-phonics`]||0)||'New!'}</span></span></a><h3>Quick practice</h3><div class="games">${GAMES.map(g=>`<button class="gcard" data-g="${g.id}"><span class="ic">${g.ic}</span><b>${g.name}</b><span>${g.d}</span><span class="stars">${'★'.repeat(ST[`u${n}-${g.id}`]||0)||'Not played yet'}</span></button>`).join('')}</div>
+ ${FEAT[n]?`<a class="feat" href="#${FEAT[n].hash}"><span class="ic">${FEAT[n].ic}</span><span><b>${FEAT[n].name}</b><span>${FEAT[n].d} · Level ${ST[window.GOJU&&GOJU.levelKey?GOJU.levelKey(6,n):FEAT[n].hash+'-level']||1} · ${'★'.repeat(ST[FEAT[n].key]||0)||'New!'}</span></span></a>`:''}<a class="phx" style="--c:${u.c}" href="#phonics-${n}"><span class="ic">🎯</span><span><b>Focus Time</b><span>${esc(PH[n].t)} · ${'★'.repeat(ST[`u${n}-phonics`]||0)||'New!'}</span></span></a><h3>Quick practice</h3><div class="games">${GAMES.map(g=>`<button class="gcard" data-g="${g.id}"><span class="ic">${g.ic}</span><b>${g.name}</b><span>${g.d}</span><span class="stars">${'★'.repeat(ST[`u${n}-${g.id}`]||0)||'Not played yet'}</span></button>`).join('')}</div>
  <h3>Word Time</h3><p class="note">Tap a word to hear it.</p><div class="chips">${u.words.map(w=>`<button class="chip" data-say="${esc(w[0])}">${w[1]} ${esc(w[0])}</button>`).join('')}</div>
  ${FEAT[n]&&FEAT[n].xs?`<h3>${FEAT[n].xt}</h3><p class="note">Bonus words for ${FEAT[n].name}. Tap to hear.</p><div class="chips">${FEAT[n].xs().map(w=>`<button class="chip x" data-say="${esc(w[0])}">${w[1]} ${esc(w[0])}</button>`).join('')}</div>`:''}
  <h3>Focus Time</h3><div class="chips">${u.focus.map(w=>`<button class="chip" data-say="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`;
@@ -801,6 +802,7 @@ function route(){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel
  home();window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{G=null;sdStop();SD=null;smStop();SM=null;cbStop();CB=null;rcStop();RC=null;sr6Stop();SR6=null;mmStop();MM=null;spStop();SP=null;cc6Stop();CC6=null;hfStop();HF=null;pdStop();PD=null; phStop();P=null;route()});
 route();
+if(window.GOJU&&GOJU.loadStars)GOJU.loadStars({book:6,stars:ST,save,feat:FEAT,games:GAMES,reviews:REV,redraw:route});
 window.__ET6={U,FOCUS,SENT,GAMES,REV,reviewQs,PH};Object.defineProperty(window,'__SD',{get:()=>SD});Object.defineProperty(window,'__SM',{get:()=>SM});Object.defineProperty(window,'__CB',{get:()=>CB});Object.defineProperty(window,'__RC',{get:()=>RC});Object.defineProperty(window,'__SR6',{get:()=>SR6});Object.defineProperty(window,'__MM',{get:()=>MM});Object.defineProperty(window,'__SP',{get:()=>SP});Object.defineProperty(window,'__CC6',{get:()=>CC6});Object.defineProperty(window,'__HF',{get:()=>HF});Object.defineProperty(window,'__PD',{get:()=>PD}); Object.defineProperty(window,'__P',{get:()=>P});
 }
 </script>

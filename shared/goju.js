@@ -1,9 +1,12 @@
 /* GOJU sign-in pass-through and score log for English Time Games.
  * The student portal opens this site with ?goju=<pass>&lvl=<book>&log=<portal URL>.
- * The pass is checked by the portal when a score is sent, never here. */
+ * The pass is checked by the portal when a score is sent, never here.
+ * Stars and levels: kept on the device per student, and topped up from the portal's games log,
+ * so they follow the student to any device. */
 (function () {
   var KEY = 'goju-id', id = null;
   try { id = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  var before = id;   // who used this device last
   var q = new URLSearchParams(location.search);
   if (q.get('goju')) {
     var pass = q.get('goju'), info = {};
@@ -136,8 +139,66 @@
     });
   }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'] });
 
+  /* The short name each unit's feature game saves its level under (Unit 1 first). */
+  var LEVEL_KEYS = {
+    1: 'mask meadow barn shadow hop momo dino smoothie mirror help talent team',
+    2: 'peek snap balloon tv airport flowers zoom messy belt doctor art taste',
+    3: 'pets train dash ride clinic claw cab paint pic town hide bingo',
+    4: 'flash arcade tidy errands truck seasons ocean safari memory gift scope career',
+    5: 'town diner chores studio calendar talent zoo album pilot myday',
+    6: 'show simile chat ranch storm mall spin camp host photo'
+  };
+  function levelKey(book, unit) { return ((LEVEL_KEYS[book] || '').split(' ')[unit - 1] || '') + '-level'; }
+
+  // a tap since the page last changed may have started a game, so don't redraw over it
+  var tapped = false;
+  document.addEventListener('click', function () { tapped = true; }, true);
+  window.addEventListener('hashchange', function () { tapped = false; });
+
   window.GOJU = {
     who: function () { return id; },
+    levelKey: levelKey,
+    // where a book's stars are saved on this device: one place per signed-in student
+    starKey: function (base) {
+      if (!id || !id.name) return base;
+      var key = base + ':' + id.cls + ':' + id.name;
+      try {
+        // first time on the per-student place: bring over best coins, prizes and add-on choices if this
+        // student was also the last one here. Stars and levels come from the log, because the old shared
+        // place may hold a classmate's.
+        if (localStorage.getItem(key) === null && before && before.name === id.name && before.cls === id.cls) {
+          var old = JSON.parse(localStorage.getItem(base) || '{}'), keep = {};
+          Object.keys(old).forEach(function (k) { if (/-(best|addons)$/.test(k) || k === 'prizes') keep[k] = old[k]; });
+          localStorage.setItem(key, JSON.stringify(keep));
+        }
+      } catch (e) {}
+      return key;
+    },
+    /* Add the stars and levels in the portal's log to this device's. Never lowers anything.
+       o: {book, stars (the page's saved object), save, feat, games, reviews, redraw} */
+    loadStars: function (o) {
+      if (!id || !id.log || !id.pass) return;
+      fetch(id.log + (id.log.indexOf('?') < 0 ? '?' : '&') + 't=etstars&book=' + o.book + '&pass=' + encodeURIComponent(id.pass))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !Array.isArray(d.rows)) return;
+          var st = o.stars, changed = false;
+          function up(k, v) { if (v > (st[k] || (/-level$/.test(k) ? 1 : 0))) { st[k] = v; changed = true; } }
+          d.rows.forEach(function (r) {   // [unit, game, best stars, highest level passed with 2+ stars]
+            var unit = String(r[0]), game = String(r[1]), n = +(unit.match(/^Unit (\d+)/) || [])[1], f = n && o.feat[n], stars = Math.min(3, +r[2] || 0);
+            if (!n) { o.reviews.forEach(function (x) { if (x.name === unit) up('r' + x.id, stars); }); return; }
+            if (f && f.name === game) {
+              up(f.key, stars);
+              // three levels in every game, except Preposition Town (Level 5, Unit 1), which keeps going
+              if (+r[3]) up(levelKey(o.book, n), o.book === 5 && n === 1 ? +r[3] + 1 : Math.min(3, +r[3] + 1));
+            } else if (/^(Phonics|Focus) Time · /.test(game)) up('u' + n + '-phonics', stars);
+            else o.games.forEach(function (g) { if (g.name === game) up('u' + n + '-' + g.id, stars); });
+          });
+          if (!changed) return;
+          o.save();
+          if (!tapped) { var y = window.scrollY; o.redraw(); window.scrollTo(0, y); }
+        }).catch(function () {});   // portal not reachable: keep what this device has
+    },
     reset: function () { wrongs = []; },
     miss: function (row) { row = String(row).slice(0, 200); if (wrongs.length < 40 && wrongs.indexOf(row) < 0) wrongs.push(row); },
     // r: {book, unit, game, level, total, correct, stars, focus}
