@@ -290,7 +290,7 @@ $('qgrid').onclick=e=>{const b=e.target.closest('.qt');if(!b||b.classList.contai
   const bt=$('qobtn');bt.innerHTML='<button class="go big" id="qShow">Show answer</button><button class="big" id="qBack">Back to board</button>';
   $('qov').classList.add('on');tone(660,.15,'triangle');
   $('qBack').onclick=()=>$('qov').classList.remove('on');
-  $('qShow').onclick=()=>{$('qoa').textContent=q.a;tone(990,.2,'triangle');
+  $('qShow').onclick=ev=>{ev.stopPropagation();$('qoa').textContent=q.a;tone(990,.2,'triangle');
     bt.innerHTML=teamNames().map((n,i)=>`<button class="big" style="background:${COLS[i%6]};border-color:${COLS[i%6]};color:#1a1a1a" data-t="${i}">${esc(n)} +${v}</button>`).join('')+'<button class="big" data-t="-1">No points</button>';
     bt.onclick=ev=>{const x=ev.target.closest('button');if(!x)return;const t=+x.dataset.t;if(t>=0){addScore(t,v);fanfare()}
       used.add(b.dataset.k);bt.onclick=null;$('qov').classList.remove('on');renderQuiz()}}};

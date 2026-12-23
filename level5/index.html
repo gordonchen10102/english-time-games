@@ -884,7 +884,7 @@ function drawPlan(){const r=M.cur,L=M.level,c=r.sel.size;
  <div class="row" style="margin-top:8px"><button class="btn alt" id="all">All 7</button><button class="btn alt" id="none">Clear</button><button class="btn" id="act">🎬 Action!</button></div></div></div>
  ${L<3?`<div class="freq${L>=2?' small':''}">${ADV.map(a=>`<div class="${r.tries>1&&a===r.a?'hl':''}"><b>${a}</b>${L<2?`<span>${'🟥'.repeat(REP[a])}${'⬜'.repeat(7-REP[a])}</span>`:''}<small>${RANGE[a][0]===RANGE[a][1]?RANGE[a][0]:RANGE[a].join('–')}</small></div>`).join('')}</div>`:''}`;
  $('#stage').querySelectorAll('.day').forEach(b=>b.onclick=()=>{if(M.phase!=='plan'||!M.cur)return;const d=+b.dataset.d;r.sel.has(d)?r.sel.delete(d):r.sel.add(d);beepSoft();drawPlan()});
- $('#all').onclick=()=>{r.sel=new Set([0,1,2,3,4,5,6]);drawPlan()};$('#none').onclick=()=>{r.sel=new Set();drawPlan()};$('#act').onclick=action}
+ $('#all').onclick=()=>{if(M.phase!=='plan'||M.cur!==r)return;r.sel=new Set([0,1,2,3,4,5,6]);drawPlan()};$('#none').onclick=()=>{if(M.phase!=='plan'||M.cur!==r)return;r.sel=new Set();drawPlan()};$('#act').onclick=action}
 const beepSoft=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.05,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.08);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.09)}catch(e){}};
 function action(){const r=M.cur;if(!r||M.phase!=='plan')return;const c=r.sel.size,[lo,hi]=RANGE[r.a];
  if(c>=lo&&c<=hi){M.total++;if(r.tries===0){M.first++;M.combo++}else M.combo=0;const gain=(r.tries===0?10+Math.min(M.combo-1,5)*2:4)+(r.v[3]?5:0);M.coins+=gain;beep(true);M.cur=null;mhud();
@@ -904,7 +904,7 @@ function askStar(){const iv=M.iv[M.qi],L=M.level,q=`Do you ever ${iv.v[0]}?`,tok
   $('#slots').querySelectorAll('.tok').forEach(b=>b.onclick=()=>{if(lock)return;put.splice(+b.dataset.j,1);draw()})};
  $('#bank').querySelectorAll('.tok').forEach(b=>b.onclick=()=>{if(lock)return;const k=+b.dataset.k;if(!put.includes(k)){put.push(k);draw()}});
  $('#clr').onclick=()=>{if(!lock){put=[];draw()}};
- $('#chk').onclick=()=>{lock=1;const ok=put.map(k=>toks[k].t).join(' ')===q;M.qN++;if(ok){M.qOk++;M.coins+=10;M.combo++}else M.combo=0;beep(ok);mhud();
+ $('#chk').onclick=()=>{if(lock)return;lock=1;$('#chk').disabled=true;const ok=put.map(k=>toks[k].t).join(' ')===q;M.qN++;if(ok){M.qOk++;M.coins+=10;M.combo++}else M.combo=0;beep(ok);mhud();
   $('#tip').innerHTML=ok?'✅ Great question! +10 🪙 Now listen…':`The question is: <b>${esc(q)}</b>`;const Mn=M;speakThen(q,()=>{if(M===Mn)starAnswers(iv)},1300)};draw()}
 function starAnswers(iv){const L=M.level,ans=ynAns(iv.a,PR.I,iv.v),far=ADV.filter(a=>a!==iv.a&&(L>=3||Math.abs(ADV.indexOf(a)-ADV.indexOf(iv.a))>=2)),opts=shuffle([iv.a,...shuffle(far).slice(0,2)]);
  const strip=a=>`<div class="strip">${DAYS.map((d,i)=>`<i>${i<REP[a]?iv.v[2]:''}<small>${d}</small></i>`).join('')}</div>`;
