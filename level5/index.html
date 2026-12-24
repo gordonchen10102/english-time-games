@@ -383,7 +383,7 @@ function askQ(){const q=T.qs[T.qi],text=`Was there ${art(q.b[0])} ${q.b[0]} ${q.
  $('#peek').onclick=()=>{if(T.coins<15){$('#peek').textContent='Not enough coins!';return}T.coins-=15;hud();$('#map').classList.remove('fog');setTimeout(()=>{if(T&&T.phase==='ask')$('#map').classList.add('fog')},2500)};
  app.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{if(T.lock)return;T.lock=1;const ok=(b.dataset.y==='1')===q.yes;T.qN++;
   if(ok){T.qOk++;T.coins+=15;T.combo++}else T.combo=0;beep(ok);hud();
-  app.querySelectorAll('[data-y]').forEach(x=>x.classList.add((x.dataset.y==='1')===q.yes?'good':'wrong'));
+  app.querySelectorAll('[data-y]').forEach(x=>{if((x.dataset.y==='1')===q.yes)x.classList.add('good')});if(!ok)b.classList.add('wrong');
   const ans=q.yes?'Yes, there was.':"No, there wasn't.";speak(ans);
   $('#tip').innerHTML=`<b>${ok?'Correct! +15 🪙':'Oops!'}</b> ${esc(ans)} <button class="btn" id="nx" style="margin-left:8px">${T.qi===T.qs.length-1?'Finish':'Next →'}</button>`;
   $('#map').classList.remove('fog');
