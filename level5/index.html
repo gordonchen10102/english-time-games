@@ -121,10 +121,12 @@ const FOCUS={
 5(){const v=pick(U[5].vp),f=pick(['once','twice','three times','four times']),per=pick(['day','week','month','year']),ans=`${f} a ${per}`,k=['once','twice','three times','four times'].indexOf(f)+1;
  const pool=['once','twice','three times','four times'].flatMap(x=>['day','week','month','year'].map(y=>`${x} a ${y}`));
  const wrong=shuffle(pool.filter(x=>x!==ans&&(x.startsWith(f+' ')||x.endsWith(' '+per)))).slice(0,3);
- return{lab:'How often?',vis:`<div class="big">${v[2].repeat(k)}</div><p class="qlab">every ${per}</p>`,q:`She ${v[1]} ___.`,ans,opts:shuffle([ans,...wrong]),say:`She ${v[1]} ${ans}.`}},
+ const s=pick([['She',1],['He',1],['She',1],['He',1],['I',0],['You',0],['We',0],['They',0]]),vb=s[1]?v[1]:v[0];
+ return{lab:'How often?',vis:`<div class="big">${v[2].repeat(k)}</div><p class="qlab">every ${per}</p>`,q:`${s[0]} ${vb} ___.`,ans,opts:shuffle([ans,...wrong]),say:`${s[0]} ${vb} ${ans}.`}},
 6(){const [adj,adv]=pick(U[6].adv),ins=pick(U[6].words),nm=pick(['Tom','Kate','Max','Emma']),he=['Tom','Max'].includes(nm)?'He':'She';
- const q=['happy','sad'].includes(adj)?`${nm} was ${adj}. ${he} played the ${ins[0]} ___.`:`${nm} is a ${adj} player. ${he} played the ${ins[0]} ___.`;
- return{lab:`${ins[1]} How did ${nm} play?`,q,ans:adv,opts:shuffle([adv,adj,...others(U[6].focus,adv,2)]),say:q.replace('___',adv)}},
+ const s=pick([[nm,he,'was','is a','player'],[nm,he,'was','is a','player'],['I','I','was',"'m a",'player'],['We','We','were',"'re",'players'],['They','They','were',"'re",'players']]);
+ const q=['happy','sad'].includes(adj)?`${s[0]} ${s[2]} ${adj}. ${s[1]} played the ${ins[0]} ___.`:`${s[0]}${s[3].startsWith("'")?'':' '}${s[3]} ${adj} ${s[4]}. ${s[1]} played the ${ins[0]} ___.`;
+ return{lab:`${ins[1]} How did ${s[0]==='I'?'you':s[0]==='We'?'you':s[0]==='They'?'they':nm} play?`,q,ans:adv,opts:shuffle([adv,adj,...others(U[6].focus,adv,2)]),say:q.replace('___',adv)}},
 7(){if(Math.random()<.4){const [b,p]=pick(U[7].verbs),wrong={run:['runned','run'],walk:['walk','walkt'],fly:['flied','flyed'],hop:['hoped','hop']}[b];
   return{lab:'Past tense',q:`${b} → ___`,ans:p,opts:shuffle([p,...wrong,pick(U[7].verbs.filter(x=>x[0]!==b))[1]]),say:`${b}, ${p}`}}
  const a=pick(U[7].words),v=pick(U[7].mv[a[0]]);
@@ -156,8 +158,9 @@ const SENT={
  if(Math.random()<.5){const ad=pick(['always','usually','often','sometimes']);return['Do you ever '+v[0]+'?',`Yes, I ${ad} ${v[0]}.`]}
  const p=pick(['he','she']),y=Math.random()<.5,ad=y?pick(['always','usually','often','sometimes']):pick(['hardly ever','never']);
  return[`Does ${p} ever ${v[0]}?`,`${y?'Yes':'No'}, ${p} ${ad} ${v[1]}.`]},
-5(){const v=pick(U[5].vp),f=pick(U[5].focus);
- if(Math.random()<.5)return[`How often do you ${v[0]}?`,`I ${v[0]} ${f}.`];
+5(){const v=pick(U[5].vp),f=pick(U[5].focus),r=rnd(5);
+ if(r<2)return[`How often do you ${v[0]}?`,`I ${v[0]} ${f}.`];
+ if(r===2){const p=pick(['they','we']);return[`How often do ${p==='we'?'you':'they'} ${v[0]}?`,`${cap(p)} ${v[0]} ${f}.`]}
  const p=pick(['he','she']);return[`How often does ${p} ${v[0]}?`,`${cap(p)} ${v[1]} ${f}.`]},
 6(){const [qs,as]=pick(QA),i=pick(U[6].words)[0],a=pick(U[6].focus);
  return[`How did ${qs} play the ${i}?`,`${cap(as)} played the ${i} ${a}.`]},
